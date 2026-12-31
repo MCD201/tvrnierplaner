@@ -60,10 +60,12 @@ export default {
   tabs: {
     teams: "Turnier und Teams",
     format: "Form und Auslosung",
+    schedule: "Zeitplan",
     matches: "Spiele",
     tables: "Tabellen",
     bracket: "K.-o.-Runde",
-    ranking: "Endstand"
+    ranking: "Endstand",
+    prints: "Aushang"
   },
   tournament: {
     notFound: "Dieses Turnier gibt es in diesem Browser nicht.",
@@ -99,7 +101,7 @@ export default {
   format: {
     heading: "Turnierform",
     locked:
-      "Form und Spielweise sind nach der Auslosung fest. Zum Ändern zuerst die Auslosung verwerfen.",
+      "Form und Spielweise sind nach der Auslosung fest. Zum Ändern zuerst die Auslosung verwerfen. Nur Takt und Satzdauer lassen sich weiter anpassen.",
     kinds: {
       groupsKnockout: "Gruppen und K.-o.",
       roundRobin: "Jeder gegen jeden",
@@ -127,10 +129,13 @@ export default {
     },
     sets: "Sätze",
     setsToWin: "Gewinnsätze",
+    setMinutes: "Minuten je Satz",
     setTarget: "Satz bis",
     deciderTarget: "Entscheidungssatz bis",
     minutes: "Takt in Minuten",
     minutesHint: "von Spielbeginn zu Spielbeginn, mit Wechsel",
+    setsTooLong:
+      "{sets} Sätze zu {setMinutes} Minuten passen nicht in den Takt von {minutes} Minuten.",
     tieKnockout: {
       timed:
         "Bei Gleichstand entscheidet ein zusätzlicher Satz oder ein einzelner Ball.",
@@ -176,9 +181,12 @@ export default {
     matches: "Spiele",
     perTeam: "Spiele pro Team",
     range: "{min} bis {max}",
-    duration: "Dauer, grob geschätzt",
-    durationHint:
-      "Ohne zusätzliche Pausen. Den genauen Zeitplan gibt es in einer späteren Version.",
+    end: "Voraussichtliches Ende",
+    endPlanned: "Ende laut Zeitplan",
+    endHint:
+      "Gerechnet mit den Spieltagen und Pausen unter „Zeitplan“, bisher Beginn {start}.",
+    tooLong:
+      "Das ist {duration} länger als der letzte Spieltag, der um {end} endet.",
     hours: "{hours}:{minutes} Std.",
     courts: "Genutzte Felder",
     courtsLimited:
@@ -188,6 +196,10 @@ export default {
     start: "Auslosen",
     again: "Neu auslosen",
     discard: "Auslosung verwerfen",
+    toPlan: "Weiter zum Zeitplan",
+    planLostTitle: "Zeitplan geht verloren",
+    planLostText:
+      "Der Zeitplan wurde von Hand geändert. Beim neuen Auslosen wird er entfernt.",
     heading: "Auslosung",
     swapHint: "Zum Tauschen zwei Teams nacheinander anklicken.",
     swapLocked: "Es gibt schon Ergebnisse, die Auslosung ist damit fest.",
@@ -221,11 +233,170 @@ export default {
       loser: "Verlierer Spiel {n}"
     }
   },
+  plan: {
+    settings: "Spieltage und Pausen",
+    settingsHint:
+      "Änderungen wirken sich aus, sobald der Zeitplan neu erstellt wird.",
+    day: "Spieltag {n}",
+    unknownDay: "Tag {n}, nicht angelegt",
+    date: "Datum",
+    from: "Beginn",
+    to: "Spätestes Ende",
+    pause: "Pause {from} bis {to}",
+    pauseFrom: "Pause von",
+    pauseTo: "Pause bis",
+    addPause: "Pause einfügen",
+    removePause: "Pause entfernen",
+    addDay: "Spieltag hinzufügen",
+    removeDay: "Spieltag {n} entfernen",
+    removeDayTitle: "Spieltag entfernen?",
+    removeDayText:
+      "Der vorhandene Zeitplan wird dabei entfernt und muss neu erstellt werden.",
+    dateOrder: "Die Spieltage sind nicht in zeitlicher Reihenfolge.",
+    minRest: "Mindestpause zwischen zwei Spielen eines Teams, in Minuten",
+    finalAlone: "Finale allein spielen, wenn alle anderen Spiele beendet sind",
+    knockoutDay: "K.-o.-Runde beginnt frühestens an",
+    create: "Zeitplan erstellen",
+    recreate: "Neu erstellen",
+    recreateTitle: "Zeitplan neu erstellen?",
+    recreateEdited: "Deine Änderungen von Hand gehen dabei verloren.",
+    recreateResults:
+      "Es gibt schon Ergebnisse. Alle Spiele bekommen neue Zeiten und Nummern, auch die bereits gespielten.",
+    print: "Aushang drucken",
+    none: "Noch kein Zeitplan. Prüfe die Spieltage und erstelle ihn dann.",
+    end: "Ende",
+    dayTime: "{day}, {time}",
+    duties: "Einsätze als Schiedsgericht pro Team",
+    backToBack: "Spiele ohne Pause davor",
+    editHint:
+      "Zum Tauschen oder Verschieben ein Spiel auf ein anderes oder auf eine freie Stelle ziehen. Anklicken öffnet Uhrzeit, Feld und Schiedsgericht.",
+    outdated:
+      "Der Takt wurde seit dem Erstellen geändert. Der Zeitplan rechnet noch mit den alten Zeiten.",
+    overtime:
+      "Die Zeit reicht nicht: Das letzte Spiel endet {duration} nach dem spätesten Ende. Es hilft, früher zu beginnen, den Takt zu verkürzen, mehr Felder zu nutzen oder Platzierungsspiele wegzulassen.",
+    problemCount:
+      "Ein Punkt im Zeitplan passt nicht: | {n} Punkte im Zeitplan passen nicht:",
+    more: "und {n} weitere",
+    newProblems: "Dadurch passt etwas nicht mehr: {text}",
+    problems: {
+      court: "Spiel {n}: Auf dem Feld läuft noch Spiel {other}.",
+      team: "Spiel {n}: Ein Team ist gleichzeitig bei Spiel {other} eingeteilt.",
+      selfReferee: "Spiel {n}: Das Schiedsgericht spielt selbst mit.",
+      tooEarly:
+        "Spiel {n}: Beginnt, bevor durch Spiel {other} feststeht, wer dran ist.",
+      shortRest: "Spiel {n}: Zu wenig Pause nach Spiel {other}.",
+      outsideDay: "Spiel {n}: Liegt außerhalb des Spieltags.",
+      inBreak: "Spiel {n}: Liegt in einer Pause.",
+      unknownCourt: "Spiel {n}: Das Feld gibt es nicht.",
+      noReferee: "Spiel {n}: Hat kein Schiedsgericht.",
+      missing: "Spiel {n}: Hat keinen Termin."
+    },
+    time: "Zeit",
+    court: "Feld {n}",
+    courtLabel: "Feld",
+    referee: "Pfeift: {team}",
+    refereeLabel: "Schiedsgericht",
+    noReferee: "Kein Schiedsgericht",
+    refereeOption:
+      "{team} (sonst nicht eingeteilt) | {team} (sonst 1 Einsatz) | {team} (sonst {n} Einsätze)",
+    dayLabel: "Tag"
+  },
+  prints: {
+    documents: {
+      plan: "Gesamtplan",
+      courts: "Plan pro Feld",
+      teams: "Plan pro Team",
+      tables: "Tabellen",
+      bracket: "K.-o.-Runde",
+      reports: "Spielberichte",
+      rules: "Regelblatt"
+    },
+    print: "Drucken",
+    paper: "Papier",
+    needsPlan: "Dafür braucht es zuerst einen Zeitplan.",
+    toPlan: "Zum Zeitplan",
+    problems:
+      "Im Zeitplan passt noch etwas nicht. Bitte vor dem Aushängen prüfen.",
+    revision: "Stand {n}, {date}",
+    printed: "Gedruckt {date}",
+    page: "Seite",
+    versus: "{a} gegen {b}",
+    match: "Spiel",
+    pairing: "Begegnung",
+    result: "Ergebnis",
+    allTeams: "Alle Teams",
+    team: "Team",
+    plays: "spielt",
+    referees: "pfeift",
+    against: "gegen {team}",
+    between: "{a} gegen {b}",
+    after: "Danach, je nach Ergebnis",
+    asRank: "als {rank}.",
+    asWinner: "bei Sieg",
+    asLoser: "bei Niederlage",
+    reportPhase: "Spiele",
+    reportPhases: {
+      all: "Alle offenen",
+      group: "Offene der Vorrunde",
+      knockout: "Offene der K.-o.-Runde"
+    },
+    noReports: "Alle Spiele sind gespielt.",
+    set: "Satz {n}",
+    decider: "Entscheidung",
+    signatures: "Unterschriften",
+    reportHint: "Bitte gleich nach dem Spiel zur Turnierleitung bringen."
+  },
+  rules: {
+    format: "Ablauf",
+    teams: "{teams} Teams spielen auf {courts} Feldern.",
+    oneCourt: "{teams} Teams spielen auf einem Feld.",
+    groups:
+      "Vorrunde in {n} Gruppen, jeder gegen jeden. | Vorrunde in {n} Gruppen, jeder gegen jeden.",
+    groupsTwice: "Vorrunde in {n} Gruppen, jeder gegen jeden mit Rückrunde.",
+    qualifiers:
+      "Der Gruppenerste kommt in die Hauptrunde. | Die ersten {n} jeder Gruppe kommen in die Hauptrunde.",
+    roundRobin: "Jeder spielt gegen jeden.",
+    roundRobinTwice: "Jeder spielt zweimal gegen jeden.",
+    knockout: "Wer verliert, scheidet aus dem Rennen um den Turniersieg aus.",
+    placements: {
+      none: "Es gibt keine Platzierungsspiele.",
+      third: "Zusätzlich gibt es ein Spiel um Platz 3.",
+      all: "Alle Plätze werden ausgespielt."
+    },
+    times: "Zeiten",
+    day: "{day}: Beginn {from}.",
+    pauses: "Pause {list}.",
+    pauseRange: "{from} bis {to}",
+    modeHeading: "Spielweise",
+    everyMatch: "Alle Spiele",
+    timed: "1 Satz zu {minutes} Minuten | {n} Sätze zu je {minutes} Minuten",
+    fixed: "1 Satz bis {target} | {n} Sätze bis {target}",
+    fixedDecider: "bei Gleichstand Entscheidungssatz bis {target}",
+    bestOf: "1 Gewinnsatz bis {target} | {n} Gewinnsätze bis {target}",
+    bestOfDecider: "Entscheidungssatz bis {target}",
+    pace: "Takt {minutes} Minuten",
+    tieTimed: "bei Gleichstand ein zusätzlicher Satz oder ein einzelner Ball",
+    table: "Tabelle",
+    pointsPerSet: "Punkte je Satz: gewonnen {win}, unentschieden {draw}.",
+    pointsPerMatch:
+      "Punkte je Spiel: Sieg {winClear}, Niederlage {lossClear}. Mit Entscheidungssatz: Sieg {winNarrow}, Niederlage {lossNarrow}.",
+    order:
+      "Bei der Platzierung zählt der Reihe nach: {list}. Danach entscheidet das Los.",
+    referees: "Schiedsgericht",
+    refereesText:
+      "Die Teams pfeifen selbst. Wer wann pfeift, steht im Zeitplan bei jedem Spiel.",
+    refereesCount:
+      "Jedes Team ist einmal eingeteilt. | Jedes Team ist {n}-mal eingeteilt.",
+    refereesRange:
+      "Je nach Verlauf ist jedes Team {min}- bis {max}-mal eingeteilt.",
+    refereesReport:
+      "Das Schiedsgericht füllt den Spielbericht aus und bringt ihn gleich zur Turnierleitung."
+  },
   matches: {
     open: "Offen",
     played: "Gespielt",
     all: "Alle",
-    search: "Team suchen",
+    search: "Team oder Spielnummer",
     progress: "{played} von {total} gespielt",
     noneOpen: "Alle Spiele sind gespielt.",
     noneFound: "Kein Spiel gefunden.",

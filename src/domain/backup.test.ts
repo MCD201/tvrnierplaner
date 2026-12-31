@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { BackupError, parseBackup, serializeBackup } from "./backup";
-import { drawn, playAll } from "./testing";
+import { generatePlan } from "./plan";
+import { drawn, fixedRng, playAll } from "./testing";
 import type { Tournament } from "./types";
 import { createTournament, defaultMode } from "./volleyball";
 
@@ -15,6 +16,7 @@ const problem = (text: string) => {
 };
 const broken = (change: (t: Tournament) => void) => {
   const t = drawn(8, { groupCount: 2 });
+  generatePlan(t, fixedRng(), { tries: 1 });
   playAll(t);
   change(t);
   return problem(serializeBackup(t));
@@ -25,11 +27,29 @@ describe("Sicherung", () => {
     const t = drawn(16, {});
     t.stageModes.final = defaultMode("bestOf");
     t.lots["t1|t2"] = ["t2", "t1"];
+    generatePlan(t, fixedRng(), { tries: 1 });
     playAll(t);
     expect(parseBackup(serializeBackup(t))).toEqual(t);
 
     const empty = createTournament("Leer", "id", "2027-01-01T00:00:00.000Z");
     expect(parseBackup(serializeBackup(empty))).toEqual(empty);
+  });
+
+  it("liest Sicherungen aus Version 1", () => {
+    const t = drawn(16, {});
+    playAll(t);
+    const old = JSON.parse(serializeBackup(t));
+    const {
+      days: _d,
+      planning: _p,
+      plan: _l,
+      notice: _n,
+      ...rest
+    } = old.tournament;
+    for (const mode of [rest.groupMode, rest.knockoutMode])
+      delete mode.setMinutes;
+    old.tournament = { ...rest, schemaVersion: 1 };
+    expect(parseBackup(JSON.stringify(old))).toEqual(t);
   });
 
   it("lehnt fremde Dateien ab", () => {
@@ -38,7 +58,7 @@ describe("Sicherung", () => {
   });
 
   it("erkennt Dateien einer neueren App-Version", () => {
-    expect(broken(t => Object.assign(t, { schemaVersion: 2 }))).toBe(
+    expect(broken(t => Object.assign(t, { schemaVersion: 3 }))).toBe(
       "newerVersion"
     );
   });
@@ -53,7 +73,14 @@ describe("Sicherung", () => {
       t => t.draw!.matches.pop(),
       t => (t.results["g-A-1-1"]!.sets = [[-1, 25]]),
       t => (t.results["g-A-1-1"]!.teamIds = ["t1", "fremd"]),
-      t => Object.assign(t.tableRules, { order: ["zufall"] })
+      t => Object.assign(t.tableRules, { order: ["zufall"] }),
+      t => (t.days = []),
+      t => (t.days[0]!.to = 0),
+      t => Object.assign(t.planning, { minRest: "viel" }),
+      t => (t.plan!.entries["g-A-1-1"]!.court = 0),
+      t => {
+        t.plan!.entries["g-A-1-1"]!.referee = { kind: "team", teamId: "x" };
+      }
     ];
     for (const change of changes)
       expect(broken(change), String(change)).toBe("damaged");

@@ -5,7 +5,7 @@
  * späterer Spiele und Platzierungen werden immer daraus berechnet (view.ts).
  */
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export interface Team {
   id: string;
@@ -21,6 +21,8 @@ export interface PlayMode {
   kind: PlayModeKind;
   /** Anzahl der Sätze, bei bestOf die Anzahl der nötigen Gewinnsätze */
   sets: number;
+  /** Spielzeit je Satz in Minuten, nur bei timed von Bedeutung */
+  setMinutes: number;
   /** Punkte bis zum Satzgewinn, bei timed ohne Bedeutung */
   setTarget: number;
   /** Punkte im Entscheidungssatz, bei timed ohne Bedeutung */
@@ -132,12 +134,61 @@ export interface Draw {
   placings: Placing[];
 }
 
+/** Zeiten sind Minuten seit Mitternacht */
+export interface TimeRange {
+  from: number;
+  to: number;
+}
+
+export interface TournamentDay extends TimeRange {
+  /** JJJJ-MM-TT, null solange der Termin offen ist */
+  date: string | null;
+  breaks: TimeRange[];
+}
+
+export interface PlanningRules {
+  /** Mindestpause eines Teams zwischen zwei eigenen Spielen, in Minuten */
+  minRest: number;
+  /** Das Finale beginnt erst, wenn alle anderen Spiele beendet sind */
+  finalAlone: boolean;
+  /** Spieltag, an dem die K.-o.-Runde frühestens beginnt, ab 0 gezählt */
+  knockoutDay: number;
+}
+
+export interface PlanEntry {
+  day: number;
+  /** Beginn in Minuten seit Mitternacht */
+  start: number;
+  minutes: number;
+  /** Feld, ab 1 gezählt */
+  court: number;
+  /** Das Schiedsgericht ist wie die Teams ein Platz */
+  referee: Slot | null;
+}
+
+export interface Plan {
+  entries: Record<string, PlanEntry>;
+  /** Von Hand geändert, seit der Plan erstellt wurde */
+  edited: boolean;
+}
+
+/** Der zuletzt gedruckte Zeitplan, damit alte Aushänge erkennbar sind */
+export interface Notice {
+  /** 0 solange nichts gedruckt wurde */
+  revision: number;
+  printedAt: string;
+  /** Prüfsumme des gedruckten Plans */
+  content: string;
+}
+
 export interface Tournament {
   schemaVersion: typeof SCHEMA_VERSION;
   id: string;
   name: string;
   sport: "volleyball";
   courts: number;
+  days: TournamentDay[];
+  planning: PlanningRules;
   teams: Team[];
   format: Format;
   groupMode: PlayMode;
@@ -147,6 +198,9 @@ export interface Tournament {
   tableRules: TableRules;
   /** null: noch nicht ausgelost */
   draw: Draw | null;
+  /** null: noch kein Zeitplan */
+  plan: Plan | null;
+  notice: Notice;
   results: Record<string, MatchResult>;
   /** Losentscheide: sortierte Team-IDs als Schlüssel, geloste Reihenfolge als Wert */
   lots: Record<string, string[]>;

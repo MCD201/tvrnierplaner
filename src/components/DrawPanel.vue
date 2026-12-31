@@ -58,6 +58,7 @@ import { useI18n } from "vue-i18n";
 
 import { useLabels } from "@/composables/useLabels";
 import { swapTeams } from "@/domain/draw";
+import { swapPlanTeams } from "@/domain/plan";
 import type { Draw } from "@/domain/types";
 import { useTournamentStore } from "@/stores/tournament";
 
@@ -122,6 +123,7 @@ function select(teamId: string) {
   }
   store.change(draft => {
     draft.draw = swapTeams(draft.draw!, first, teamId);
+    if (draft.plan) draft.plan = swapPlanTeams(draft.plan, first, teamId);
   });
   selected.value = null;
 }

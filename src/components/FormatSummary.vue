@@ -23,7 +23,19 @@
       </q-item>
     </q-list>
     <q-card-section v-if="facts" class="q-pt-none text-caption text-grey-8">
-      <div>{{ t("summary.durationHint") }}</div>
+      <div v-if="!tournament.plan">
+        {{
+          t("summary.endHint", { start: formatTime(tournament.days[0]!.from) })
+        }}
+      </div>
+      <div v-if="end && end.overtime > 0" class="text-negative">
+        {{
+          t("summary.tooLong", {
+            duration: duration(end.overtime),
+            end: formatTime(tournament.days.at(-1)!.to)
+          })
+        }}
+      </div>
       <div v-if="courts < tournament.courts" class="q-mt-xs">
         {{
           t("summary.courtsLimited", {
@@ -45,17 +57,14 @@ import { useI18n } from "vue-i18n";
 
 import { useLabels } from "@/composables/useLabels";
 import { checkFormat, checkTeams, createDraw } from "@/domain/draw";
-import {
-  estimateMinutes,
-  matchesPerTeam,
-  usableCourts
-} from "@/domain/estimate";
+import { matchesPerTeam, usableCourts } from "@/domain/estimate";
+import { estimatePlan, summarizePlan } from "@/domain/plan";
+import { formatTime } from "@/domain/time";
 import type { Tournament } from "@/domain/types";
-import { matchMode } from "@/domain/view";
 
 const { tournament } = defineProps<{ tournament: Tournament }>();
 const { t, n } = useI18n();
-const { duration } = useLabels();
+const { duration, dayTime } = useLabels();
 
 const formatIssues = computed(() =>
   checkFormat(tournament.format, tournament.teams.length)
@@ -68,26 +77,35 @@ const courts = computed(() =>
   usableCourts(tournament.courts, tournament.teams.length)
 );
 
-const facts = computed(() => {
+/** Vor der Auslosung mit einer beliebigen Verteilung, das ändert die Zahlen nicht */
+const draw = computed(() => {
   if (formatIssues.value.length > 0) return null;
-  // Vor der Auslosung mit einer beliebigen Verteilung rechnen, die Zahlen
-  // hängen nicht davon ab, wer in welcher Gruppe ist.
-  const draw =
-    tournament.draw ?? createDraw(tournament.teams, tournament.format, () => 0);
-  const { min, max } = matchesPerTeam(draw);
-  const minutes = estimateMinutes(
-    draw.matches,
-    match => matchMode(tournament, match),
-    courts.value
+  return (
+    tournament.draw ?? createDraw(tournament.teams, tournament.format, () => 0)
   );
+});
+const end = computed(() => {
+  if (!draw.value) return null;
+  return tournament.plan
+    ? summarizePlan(tournament)
+    : estimatePlan({ ...tournament, draw: draw.value });
+});
+
+const facts = computed(() => {
+  if (!draw.value || !end.value) return null;
+  const { min, max } = matchesPerTeam(draw.value);
+  const { last } = end.value;
   return [
-    [t("summary.matches"), n(draw.matches.length)],
+    [t("summary.matches"), n(draw.value.matches.length)],
     [
       t("summary.perTeam"),
       min === max ? n(min) : t("summary.range", { min, max })
     ],
     [t("summary.courts"), n(courts.value)],
-    [t("summary.duration"), duration(minutes)]
+    [
+      tournament.plan ? t("summary.endPlanned") : t("summary.end"),
+      dayTime(last.day, last.minute)
+    ]
   ] as const;
 });
 </script>

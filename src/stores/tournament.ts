@@ -3,7 +3,7 @@ import { uid } from "quasar";
 import { computed, ref, shallowRef } from "vue";
 
 import { serializeBackup } from "@/domain/backup";
-import type { Tournament } from "@/domain/types";
+import type { Notice, Tournament } from "@/domain/types";
 import { createView } from "@/domain/view";
 import { createTournament } from "@/domain/volleyball";
 import {
@@ -129,6 +129,12 @@ export const useTournamentStore = defineStore("tournament", () => {
     commit(next);
   }
 
+  /** Merkt sich, was gerade ausgehängt wird. Zählt nicht als Eingabe. */
+  function setNotice(notice: Notice) {
+    if (current.value && notice !== current.value.notice)
+      commit({ ...current.value, notice });
+  }
+
   /** Gespielte Spiele, deren Teams nach dieser Eingabe nicht mehr stimmen */
   function newConflicts(apply: Change): string[] {
     const known = new Set(view.value?.conflicts);
@@ -139,7 +145,8 @@ export const useTournamentStore = defineStore("tournament", () => {
     const previous = history.value.at(-1);
     if (!previous) return;
     history.value = history.value.slice(0, -1);
-    commit(structuredClone(previous));
+    // Was schon aushängt, lässt sich nicht zurücknehmen
+    commit({ ...structuredClone(previous), notice: current.value!.notice });
   }
 
   async function refreshList() {
@@ -224,6 +231,8 @@ export const useTournamentStore = defineStore("tournament", () => {
     backupStatus,
     backupName,
     change,
+    preview,
+    setNotice,
     newConflicts,
     undo,
     refreshList,

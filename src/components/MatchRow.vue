@@ -5,11 +5,25 @@
     @click="ready && emit('select')"
   >
     <q-item-section side class="match-number numbers">
-      {{ item.match.number }}
+      <template v-if="entry">
+        <div class="text-subtitle1 text-black">
+          {{ formatTime(entry.start) }}
+        </div>
+        <div class="text-caption">
+          {{ t("plan.court", { n: entry.court }) }}
+        </div>
+      </template>
+      <template v-else>{{ item.match.number }}</template>
     </q-item-section>
     <q-item-section>
       <q-item-label caption>
+        <template v-if="entry">
+          {{ t("match.number", { n: item.match.number }) }} ·
+        </template>
         {{ matchTitle(item.match) }}
+        <template v-if="entry?.referee">
+          · {{ t("plan.referee", { team: placeName(entry.referee) }) }}
+        </template>
         <q-badge v-if="item.conflict" color="warning" text-color="black">
           {{ t("matches.conflict") }}
         </q-badge>
@@ -42,6 +56,7 @@ import { useI18n } from "vue-i18n";
 
 import { useLabels } from "@/composables/useLabels";
 import { winnerSide } from "@/domain/result";
+import { formatTime } from "@/domain/time";
 import type { MatchView } from "@/domain/view";
 import { useTournamentStore } from "@/stores/tournament";
 
@@ -49,9 +64,10 @@ const { item } = defineProps<{ item: MatchView }>();
 const emit = defineEmits<{ select: [] }>();
 const { t } = useI18n();
 const store = useTournamentStore();
-const { sideName, matchTitle, setScore, ballScore } = useLabels();
+const { sideName, placeName, matchTitle, setScore, ballScore } = useLabels();
 
 const ready = computed(() => item.teamIds.every(id => id !== null));
+const entry = computed(() => store.current?.plan?.entries[item.match.id]);
 const result = computed(() => store.current?.results[item.match.id]);
 const winner = computed(() =>
   result.value ? winnerSide(result.value.sets) : null
@@ -60,7 +76,10 @@ const winner = computed(() =>
 
 <style scoped>
 .match-number {
-  min-width: 40px;
+  min-width: 48px;
+}
+.text-grey-7 .q-item__label--caption {
+  color: inherit;
 }
 .teams {
   display: flex;

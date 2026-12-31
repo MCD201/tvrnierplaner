@@ -29,6 +29,16 @@
         @update:model-value="sets => update({ sets })"
       />
       <NumberInput
+        v-if="modelValue.kind === 'timed'"
+        class="col-6 col-sm-3"
+        dense
+        :model-value="modelValue.setMinutes"
+        :min="1"
+        :max="120"
+        :label="t('format.setMinutes')"
+        @update:model-value="setMinutes => update({ setMinutes })"
+      />
+      <NumberInput
         v-if="modelValue.kind !== 'timed'"
         class="col-6 col-sm-3"
         dense
@@ -56,10 +66,18 @@
         :model-value="modelValue.minutes"
         :min="5"
         :max="240"
-        :disable="disable"
         :label="t('format.minutes')"
         @update:model-value="minutes => update({ minutes })"
       />
+    </div>
+    <div v-if="setsTooLong" class="text-caption text-negative q-mt-xs">
+      {{
+        t("format.setsTooLong", {
+          sets: modelValue.sets,
+          setMinutes: modelValue.setMinutes,
+          minutes: modelValue.minutes
+        })
+      }}
     </div>
     <div
       v-if="knockout && modelValue.kind !== 'bestOf'"
@@ -82,6 +100,7 @@ const { modelValue, knockout } = defineProps<{
   modelValue: PlayMode;
   /** In der K.-o.-Runde muss es einen Sieger geben */
   knockout?: boolean;
+  /** Takt und Satzdauer bleiben auch dann änderbar */
   disable?: boolean;
 }>();
 const emit = defineEmits<{ "update:modelValue": [mode: PlayMode] }>();
@@ -96,6 +115,12 @@ const hasDecider = computed(() =>
   modelValue.kind === "bestOf"
     ? modelValue.sets > 1
     : modelValue.kind === "fixed" && knockout
+);
+
+const setsTooLong = computed(
+  () =>
+    modelValue.kind === "timed" &&
+    modelValue.sets * modelValue.setMinutes > modelValue.minutes
 );
 
 const update = (change: Partial<PlayMode>) =>

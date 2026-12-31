@@ -185,6 +185,17 @@
             :label="t('draw.start')"
             @click="drawLots"
           />
+          <q-btn
+            v-else
+            unelevated
+            no-caps
+            size="lg"
+            class="full-width"
+            color="primary"
+            icon-right="arrow_forward"
+            :to="`/turnier/${tournament.id}/zeitplan`"
+            :label="t('draw.toPlan')"
+          />
         </template>
       </FormatSummary>
     </div>
@@ -280,9 +291,19 @@ function addStage(stage: KoStage) {
 const updateRules = (rules: TableRules) =>
   guardedChange(draft => (draft.tableRules = rules));
 
-function drawLots() {
+async function drawLots() {
+  if (
+    tournament.value?.plan?.edited &&
+    !(await confirm(
+      t("draw.planLostTitle"),
+      t("draw.planLostText"),
+      t("draw.again")
+    ))
+  )
+    return;
   store.change(draft => {
     draft.draw = createDraw(draft.teams, draft.format, Math.random);
+    draft.plan = null;
     draft.results = {};
     draft.lots = {};
   });
@@ -301,6 +322,7 @@ async function discard() {
     return;
   store.change(draft => {
     draft.draw = null;
+    draft.plan = null;
     draft.results = {};
     draft.lots = {};
   });

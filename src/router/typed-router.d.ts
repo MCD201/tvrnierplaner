@@ -53,15 +53,24 @@ declare module 'vue-router/auto-routes' {
       { id: ParamValue<true> },
       { id: ParamValue<false> },
       | '/turnier/[id]/'
+      | '/turnier/[id]/aushang'
       | '/turnier/[id]/endstand'
       | '/turnier/[id]/form'
       | '/turnier/[id]/spiele'
       | '/turnier/[id]/tabellen'
       | '/turnier/[id]/turnierbaum'
+      | '/turnier/[id]/zeitplan'
     >,
     '/turnier/[id]/': RouteRecordInfo<
       '/turnier/[id]/',
       '/turnier/:id',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
+    '/turnier/[id]/aushang': RouteRecordInfo<
+      '/turnier/[id]/aushang',
+      '/turnier/:id/aushang',
       { id: ParamValue<true> },
       { id: ParamValue<false> },
       | never
@@ -101,6 +110,13 @@ declare module 'vue-router/auto-routes' {
       { id: ParamValue<false> },
       | never
     >,
+    '/turnier/[id]/zeitplan': RouteRecordInfo<
+      '/turnier/[id]/zeitplan',
+      '/turnier/:id/zeitplan',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
   }
 
   /**
@@ -134,11 +150,13 @@ declare module 'vue-router/auto-routes' {
       routes:
         | '/turnier/[id]'
         | '/turnier/[id]/'
+        | '/turnier/[id]/aushang'
         | '/turnier/[id]/endstand'
         | '/turnier/[id]/form'
         | '/turnier/[id]/spiele'
         | '/turnier/[id]/tabellen'
         | '/turnier/[id]/turnierbaum'
+        | '/turnier/[id]/zeitplan'
       views:
         | 'default'
       pathParamNames:
@@ -147,6 +165,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/turnier/[id]/index.vue': {
       routes:
         | '/turnier/[id]/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/turnier/[id]/aushang.vue': {
+      routes:
+        | '/turnier/[id]/aushang'
       views:
         | never
       pathParamNames:
@@ -187,6 +213,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/turnier/[id]/turnierbaum.vue': {
       routes:
         | '/turnier/[id]/turnierbaum'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/turnier/[id]/zeitplan.vue': {
+      routes:
+        | '/turnier/[id]/zeitplan'
       views:
         | never
       pathParamNames:

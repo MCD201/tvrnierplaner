@@ -1,4 +1,5 @@
 import type { Tournament } from "@/domain/types";
+import { upgradeStored } from "@/domain/upgrade";
 
 /** Speicherung im Browser. Jedes Turnier ist ein Dokument. */
 
@@ -46,16 +47,22 @@ async function run<T>(
   });
 }
 
-export function loadTournaments(): Promise<Tournament[]> {
-  return run(TOURNAMENTS, "readonly", tx =>
+export async function loadTournaments(): Promise<Tournament[]> {
+  const stored: Tournament[] = await run(TOURNAMENTS, "readonly", tx =>
     tx.objectStore(TOURNAMENTS).getAll()
   );
+  return stored.map(upgradeStored);
 }
 
-export function loadTournament(id: string): Promise<Tournament | undefined> {
-  return run(TOURNAMENTS, "readonly", tx =>
-    tx.objectStore(TOURNAMENTS).get(id)
+export async function loadTournament(
+  id: string
+): Promise<Tournament | undefined> {
+  const stored: Tournament | undefined = await run(
+    TOURNAMENTS,
+    "readonly",
+    tx => tx.objectStore(TOURNAMENTS).get(id)
   );
+  return stored && upgradeStored(stored);
 }
 
 export function saveTournament(tournament: Tournament): Promise<unknown> {

@@ -9,6 +9,7 @@ import {
   type Slot,
   type Tournament
 } from "./types";
+import { upgrade } from "./upgrade";
 
 /** Kennung, an der eine Sicherungsdatei erkannt wird */
 const FILE_TYPE = "tvrnierplaner";
@@ -43,9 +44,49 @@ function isMode(v: unknown): v is PlayMode {
     isObj(v) &&
     isOneOf(v.kind, ["timed", "fixed", "bestOf"]) &&
     isCount(v.sets, 1) &&
+    isCount(v.setMinutes, 1) &&
     isCount(v.setTarget, 1) &&
     isCount(v.deciderTarget, 1) &&
     isCount(v.minutes, 1)
+  );
+}
+
+const isRange = (v: unknown): v is Obj =>
+  isObj(v) && isCount(v.from) && isCount(v.to) && v.to > v.from;
+
+const isDay = (v: unknown) =>
+  isRange(v) &&
+  (v.date === null || (isStr(v.date) && /^\d{4}-\d\d-\d\d$/.test(v.date))) &&
+  Array.isArray(v.breaks) &&
+  v.breaks.every(isRange);
+
+/** Verweise auf Teams, Gruppen und Spiele, die es in der Auslosung gibt */
+function isKnownSlot(v: unknown, draw: Draw, teamIds: ReadonlySet<string>) {
+  if (!isObj(v)) return false;
+  if (v.kind === "team") return isStr(v.teamId) && teamIds.has(v.teamId);
+  if (v.kind === "rank")
+    return isCount(v.rank, 1) && draw.groups.some(g => g.id === v.groupId);
+  return (
+    isOneOf(v.kind, ["winner", "loser"]) &&
+    draw.matches.some(m => m.phase === "knockout" && m.id === v.matchId)
+  );
+}
+
+function isPlan(v: unknown, draw: Draw, teamIds: ReadonlySet<string>) {
+  if (!isObj(v) || !isObj(v.entries)) return false;
+  const matchIds = new Set(draw.matches.map(m => m.id));
+  return (
+    typeof v.edited === "boolean" &&
+    Object.entries(v.entries).every(
+      ([id, e]) =>
+        matchIds.has(id) &&
+        isObj(e) &&
+        isCount(e.day) &&
+        isCount(e.start) &&
+        isCount(e.minutes, 1) &&
+        isCount(e.court, 1) &&
+        (e.referee === null || isKnownSlot(e.referee, draw, teamIds))
+    )
   );
 }
 
@@ -102,6 +143,23 @@ function isTournament(v: Obj): boolean {
   const { teams, format, tableRules, stageModes, results, lots, draw } = v;
   if (![v.id, v.name, v.createdAt, v.updatedAt].every(isStr)) return false;
   if (v.sport !== "volleyball" || !isCount(v.courts, 1)) return false;
+  const { days, planning, notice } = v;
+  if (!Array.isArray(days) || days.length === 0 || !days.every(isDay))
+    return false;
+  if (
+    !isObj(planning) ||
+    !isCount(planning.minRest) ||
+    typeof planning.finalAlone !== "boolean" ||
+    !isCount(planning.knockoutDay)
+  )
+    return false;
+  if (
+    !isObj(notice) ||
+    !isCount(notice.revision) ||
+    !isStr(notice.printedAt) ||
+    !isStr(notice.content)
+  )
+    return false;
 
   if (!Array.isArray(teams) || teams.length > MAX_TEAMS) return false;
   const teamIds = new Set<string>();
@@ -149,6 +207,7 @@ function isTournament(v: Obj): boolean {
     return false;
 
   if (draw !== null && !isDraw(draw, teamIds)) return false;
+  if (v.plan !== null && !(draw && isPlan(v.plan, draw, teamIds))) return false;
   const matchIds = new Set(draw?.matches.map(m => m.id));
 
   if (!isObj(results) || !isObj(lots)) return false;
@@ -177,12 +236,10 @@ export function parseBackup(text: string): Tournament {
   if (!isObj(data) || data.type !== FILE_TYPE || !isObj(data.tournament))
     throw new BackupError("notABackup");
 
-  const { tournament } = data;
-  if (
-    isCount(tournament.schemaVersion) &&
-    tournament.schemaVersion > SCHEMA_VERSION
-  )
+  const { schemaVersion } = data.tournament;
+  if (isCount(schemaVersion) && schemaVersion > SCHEMA_VERSION)
     throw new BackupError("newerVersion");
+  const tournament = upgrade(data.tournament);
   if (tournament.schemaVersion !== SCHEMA_VERSION || !isTournament(tournament))
     throw new BackupError("damaged");
   return tournament as unknown as Tournament;

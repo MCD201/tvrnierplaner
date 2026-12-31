@@ -40,6 +40,8 @@ export interface TournamentView {
   matches: MatchView[];
   placings: PlacingView[];
   conflicts: string[];
+  /** Team auf einem Platz, null solange es nicht feststeht */
+  resolve: (slot: Slot) => string | null;
 }
 
 const MAIN_STAGES: Record<number, KoStage> = {
@@ -64,7 +66,14 @@ export function matchMode(t: Tournament, match: Match): PlayMode {
 /** Berechnet alles, was sich aus Auslosung und Ergebnissen ergibt */
 export function createView(t: Tournament): TournamentView {
   const draw = t.draw;
-  if (!draw) return { groups: [], matches: [], placings: [], conflicts: [] };
+  if (!draw)
+    return {
+      groups: [],
+      matches: [],
+      placings: [],
+      conflicts: [],
+      resolve: () => null
+    };
 
   const groups = draw.groups.map((group): GroupView => {
     const matches = draw.matches.filter(
@@ -113,6 +122,7 @@ export function createView(t: Tournament): TournamentView {
     groups,
     matches,
     placings: draw.placings.map(p => ({ ...p, teamId: resolve(p.slot) })),
-    conflicts: matches.filter(m => m.conflict).map(m => m.match.id)
+    conflicts: matches.filter(m => m.conflict).map(m => m.match.id),
+    resolve
   };
 }

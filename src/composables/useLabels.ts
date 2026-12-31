@@ -1,13 +1,14 @@
 import { useI18n } from "vue-i18n";
 
 import { tally } from "@/domain/result";
-import type { Match, MatchResult, Slot } from "@/domain/types";
+import { formatTime } from "@/domain/time";
+import type { Match, MatchResult, PlanEntry, Slot } from "@/domain/types";
 import { koStage, type MatchView } from "@/domain/view";
 import { useTournamentStore } from "@/stores/tournament";
 
 /** Deutsche Bezeichnungen für Teams, Plätze und Spiele des offenen Turniers */
 export function useLabels() {
-  const { t } = useI18n();
+  const { t, d } = useI18n();
   const store = useTournamentStore();
 
   const teamName = (teamId: string) => store.teamNames.get(teamId) ?? "?";
@@ -24,6 +25,34 @@ export function useLabels() {
 
   const sideName = ({ match, teamIds }: MatchView, side: 0 | 1) =>
     teamIds[side] ? teamName(teamIds[side]) : slotName(match.slots[side]);
+
+  /** Das Team auf einem Platz, vorher seine Herkunft: "1. Gruppe A" */
+  function placeName(slot: Slot): string {
+    const teamId = store.view?.resolve(slot);
+    return teamId ? teamName(teamId) : slotName(slot);
+  }
+
+  /** "Samstag, 12.06.2027", ohne Datum "Spieltag 1" */
+  function dayName(day: number): string {
+    const known = store.current?.days[day];
+    if (!known) return t("plan.unknownDay", { n: day + 1 });
+    return known.date
+      ? d(new Date(`${known.date}T00:00`), {
+          weekday: "long",
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric"
+        })
+      : t("plan.day", { n: day + 1 });
+  }
+
+  /** Uhrzeit, bei mehreren Spieltagen mit Tag */
+  const dayTime = (day: number, minute: number) =>
+    day > 0 || (store.current?.days.length ?? 1) > 1
+      ? t("plan.dayTime", { day: dayName(day), time: formatTime(minute) })
+      : formatTime(minute);
+
+  const entryTime = (entry: PlanEntry) => dayTime(entry.day, entry.start);
 
   /** Worum es geht: "Gruppe A", "Halbfinale", "Plätze 5 bis 8" */
   function matchTitle(match: Match): string {
@@ -56,7 +85,11 @@ export function useLabels() {
   return {
     teamName,
     slotName,
+    placeName,
     sideName,
+    dayName,
+    dayTime,
+    entryTime,
     matchTitle,
     setScore,
     ballScore,

@@ -1,6 +1,6 @@
 <template>
   <q-layout view="hHh lpR fFf">
-    <q-header>
+    <q-header class="print-hide">
       <q-toolbar class="page">
         <q-btn
           flat
@@ -44,7 +44,7 @@
     <q-page-container>
       <q-page class="page q-pa-md">
         <template v-if="store.current">
-          <BackupBanner class="q-mb-md" />
+          <BackupBanner class="q-mb-md print-hide" />
           <router-view />
         </template>
         <div v-else-if="loaded" class="column items-center q-pa-xl">
@@ -97,6 +97,7 @@ const tabs = computed(() => {
   return [
     { name: "teams", to: base },
     { name: "format", to: `${base}/form` },
+    { name: "schedule", to: `${base}/zeitplan` },
     { name: "matches", to: `${base}/spiele` },
     ...(kind === "knockout"
       ? []
@@ -104,7 +105,8 @@ const tabs = computed(() => {
     ...(kind === "roundRobin"
       ? []
       : [{ name: "bracket", to: `${base}/turnierbaum` }]),
-    { name: "ranking", to: `${base}/endstand` }
+    { name: "ranking", to: `${base}/endstand` },
+    { name: "prints", to: `${base}/aushang` }
   ];
 });
 </script>

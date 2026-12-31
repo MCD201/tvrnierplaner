@@ -47,7 +47,10 @@
       }}
     </div>
     <q-card v-for="round in rounds" :key="round.title" flat bordered>
-      <q-card-section class="text-subtitle1 text-weight-medium q-pb-sm">
+      <q-card-section
+        v-if="round.title"
+        class="text-subtitle1 text-weight-medium q-pb-sm"
+      >
         {{ round.title }}
       </q-card-section>
       <q-list separator>
@@ -72,12 +75,13 @@ import MatchRow from "@/components/MatchRow.vue";
 import NeedsDraw from "@/components/NeedsDraw.vue";
 import ResultDialog from "@/components/ResultDialog.vue";
 import { useLabels } from "@/composables/useLabels";
+import { plannedMatches } from "@/domain/plan";
 import type { MatchView } from "@/domain/view";
 import { useTournamentStore } from "@/stores/tournament";
 
 const { t } = useI18n();
 const store = useTournamentStore();
-const { sideName, matchList } = useLabels();
+const { sideName, matchList, dayName } = useLabels();
 
 const filter = ref<"open" | "played" | "all">("open");
 const search = ref<string | null>("");
@@ -88,7 +92,18 @@ const filters = (["open", "played", "all"] as const).map(value => ({
   label: t(`matches.${value}`)
 }));
 
-const matches = computed(() => store.view?.matches ?? []);
+const entries = computed(() => store.current?.plan?.entries);
+/** Mit Zeitplan nach Uhrzeit, sonst in der Reihenfolge der Auslosung */
+const matches = computed(() => {
+  const all = store.view?.matches ?? [];
+  const tournament = store.current;
+  if (!tournament?.plan) return all;
+  const order = new Map(
+    plannedMatches(tournament).map(({ match }, i) => [match.id, i])
+  );
+  const position = (item: MatchView) => order.get(item.match.id) ?? Infinity;
+  return all.toSorted((a, b) => position(a) - position(b));
+});
 const conflicts = computed(() => store.view?.conflicts ?? []);
 const isPlayed = (item: MatchView) =>
   store.current?.results[item.match.id] !== undefined;
@@ -102,23 +117,36 @@ const visible = computed(() => {
       isPlayed(item) !== (filter.value === "played")
     )
       return false;
-    return ([0, 1] as const).some(side =>
-      sideName(item, side).toLocaleLowerCase("de").includes(text)
+    return (
+      String(item.match.number) === text ||
+      ([0, 1] as const).some(side =>
+        sideName(item, side).toLocaleLowerCase("de").includes(text)
+      )
     );
   });
 });
 
+/** Mit Zeitplan nach Tagen, sonst nach Runden */
+function titleOf({ match }: MatchView): string {
+  const entry = entries.value?.[match.id];
+  const days = store.current?.days ?? [];
+  if (entry) {
+    const isOnlyDay = days.length === 1 && !days[0]!.date && entry.day === 0;
+    return isOnlyDay ? "" : dayName(entry.day);
+  }
+  const key =
+    match.phase === "knockout"
+      ? "match.knockoutPhase"
+      : store.current?.format.kind === "roundRobin"
+        ? "match.onlyRound"
+        : "match.groupPhase";
+  return t(key, { n: match.round });
+}
+
 const rounds = computed(() => {
   const result: { title: string; items: MatchView[] }[] = [];
   for (const item of visible.value) {
-    const { phase, round } = item.match;
-    const key =
-      phase === "knockout"
-        ? "match.knockoutPhase"
-        : store.current?.format.kind === "roundRobin"
-          ? "match.onlyRound"
-          : "match.groupPhase";
-    const title = t(key, { n: round });
+    const title = titleOf(item);
     const last = result.at(-1);
     if (last?.title === title) last.items.push(item);
     else result.push({ title, items: [item] });

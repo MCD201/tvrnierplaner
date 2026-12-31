@@ -1,9 +1,12 @@
 import {
   SCHEMA_VERSION,
+  type Notice,
   type PlayMode,
+  type PlanningRules,
   type PlayModeKind,
   type TableRules,
-  type Tournament
+  type Tournament,
+  type TournamentDay
 } from "./types";
 
 /** Vorlage Volleyball, siehe docs/konzept.md Abschnitt 4 */
@@ -11,6 +14,7 @@ const MODES: Record<PlayModeKind, PlayMode> = {
   timed: {
     kind: "timed",
     sets: 2,
+    setMinutes: 12,
     setTarget: 25,
     deciderTarget: 15,
     minutes: 30
@@ -18,6 +22,7 @@ const MODES: Record<PlayModeKind, PlayMode> = {
   fixed: {
     kind: "fixed",
     sets: 2,
+    setMinutes: 12,
     setTarget: 25,
     deciderTarget: 15,
     minutes: 45
@@ -25,6 +30,7 @@ const MODES: Record<PlayModeKind, PlayMode> = {
   bestOf: {
     kind: "bestOf",
     sets: 2,
+    setMinutes: 12,
     setTarget: 25,
     deciderTarget: 15,
     minutes: 60
@@ -47,6 +53,18 @@ export function defaultTableRules(): TableRules {
   };
 }
 
+export function defaultDay(): TournamentDay {
+  return { date: null, from: 9 * 60, to: 18 * 60, breaks: [] };
+}
+
+export function defaultPlanning(): PlanningRules {
+  return { minRest: 0, finalAlone: true, knockoutDay: 0 };
+}
+
+export function emptyNotice(): Notice {
+  return { revision: 0, printedAt: "", content: "" };
+}
+
 export function createTournament(
   name: string,
   id: string,
@@ -58,6 +76,8 @@ export function createTournament(
     name,
     sport: "volleyball",
     courts: 3,
+    days: [defaultDay()],
+    planning: defaultPlanning(),
     teams: [],
     format: {
       kind: "groupsKnockout",
@@ -71,6 +91,8 @@ export function createTournament(
     stageModes: {},
     tableRules: defaultTableRules(),
     draw: null,
+    plan: null,
+    notice: emptyNotice(),
     results: {},
     lots: {},
     createdAt: now,

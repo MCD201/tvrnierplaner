@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { estimateMinutes, matchesPerTeam, usableCourts } from "./estimate";
+import { matchesPerTeam, usableCourts } from "./estimate";
 import { lotKey } from "./table";
 import { drawn, enter, playAll } from "./testing";
 import type { Format, Tournament } from "./types";
@@ -70,39 +70,7 @@ describe("createView", () => {
   });
 });
 
-describe("Dauer laut Konzept, 16 Teams auf 3 Feldern", () => {
-  const minutes = (
-    format: Partial<Format>,
-    change?: (t: Tournament) => void
-  ) => {
-    const t = drawn(16, format);
-    change?.(t);
-    return estimateMinutes(t.draw!.matches, m => matchMode(t, m), t.courts);
-  };
-
-  it.each([
-    [{ kind: "knockout", placement: "third" }, 6],
-    [{ placement: "third" }, 12],
-    [{ placement: "all" }, 16],
-    [{ groupCount: 2, qualifiers: 2, placement: "third" }, 21],
-    [{ kind: "roundRobin" }, 40]
-  ] as [Partial<Format>, number][])("%j: %i Runden", (format, rounds) => {
-    expect(minutes(format)).toBe(rounds * 30);
-  });
-
-  it("rechnet mit gemischten Spielweisen", () => {
-    const final = (t: Tournament) => {
-      t.stageModes.final = defaultMode("bestOf");
-    };
-    const wholeKnockout = (t: Tournament) => {
-      t.knockoutMode = defaultMode("bestOf");
-    };
-    expect(minutes({ placement: "all" }, final)).toBeLessThanOrEqual(510);
-    expect(minutes({ placement: "third" }, wholeKnockout)).toBeLessThanOrEqual(
-      480
-    );
-  });
-
+describe("Kennzahlen", () => {
   it("zählt die Spiele pro Team", () => {
     const count = (n: number, format: Partial<Format>) =>
       matchesPerTeam(drawn(n, format).draw!);

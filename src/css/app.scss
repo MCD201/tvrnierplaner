@@ -20,3 +20,22 @@ body {
 .numbers {
   font-variant-numeric: tabular-nums;
 }
+
+// Beim Drucken bleibt nur der Aushang übrig
+@media print {
+  body {
+    background: white;
+  }
+  .q-notifications {
+    display: none;
+  }
+  .q-layout,
+  .q-page {
+    min-height: 0 !important;
+  }
+  .q-page-container,
+  .q-page {
+    max-width: none;
+    padding: 0 !important;
+  }
+}
