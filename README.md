@@ -56,7 +56,7 @@ Das Ergebnis liegt in `dist/pwa` und läuft nach dem ersten Öffnen auch ohne In
 npm run preview
 ```
 
-Liegt die App später in einem Unterordner, zum Beispiel bei GitHub Pages, muss er beim Bauen bekannt sein:
+Jeder Push auf `main` prüft, baut und veröffentlicht die App unter <https://mcd201.github.io/tvrnierplaner/>. Weil sie dort in einem Unterordner liegt, muss er beim Bauen bekannt sein:
 
 ```bash
 PUBLIC_PATH=/tvrnierplaner/ npm run build
