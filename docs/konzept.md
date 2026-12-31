@@ -1,6 +1,6 @@
 # Konzept TVRnierplaner
 
-Stand: Entwurf 1. Dieses Dokument ist die Arbeitsgrundlage und wird mit jeder Entscheidung angepasst.
+Stand: Entwurf 2. Dieses Dokument ist die Arbeitsgrundlage und wird mit jeder Entscheidung angepasst.
 
 - **Entschieden** heißt: so abgesprochen.
 - **Vorschlag** heißt: noch nicht abgesprochen, kann sich ändern.
@@ -13,16 +13,20 @@ Die Turnierleitung plant mit der App ein Turnier und führt es am Turniertag dur
 
 | Thema          | Entscheidung                                                                                        |
 | -------------- | --------------------------------------------------------------------------------------------------- |
-| Sportarten     | Mehrere. Zählweise und Tabellenregeln werden pro Turnier eingestellt.                               |
-| Nutzung        | Ein Gerät bei der Turnierleitung, ohne Server und ohne Internet in der Halle.                       |
+| Erstes Turnier | Volleyball, 16 Teams, 3 Felder. Termin noch offen.                                                  |
+| Sportarten     | Mehrere. Zählweise und Tabellenregeln werden pro Turnier eingestellt. Volleyball kommt zuerst.      |
+| Nutzung        | Ein Laptop mit Chrome bei der Turnierleitung, ohne Server und ohne Internet in der Halle.           |
 | Turnierformen  | Jeder gegen jeden, Gruppen + K.-o., reines K.-o., Schweizer System                                  |
+| Wettbewerbe    | Ein Turnier hat genau einen Wettbewerb.                                                             |
+| Schiedsrichter | Die Teams pfeifen selbst.                                                                           |
+| Dauer          | Meist ein Tag, mehrere Spieltage müssen möglich sein.                                               |
 | Version 1 kann | Zeit- und Feldplan, Umplanen bei Verzug und Ausfällen, Schiedsrichtereinteilung, Aushang und Beamer |
 
-**Nicht in Version 1:** Online-Anmeldung, Startgeld, Live-Ansicht auf den Handys der Zuschauer, Eingabe von mehreren Geräten.
+**Nicht in Version 1:** Online-Anmeldung, Startgeld, Live-Ansicht auf den Handys der Zuschauer, Eingabe von mehreren Geräten, mehrere Wettbewerbe auf denselben Feldern, namentlich eingeteilte Schiedsrichter.
 
 ## 2. Ablauf aus Sicht der Turnierleitung
 
-1. **Anlegen:** Name, Datum, Sportart, Felder, Beginn und spätestes Ende.
+1. **Anlegen:** Name, Sportart, Felder und je Spieltag Datum, Beginn und spätestes Ende.
 2. **Teilnehmer:** eintippen oder als Liste einfügen, bei Bedarf Setzplätze vergeben.
 3. **Turnierform:** Form wählen. Die App zeigt sofort Anzahl der Spiele und voraussichtliches Ende, noch bevor ausgelost wird.
 4. **Auslosen und planen:** Gruppen losen, Spielplan erzeugen, einzelne Spiele von Hand verschieben.
@@ -35,16 +39,16 @@ Schritt 3 ist wichtig, weil dort die meisten Planungsfehler entstehen: zu viele 
 
 ```text
 Turnier
-├── Felder, Spielzeiten, Schiedsrichter
-└── Wettbewerb            z. B. "Damen", "Mixed"
-    ├── Teilnehmer        Team, Doppel oder Einzelperson
-    └── Phase             Gruppenphase, K.-o.-Runde, Schweizer Runden
-        └── Spiel         zwei Plätze, Feld, Uhrzeit, Schiedsrichter, Ergebnis
+├── Spieltage             Datum, Beginn, Ende
+├── Felder
+├── Teilnehmer            Team, Doppel oder Einzelperson
+└── Phasen                Gruppenphase, K.-o.-Runde, Schweizer Runden
+    └── Spiele            zwei Plätze, Schiedsrichter, Feld, Uhrzeit, Ergebnis
 ```
 
-**Vorschlag: Ein Spiel hat zwei Plätze, nicht zwei Teams.** Ein Platz ist entweder ein Teilnehmer oder ein Verweis wie "1. Gruppe A" oder "Verlierer Spiel 12". So stehen Uhrzeit, Feld und Schiedsrichter des Finales schon morgens auf dem Aushang, bevor die Finalisten feststehen.
+**Vorschlag: Ein Spiel hat Plätze, nicht Teams.** Ein Platz ist entweder ein Teilnehmer oder ein Verweis wie "1. Gruppe A" oder "Verlierer Spiel 12". So stehen Uhrzeit und Feld des Finales schon morgens auf dem Aushang, bevor die Finalisten feststehen.
 
-**Vorschlag: Mehrere Wettbewerbe von Anfang an im Datenmodell.** Damen und Mixed teilen sich oft Felder und Spieler. Das nachträglich einzubauen wäre teuer. Die Oberfläche beginnt mit einem Wettbewerb.
+**Auch das Schiedsgericht ist ein Platz.** "3. Gruppe C pfeift Viertelfinale 1" lässt sich damit genauso vorab planen.
 
 **Tabellen werden nie gespeichert,** sondern immer aus den Ergebnissen berechnet. Eine Korrektur wirkt damit überall sofort.
 
@@ -65,6 +69,20 @@ Mitgeliefert werden Vorlagen je Sportart. Alles daran lässt sich pro Turnier ä
 
 Sind Teams nach allen Kriterien gleich, entscheidet die App nicht still, sondern fragt nach dem Losergebnis.
 
+### Vorlage Volleyball
+
+| Spielweise              | Tabellenpunkte                           | Takt (Schätzung) |
+| ----------------------- | ---------------------------------------- | ---------------- |
+| Zwei Sätze auf Zeit     | je gewonnenem Satz 1, Gleichstand je 0,5 | 30 Minuten       |
+| Zwei feste Sätze bis 25 | je gewonnenem Satz 1                     | 45 Minuten       |
+| Zwei Gewinnsätze        | 2:0 gibt 3/0, 2:1 gibt 2/1               | 60 Minuten       |
+
+- **Takt** ist die Zeit von Spielbeginn zu Spielbeginn auf einem Feld, also mit Wechsel und Einspielen.
+- **Reihenfolge in der Tabelle:** Punkte, gewonnene Spiele, Satzdifferenz, Balldifferenz, direkter Vergleich, Los.
+- **Gleichstand in der K.-o.-Runde:** Entscheidungssatz bis 15, bei Spielen auf Zeit wahlweise ein einzelner Entscheidungsball.
+
+Diese Werte sind ein Vorschlag und nicht mit der Spielordnung des Verbands abgeglichen. Vor dem ersten Turnier prüfen wir sie gegen eure Ausschreibung.
+
 ## 5. Turnierformen
 
 | Form              | Regeln                                                                                                       |
@@ -76,6 +94,21 @@ Sind Teams nach allen Kriterien gleich, entscheidet die App nicht still, sondern
 
 **Besonderheit beim Schweizer System:** Paarungen stehen erst fest, wenn die vorige Runde beendet ist. Der Zeitplan kann vorab nur Rundenblöcke reservieren. Der Aushang wird deshalb nach jeder Runde neu gedruckt.
 
+### Was passt in einen Tag?
+
+Gerechnet für das erste Turnier mit 16 Teams auf 3 Feldern. Eine Runde sind drei gleichzeitige Spiele. Zusätzliche Pausen, etwa vor dem Finale, kommen noch dazu.
+
+| Turnierform                                    | Spiele | Runden | Takt 30 min | Takt 45 min | Takt 60 min |
+| ---------------------------------------------- | ------ | ------ | ----------- | ----------- | ----------- |
+| Reines K.-o. mit Spiel um Platz 3              | 16     | 6      | 3:00        | 4:30        | 6:00        |
+| 4 Vierergruppen, dann Viertelfinale bis Finale | 32     | 12     | 6:00        | 9:00        | 12:00       |
+| Schweizer System, 5 Runden                     | 40     | 15     | 7:30        | 11:15       | 15:00       |
+| 4 Vierergruppen, dann alle Plätze ausgespielt  | 48     | 16     | 8:00        | 12:00       | 16:00       |
+| 2 Achtergruppen, dann Halbfinale und Finale    | 60     | 21     | 10:30       | 15:45       | 21:00       |
+| Jeder gegen jeden                              | 120    | 40     | 20:00       | 30:00       | 40:00       |
+
+**Empfehlung für das erste Turnier: 4 Vierergruppen und alle Plätze ausspielen, auf Zeit gespielt.** Jedes Team hat dann genau 6 Spiele, und der Tag dauert rund 8 Stunden plus Pausen. Soll auf Gewinnsätze gespielt werden, reicht ein Tag nur für das reine K.-o. oder man braucht zwei Spieltage.
+
 ## 6. Zeit- und Feldplan
 
 **Muss immer gelten**
@@ -84,6 +117,7 @@ Sind Teams nach allen Kriterien gleich, entscheidet die App nicht still, sondern
 - Ein Team spielt oder pfeift, nie beides gleichzeitig.
 - Ein Spiel beginnt erst, wenn die Spiele beendet sind, aus denen sich seine Teilnehmer ergeben.
 - Die eingestellte Mindestpause wird eingehalten.
+- Ein Spiel passt ganz in einen Spieltag.
 
 **Soll möglichst gelten**
 
@@ -93,19 +127,13 @@ Sind Teams nach allen Kriterien gleich, entscheidet die App nicht still, sondern
 
 Verletzt eine Änderung von Hand eine Muss-Regel, zeigt die App das am Spiel an.
 
-**Schiedsrichter gehören in den Plan, nicht dahinter.** Pfeifen die Teams selbst, bindet jedes Spiel drei Teams. Probe mit 12 Teams in 2 Sechsergruppen, dazu Halbfinale, Spiel um Platz 3 und Finale, also 34 Spiele im 20-Minuten-Takt:
+**Schiedsrichter gehören in den Plan, nicht dahinter.** Weil die Teams selbst pfeifen, bindet jedes Spiel drei Teams. Bei 16 Teams und 3 Feldern sind 9 Teams beschäftigt und 7 frei, das geht gut auf. Mehr als 5 Felder wären mit 16 Teams nicht möglich.
 
-| Felder | Dauer         | Spiele am Stück | Einsätze als Schiedsrichter in den Gruppen |
-| ------ | ------------- | --------------- | ------------------------------------------ |
-| 3      | 4:00 Std.     | höchstens 2     | 2 bis 3 pro Team                           |
-| 4      | 3:20 Std.     | höchstens 3     | 2 bis 3 pro Team                           |
-| 5      | nicht möglich |                 | es bräuchte 15 Teams gleichzeitig          |
+In der Probe für 4 Vierergruppen spielte in der Gruppenphase kein Team zweimal hintereinander.
 
-Spiel um Platz 3 und Finale laufen in dieser Rechnung gleichzeitig.
+**Mehrere Spieltage:** Eine Phase kann am nächsten Tag weitergehen. Die Leitung legt fest, welche Phase an welchem Tag beginnt, zum Beispiel Gruppen am Samstag und K.-o. am Sonntag.
 
-**Vorschlag zum Verfahren:** Die App erzeugt in kurzer Zeit viele Pläne und behält den besten. Für die Gruppenspiele im Beispiel brauchten 3000 Versuche rund 0,2 Sekunden. Ein spezielles Optimierungsprogramm ist dafür nicht nötig.
-
-Als Schiedsrichter sind Teams oder benannte Personen möglich. Eine Person kann einem Team zugeordnet sein und pfeift dann nicht, während es spielt.
+**Vorschlag zum Verfahren:** Die App erzeugt in kurzer Zeit viele Pläne und behält den besten. Die ganze Tabelle in Abschnitt 5 brauchte mit 3000 Versuchen pro Turnierform zusammen rund 6 Sekunden, ein einzelner Plan also nur einen Bruchteil davon. Ein spezielles Optimierungsprogramm ist dafür nicht nötig.
 
 ## 7. Turniertag
 
@@ -146,7 +174,7 @@ Das vorhandene Gerüst (Quasar, Vue, TypeScript, Pinia) passt und bleibt.
 | Thema        | Vorschlag                                                                                                           |
 | ------------ | ------------------------------------------------------------------------------------------------------------------- |
 | Auslieferung | Installierbare Web-App (PWA): einmal mit Internet öffnen, danach offline nutzbar. Bereitstellung über GitHub Pages. |
-| Speicherung  | Im Browser (IndexedDB) nach jeder Eingabe. Zusätzlich Sicherungsdatei zum Speichern und Laden.                      |
+| Speicherung  | Im Browser (IndexedDB) nach jeder Eingabe. Zusätzlich eine Sicherungsdatei auf dem Laptop.                          |
 | Beamer       | Zweites Browserfenster auf demselben Gerät, Abgleich ohne Server.                                                   |
 | Aufbau       | Turnierlogik in `src/domain/` als reines TypeScript ohne Oberfläche, dadurch einzeln testbar.                       |
 | Tests        | Vitest für Auslosung, Tabellen und Zeitplan. Das sind die Stellen, an denen Fehler ein Turnier kosten.              |
@@ -154,7 +182,7 @@ Das vorhandene Gerüst (Quasar, Vue, TypeScript, Pinia) passt und bleibt.
 
 In einer Probe mit dem vorhandenen Gerüst (Chromium) startete die PWA ohne Server neu, und ein zweites Fenster empfing offline Daten vom ersten.
 
-**Risiko Datenverlust:** Browser dürfen gespeicherte Daten löschen, und der Testbrowser hat dauerhaften Speicher nicht zugesagt. Die App erinnert deshalb nach der Auslosung und während des Turniers an die Sicherungsdatei. Reicht das nicht, ist eine Desktop-App (Electron) mit demselben Code die Alternative.
+**Risiko Datenverlust:** Browser dürfen gespeicherte Daten löschen, und der Testbrowser hat dauerhaften Speicher nicht zugesagt. Chrome erlaubt einer Web-App aber, in eine einmal ausgewählte Datei zu schreiben. Vorschlag: Die Leitung wählt beim Anlegen eine Sicherungsdatei, und die App aktualisiert sie nach jeder Eingabe. Das ist noch nicht erprobt und wird in Etappe 1 zuerst geprüft. Klappt es nicht, ist eine Desktop-App (Electron) mit demselben Code die Alternative.
 
 **Datenschutz:** Das Repository ist öffentlich. Teilnehmerdaten bleiben auf dem Gerät und kommen nicht ins Repository, auch nicht als Testdaten.
 
@@ -162,17 +190,15 @@ In einer Probe mit dem vorhandenen Gerüst (Chromium) startete die PWA ohne Serv
 
 Version 1 ist umfangreich. Vorschlag: vier Etappen, jede für sich benutzbar.
 
-1. **Turnierkern:** Turnier und Teilnehmer anlegen, Sportvorlagen, jeder gegen jeden, Gruppen + K.-o., reines K.-o., Ergebnisse, Tabellen, Speichern und Sicherungsdatei.
-2. **Planung:** Zeit- und Feldplan mit Schiedsrichtern, Bearbeiten von Hand, Aushang. _Ab hier für ein echtes Turnier brauchbar._
+1. **Turnierkern:** Turnier und Teilnehmer anlegen, Vorlage Volleyball, jeder gegen jeden, Gruppen + K.-o. mit Platzierungsspielen, reines K.-o., Ergebnisse, Tabellen, Speichern und Sicherungsdatei.
+2. **Planung:** Zeit- und Feldplan mit pfeifenden Teams, mehrere Spieltage, Bearbeiten von Hand, Aushang. _Ab hier für das erste Turnier brauchbar._
 3. **Turniertag:** Verzug, Ausfälle, Beamer.
-4. **Ausbau:** Schweizer System, mehrere Wettbewerbe in der Oberfläche, Trostrunde.
+4. **Ausbau:** Schweizer System, Vorlagen für weitere Sportarten, Trostrunde.
 
-Das Schweizer System steht hinten, weil es als einzige Form eine eigene Planungslogik braucht.
+Das Schweizer System steht hinten, weil es als einzige Form eine eigene Planungslogik braucht und für das erste Turnier nicht nötig ist.
 
 ## 10. Offene Fragen
 
-1. **Erstes Turnier:** Welche Sportart, wie viele Teams und Felder, wann? Das bestimmt die erste Vorlage und liefert echte Testdaten für den Zeitplan.
-2. **Mehrere Wettbewerbe:** Laufen Damen, Herren, Mixed oder Altersklassen gleichzeitig auf denselben Feldern? Falls ja, rückt das in Etappe 2 vor.
-3. **Schiedsrichter:** Pfeifen bei euch Teams, benannte Personen oder beides?
-4. **Gerät:** Welcher Rechner und welcher Browser stehen am Turniertag bereit?
-5. **Dauer:** Gibt es Turniere über mehrere Tage?
+1. **Spielweise:** Wird auf Zeit, mit zwei festen Sätzen oder auf zwei Gewinnsätze gespielt? Davon hängt ab, welche Turnierform in einen Tag passt.
+2. **Ausschreibung:** Gibt es eine von einem früheren Turnier? Daraus übernehmen wir Tabellenpunkte und Reihenfolge.
+3. **Termin:** Sobald er feststeht, richten wir die Etappen danach aus.
