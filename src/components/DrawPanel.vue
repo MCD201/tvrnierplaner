@@ -23,6 +23,9 @@
       </div>
       <p class="text-body2 text-grey-8 q-mt-sm q-mb-none">
         {{ store.hasResults ? t("draw.swapLocked") : t("draw.swapHint") }}
+        <template v-if="store.current?.format.kind === 'swiss'">
+          {{ t("swiss.later") }}
+        </template>
       </p>
     </q-card-section>
     <q-card-section class="q-pt-none">
@@ -76,7 +79,8 @@ interface Box {
 }
 
 const boxes = computed((): Box[] => {
-  if (draw.groups.length > 0)
+  const isSwiss = store.current?.format.kind === "swiss";
+  if (draw.groups.length > 0 && !isSwiss)
     return draw.groups.map(group => ({
       title:
         draw.groups.length === 1
@@ -84,6 +88,18 @@ const boxes = computed((): Box[] => {
           : t("match.group", { group: group.id }),
       teamIds: group.teamIds
     }));
+
+  if (isSwiss) {
+    const first = draw.matches.filter(m => m.round === 1);
+    const byes = store.view?.byes.get(1) ?? [];
+    return [
+      ...first.map(match => ({
+        title: t("match.number", { n: match.number }),
+        teamIds: match.slots.map(s => (s.kind === "team" ? s.teamId : null))
+      })),
+      ...byes.map(teamId => ({ title: t("draw.bye"), teamIds: [teamId] }))
+    ];
+  }
 
   // Reines K.-o.: Paarungen, danach die Teams mit Freilos
   const pairs = draw.matches.flatMap((match): Box[] => {
@@ -123,6 +139,7 @@ function select(teamId: string) {
   }
   store.change(draft => {
     draft.draw = swapTeams(draft.draw!, first, teamId);
+    draft.pairings = {};
     if (draft.plan) draft.plan = swapPlanTeams(draft.plan, first, teamId);
   });
   selected.value = null;

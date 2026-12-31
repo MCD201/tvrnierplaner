@@ -43,8 +43,13 @@
               {{ t("tables.record") }}
             </abbr>
           </th>
-          <th class="text-right">{{ t("tables.sets") }}</th>
-          <th class="text-right">{{ t("tables.balls") }}</th>
+          <th v-if="isSwiss" class="text-right">
+            <abbr :title="t('tables.opponentsTitle')">
+              {{ t("tables.opponents") }}
+            </abbr>
+          </th>
+          <th v-if="!isGoals" class="text-right">{{ t("tables.sets") }}</th>
+          <th class="text-right">{{ unitName }}</th>
         </tr>
       </thead>
       <tbody>
@@ -65,16 +70,20 @@
           <td class="text-right">
             {{ row.wins }}-{{ row.draws }}-{{ row.losses }}
           </td>
-          <td class="text-right">{{ row.setsWon }}:{{ row.setsLost }}</td>
+          <td v-if="isSwiss" class="text-right">{{ n(row.opponentPoints) }}</td>
+          <td v-if="!isGoals" class="text-right"
+            >{{ row.setsWon }}:{{ row.setsLost }}</td
+          >
           <td class="text-right">{{ row.ballsWon }}:{{ row.ballsLost }}</td>
         </tr>
       </tbody>
     </q-markup-table>
 
     <q-card-section
-      v-if="qualifiers > 0 || lotted.length > 0"
+      v-if="qualifiers > 0 || lotted.length > 0 || note"
       class="text-caption text-grey-8"
     >
+      <div v-if="note">{{ note }}</div>
       <div v-if="qualifiers > 0">
         <span class="legend" /> {{ t("tables.qualifies") }}
       </div>
@@ -99,18 +108,25 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { useLabels } from "@/composables/useLabels";
+import { useSport } from "@/composables/useSport";
 import type { TableRow } from "@/domain/table";
 import type { GroupView } from "@/domain/view";
 
-const { group, qualifiers } = defineProps<{
-  group: GroupView;
+const {
+  group,
+  qualifiers,
+  note = ""
+} = defineProps<{
+  group: Omit<GroupView, "groupId">;
   title: string;
   /** So viele Plätze führen in die Hauptrunde, 0 ohne K.-o.-Runde */
   qualifiers: number;
+  note?: string;
 }>();
 const emit = defineEmits<{ lot: [teamIds: string[]] }>();
 const { t, n } = useI18n();
 const { teamName } = useLabels();
+const { isGoals, isSwiss, unitName } = useSport();
 
 const names = (teamIds: string[]) => teamIds.map(teamName).join(", ");
 /** Bei Gleichstand nur, wenn alle Gleichplatzierten weiterkommen */

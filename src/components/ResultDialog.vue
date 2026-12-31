@@ -109,15 +109,17 @@ import { useI18n } from "vue-i18n";
 
 import { useGuardedChange } from "@/composables/useGuardedChange";
 import { useLabels } from "@/composables/useLabels";
+import { useSport } from "@/composables/useSport";
 import {
   checkResult,
   maxSets,
+  regularSets,
   tally,
   winnerSide,
   type ResultCheck
 } from "@/domain/result";
 import type { SetScore } from "@/domain/types";
-import { matchMode } from "@/domain/view";
+import { matchMode, mustDecide as needsWinner } from "@/domain/view";
 import { useTournamentStore } from "@/stores/tournament";
 
 const { matchId } = defineProps<{ matchId: string | null }>();
@@ -126,6 +128,7 @@ const { t } = useI18n();
 const store = useTournamentStore();
 const guardedChange = useGuardedChange();
 const { sideName, matchTitle, teamName } = useLabels();
+const { unitName } = useSport();
 
 /** Eingaben bleiben Text, damit ein leeres Feld etwas anderes ist als 0 */
 const scores = ref<[string, string][]>([]);
@@ -141,7 +144,10 @@ const mode = computed(() =>
     ? matchMode(store.current, item.value.match)
     : null
 );
-const mustDecide = computed(() => item.value?.match.phase === "knockout");
+const mustDecide = computed(
+  () =>
+    !!item.value && !!mode.value && needsWinner(item.value.match, mode.value)
+);
 
 function reset() {
   const count = mode.value ? maxSets(mode.value, mustDecide.value) : 0;
@@ -163,10 +169,11 @@ const visible = computed(() => {
   const m = mode.value;
   if (!m) return 0;
   if (m.kind !== "bestOf") {
-    const regular = parsed.value.slice(0, m.sets);
+    const count = regularSets(m);
+    const regular = parsed.value.slice(0, count);
     const tied =
       regular.every(set => set !== null) && winnerSide(regular) === null;
-    return m.sets + (mustDecide.value && tied ? 1 : 0);
+    return count + (mustDecide.value && tied ? 1 : 0);
   }
   let count = m.sets;
   while (count < parsed.value.length) {
@@ -183,7 +190,9 @@ const filled = computed(() => entered.value.every(set => set !== null));
 const check = computed((): ResultCheck => {
   if (!mode.value || !filled.value) {
     const waitsForDecider =
-      mode.value?.kind !== "bestOf" && visible.value > (mode.value?.sets ?? 0);
+      !!mode.value &&
+      mode.value.kind !== "bestOf" &&
+      visible.value > regularSets(mode.value);
     return {
       errors: [waitsForDecider ? "needsDecider" : "incomplete"],
       hints: []
@@ -194,6 +203,8 @@ const check = computed((): ResultCheck => {
 
 const message = computed(() => {
   const [error] = check.value.errors;
+  if (error === "incomplete" && mode.value?.kind === "goals")
+    return t("result.errors.incompleteGoals");
   if (error) return t(`result.errors.${error}`);
   const [hint] = check.value.hints;
   return hint ? t(`result.hints.${hint}`) : "";
@@ -203,10 +214,12 @@ const messageClass = computed(() => {
   return check.value.errors.length > 0 ? "text-negative" : "text-accent";
 });
 
-const setLabel = (i: number) =>
-  mode.value?.kind !== "bestOf" && i === mode.value?.sets
-    ? t("result.decider")
-    : t("result.set", { n: i + 1 });
+function setLabel(i: number): string {
+  const m = mode.value;
+  if (m && m.kind !== "bestOf" && i === regularSets(m))
+    return t("result.decider");
+  return m?.kind === "goals" ? unitName.value : t("result.set", { n: i + 1 });
+}
 
 const expectedName = (side: 0 | 1) => {
   const teamId = item.value?.expected[side];
@@ -239,7 +252,7 @@ async function remove() {
 <style scoped>
 .score-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) repeat(var(--sets), 72px);
+  grid-template-columns: minmax(0, 1fr) repeat(var(--sets), 84px);
   gap: 8px 12px;
 }
 </style>

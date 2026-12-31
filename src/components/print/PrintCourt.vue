@@ -29,7 +29,7 @@
           }}
         </td>
         <td class="result numbers">{{
-          noteOf(match.id) || scoreOf(match.id)
+          noteOf(match.id) || setScore(match)
         }}</td>
       </tr>
     </tbody>
@@ -62,11 +62,6 @@ const days = computed(() => {
 function noteOf(matchId: string): string {
   const item = store.view?.matches.find(m => m.match.id === matchId);
   return item ? statusText(item) : "";
-}
-
-function scoreOf(matchId: string): string {
-  const result = store.current?.results[matchId];
-  return result ? setScore(result) : "";
 }
 </script>
 

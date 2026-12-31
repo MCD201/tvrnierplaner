@@ -1,9 +1,9 @@
 import { useI18n } from "vue-i18n";
 
-import { tally } from "@/domain/result";
+import { sideScores } from "@/domain/result";
 import { formatTime } from "@/domain/time";
 import type { Match, MatchResult, PlanEntry, Slot } from "@/domain/types";
-import { koStage, type MatchView } from "@/domain/view";
+import { koStage, matchMode, type MatchView } from "@/domain/view";
 import { useTournamentStore } from "@/stores/tournament";
 
 /** Deutsche Bezeichnungen für Teams, Plätze und Spiele des offenen Turniers */
@@ -16,10 +16,34 @@ export function useLabels() {
   const matchNumber = (matchId: string) =>
     store.current?.draw?.matches.find(m => m.id === matchId)?.number ?? "?";
 
+  /** "Gruppendritter" oder "Gruppendritte", ab Platz 5 "Gruppenplatz 5" */
+  const rankName = (rank: number, plural = false) =>
+    t(
+      `match.${plural ? "groupRanks" : "groupRank"}.${rank >= 2 && rank <= 4 ? `r${rank}` : "other"}`,
+      { n: rank }
+    );
+
+  /** Unterscheidet auch Plätze, die sonst gleich heißen, für Auswahllisten */
+  function uniqueName(slot: Slot): string {
+    const place = store.view?.trace(slot) ?? slot;
+    if (place.kind === "seat")
+      return t("match.slot.lot", { n: place.index + 1, round: place.round });
+    return place.kind === "best"
+      ? `${slotName(place)} (${place.index})`
+      : slotName(place);
+  }
+
   function slotName(slot: Slot): string {
     if (slot.kind === "team") return teamName(slot.teamId);
     if (slot.kind === "rank")
       return t("match.slot.rank", { rank: slot.rank, group: slot.groupId });
+    if (slot.kind === "seat") return t("match.slot.seat");
+    if (slot.kind === "best") {
+      const places = store.current?.format.wildcards ?? 0;
+      return t(slot.index <= places ? "match.slot.best" : "match.slot.rest", {
+        rank: rankName(slot.rank)
+      });
+    }
     return t(`match.slot.${slot.kind}`, { n: matchNumber(slot.matchId) });
   }
 
@@ -64,12 +88,27 @@ export function useLabels() {
     const stage = koStage(match);
     if (stage) return t(`match.stages.${stage}`);
     if (match.bestPlace === 1) return t("match.stages.r64");
+    if (
+      store.current?.format.placement === "consolation" &&
+      match.worstPlace - match.bestPlace > 1
+    )
+      return t("match.consolation", {
+        from: match.bestPlace,
+        to: match.worstPlace
+      });
     return match.worstPlace - match.bestPlace === 1
       ? t("match.place", { n: match.bestPlace })
       : t("match.places", { from: match.bestPlace, to: match.worstPlace });
   }
 
-  const setScore = (result: MatchResult) => tally(result.sets).sets.join(":");
+  /** Spielstand je Seite: gewonnene Sätze oder Tore */
+  function scoresOf(match: Match): [string, string] | undefined {
+    const tournament = store.current;
+    const result = tournament?.results[match.id];
+    return result && sideScores(result.sets, matchMode(tournament, match));
+  }
+
+  const setScore = (match: Match) => scoresOf(match)?.join(":") ?? "";
 
   /** Warum ein Spiel kein eigenes Ergebnis hat, sonst "" */
   const statusText = ({ match, status }: MatchView) =>
@@ -81,8 +120,11 @@ export function useLabels() {
           ? t("match.ignored")
           : t("match.void");
 
-  const ballScore = (result: MatchResult) =>
-    result.sets.map(set => set.join(":")).join(", ");
+  /** Punkte der einzelnen Sätze. Bei Toren steht alles schon im Ergebnis. */
+  const ballScore = (match: Match, result: MatchResult) =>
+    store.current && matchMode(store.current, match).kind !== "goals"
+      ? result.sets.map(set => set.join(":")).join(", ")
+      : "";
 
   const matchList = (ids: readonly string[]) =>
     ids.map(id => t("match.number", { n: matchNumber(id) })).join(", ");
@@ -96,6 +138,8 @@ export function useLabels() {
   return {
     teamName,
     slotName,
+    rankName,
+    uniqueName,
     placeName,
     sideName,
     dayName,
@@ -103,6 +147,7 @@ export function useLabels() {
     entryTime,
     matchTitle,
     setScore,
+    scoresOf,
     statusText,
     ballScore,
     matchList,

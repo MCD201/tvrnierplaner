@@ -41,10 +41,29 @@ export function winnerSide(sets: readonly SetScore[]): 0 | 1 | null {
   return a === b ? null : a > b ? 0 : 1;
 }
 
+/** Sätze ohne Entscheidung. Ein Torergebnis zählt als einer. */
+export const regularSets = (mode: PlayMode): number =>
+  mode.kind === "goals" ? 1 : mode.sets;
+
+/** Spielstand beider Seiten: gewonnene Sätze, oder Tore mit "(4)" für die Entscheidung */
+export function sideScores(
+  sets: readonly SetScore[],
+  mode: PlayMode
+): [string, string] {
+  if (mode.kind !== "goals") {
+    const [a, b] = tally(sets).sets;
+    return [String(a), String(b)];
+  }
+  const [score, decider] = sets;
+  return [0, 1].map(side =>
+    [score?.[side] ?? "", ...(decider ? [`(${decider[side]})`] : [])].join(" ")
+  ) as [string, string];
+}
+
 /** Wie viele Sätze höchstens eingetragen werden können */
 export function maxSets(mode: PlayMode, mustDecide: boolean): number {
   if (mode.kind === "bestOf") return mode.sets * 2 - 1;
-  return mode.sets + (mustDecide ? 1 : 0);
+  return regularSets(mode) + (mustDecide ? 1 : 0);
 }
 
 function isRegularScore([a, b]: SetScore, target: number): boolean {
@@ -56,9 +75,9 @@ function isRegularScore([a, b]: SetScore, target: number): boolean {
 /**
  * Prüft ein Ergebnis.
  *
- * mustDecide gilt in der K.-o.-Runde: Steht es nach den regulären Sätzen
- * unentschieden, folgt ein Entscheidungssatz. Bei Spielen auf Zeit genügt
- * dafür auch ein einzelner Ball, also 1:0.
+ * mustDecide gilt in der K.-o.-Runde und in Sportarten ohne Unentschieden:
+ * Steht es nach der regulären Spielzeit gleich, folgt eine Entscheidung. Bei
+ * Sätzen auf Zeit genügt dafür auch ein einzelner Ball, also 1:0.
  */
 export function checkResult(
   sets: readonly SetScore[],
@@ -90,16 +109,17 @@ export function checkResult(
     return { errors: [...errors], hints: [...hints] };
   }
 
-  const regular = sets.slice(0, mode.sets);
-  const decider = sets[mode.sets];
-  if (regular.length < mode.sets) errors.add("incomplete");
+  const count = regularSets(mode);
+  const regular = sets.slice(0, count);
+  const decider = sets[count];
+  if (regular.length < count) errors.add("incomplete");
   if (mode.kind === "fixed") {
     for (const set of regular) {
       if (set[0] === set[1]) errors.add("setTied");
       else if (!isRegularScore(set, mode.setTarget)) hints.add("unusualScore");
     }
   }
-  if (mustDecide && regular.length === mode.sets) {
+  if (mustDecide && regular.length === count) {
     const tied = winnerSide(regular) === null;
     if (tied && !decider) errors.add("needsDecider");
     if (!tied && decider) errors.add("playedOn");

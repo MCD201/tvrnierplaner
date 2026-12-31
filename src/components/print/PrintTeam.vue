@@ -26,6 +26,7 @@
         </template>
       </tbody>
     </table>
+    <p v-if="hasOpenRounds">{{ t("swiss.moreRounds") }}</p>
   </article>
 </template>
 
@@ -37,6 +38,7 @@ import AppearanceRow from "@/components/print/AppearanceRow.vue";
 import { useLabels } from "@/composables/useLabels";
 import { teamSchedule } from "@/domain/schedule";
 import { slotKey } from "@/domain/slots";
+import { swissState } from "@/domain/swiss";
 import type { Slot } from "@/domain/types";
 import { useTournamentStore } from "@/stores/tournament";
 
@@ -54,6 +56,13 @@ const group = computed(() => {
     ? groups.find(g => g.teamIds.includes(teamId))?.id
     : undefined;
 });
+
+const hasOpenRounds = computed(
+  () =>
+    !!store.current &&
+    (swissState(store.current)?.rounds ?? 0) >
+      (swissState(store.current)?.current ?? 0)
+);
 
 function conditionOf(slot: Slot): string {
   if (slot.kind === "rank") return t("prints.asRank", { rank: slot.rank });

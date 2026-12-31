@@ -5,7 +5,7 @@ import { planGrid, teamSchedule } from "./schedule";
 import { drawn, fixedRng, playAll } from "./testing";
 import type { Format, Tournament } from "./types";
 import { createView } from "./view";
-import { defaultMode } from "./volleyball";
+import { defaultMode } from "./sports";
 
 const planned = (
   teamCount: number,
@@ -44,8 +44,8 @@ describe("Zeitplan als Tabelle", () => {
 
   it("füllt bei unterschiedlich langen Spielen jede Zeile", () => {
     const t = planned(16, {}, x => {
-      x.knockoutMode = defaultMode("bestOf");
-      x.stageModes.sf = { ...defaultMode("fixed"), minutes: 50 };
+      x.knockoutMode = defaultMode("volleyball", "bestOf");
+      x.stageModes.sf = { ...defaultMode("volleyball", "fixed"), minutes: 50 };
     });
     const { rows, counts } = covered(t, true);
     expect(rows.some(row => row.cells.includes(null))).toBe(true);

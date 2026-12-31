@@ -23,7 +23,13 @@
             }))
           "
         />
-        <div v-else>{{ t("withdraw.kinds.knockout") }}</div>
+        <div v-else>
+          {{
+            options[0] === "lost"
+              ? t("withdraw.swiss")
+              : t("withdraw.kinds.knockout")
+          }}
+        </div>
         <div v-if="options.length > 1" class="text-body2 text-grey-8">
           {{ t("withdraw.last") }}
         </div>

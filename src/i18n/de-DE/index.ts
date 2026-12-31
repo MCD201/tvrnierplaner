@@ -107,17 +107,25 @@ export default {
     kinds: {
       groupsKnockout: "Gruppen und K.-o.",
       roundRobin: "Jeder gegen jeden",
-      knockout: "Reines K.-o."
+      knockout: "Reines K.-o.",
+      swiss: "Schweizer System"
     },
     groupCount: "Anzahl der Gruppen",
     qualifiers: "Teams pro Gruppe in der Hauptrunde",
+    wildcards: "Dazu beste {ranks}",
+    rounds: "Anzahl der Runden",
+    swissHint:
+      "Alle spielen gleich viele Runden. Gelost wird nach jeder Runde, Teams mit ähnlichem Tabellenstand treffen aufeinander. Bei ungerader Teamzahl hat pro Runde ein Team ein Freilos, das als Sieg zählt.",
     legs: "Rückrunde spielen",
     placement: "Platzierungsspiele",
     placements: {
       none: "Keine",
       third: "Nur Platz 3",
+      consolation: "Platz 3 und Trostrunde",
       all: "Alle Plätze"
     },
+    consolationHint:
+      "In der Trostrunde spielen die Verlierer der ersten Runde weiter. Gibt es Freilose, kommen die Verlierer der zweiten Runde dazu.",
     modeHeading: "Spielweise",
     groupMode: "Vorrunde",
     onlyMode: "Alle Spiele",
@@ -127,7 +135,21 @@ export default {
     modes: {
       timed: "Sätze auf Zeit",
       fixed: "Feste Sätze",
-      bestOf: "Gewinnsätze"
+      bestOf: "Gewinnsätze",
+      goals: "Tore"
+    },
+    periods: "Spielabschnitte",
+    periodMinutes: "Minuten je Abschnitt",
+    periodsTooLong:
+      "{sets} x {setMinutes} Minuten passen nicht in den Takt von {minutes} Minuten.",
+    draws: "Unentschieden möglich",
+    walkoverGoals: "Wertung bei kampflosem Sieg",
+    goals: {
+      winClear: "Sieg",
+      setDraw: "Unentschieden",
+      lossClear: "Niederlage",
+      winNarrow: "Sieg nach Entscheidung",
+      lossNarrow: "Niederlage nach Entscheidung"
     },
     sets: "Sätze",
     setsToWin: "Gewinnsätze",
@@ -141,7 +163,9 @@ export default {
     tieKnockout: {
       timed:
         "Bei Gleichstand entscheidet ein zusätzlicher Satz oder ein einzelner Ball.",
-      fixed: "Bei Gleichstand folgt ein Entscheidungssatz."
+      fixed: "Bei Gleichstand folgt ein Entscheidungssatz.",
+      goals:
+        "Endet ein Spiel unentschieden, fragt die App nach der Entscheidung, etwa dem Siebenmeterschießen. Tore einer Verlängerung trägst du gleich im Ergebnis ein."
     },
     rulesHeading: "Tabellenregeln",
     rulesHint:
@@ -160,10 +184,9 @@ export default {
       points: "Punkte",
       wins: "Gewonnene Spiele",
       setDiff: "Satzdifferenz",
-      ballDiff: "Balldifferenz",
       setRatio: "Satzquotient",
-      ballRatio: "Ballquotient",
-      headToHead: "Direkter Vergleich"
+      headToHead: "Direkter Vergleich",
+      opponentPoints: "Punkte der Gegner"
     },
     moveUp: "{name} nach oben",
     moveDown: "{name} nach unten",
@@ -175,7 +198,11 @@ export default {
       tooManyGroups:
         "Zu viele Gruppen: Jede Gruppe braucht mindestens zwei Teams.",
       tooManyQualifiers:
-        "Aus der kleinsten Gruppe können nicht so viele Teams weiterkommen."
+        "Aus der kleinsten Gruppe können nicht so viele Teams weiterkommen.",
+      tooManyWildcards:
+        "So viele beste Teams auf diesem Gruppenplatz gibt es nicht.",
+      tooManyRounds:
+        "Zu viele Runden: Höchstens halb so viele wie Teams, sonst wiederholen sich Begegnungen."
     }
   },
   summary: {
@@ -193,6 +220,55 @@ export default {
     courts: "Genutzte Felder",
     courtsLimited:
       "{n} Felder sind mit {teams} Teams nicht gleichzeitig nutzbar, weil jedes Spiel mit dem Schiedsgericht drei Teams bindet."
+  },
+  sports: {
+    label: "Sportart",
+    hint: "Ein Wechsel setzt Spielweise und Tabellenregeln auf die Vorlage der Sportart zurück.",
+    names: {
+      volleyball: "Volleyball",
+      beachVolleyball: "Beachvolleyball",
+      football: "Fußball",
+      handball: "Handball",
+      basketball: "Basketball",
+      badminton: "Badminton",
+      tableTennis: "Tischtennis",
+      otherGoals: "Andere Sportart mit Toren",
+      otherSets: "Andere Sportart mit Sätzen"
+    },
+    units: { balls: "Bälle", goals: "Tore", baskets: "Körbe" },
+    criteria: {
+      balls: {
+        ballDiff: "Balldifferenz",
+        ballRatio: "Ballquotient",
+        ballsWon: "Gewonnene Bälle"
+      },
+      goals: {
+        ballDiff: "Tordifferenz",
+        ballRatio: "Torquotient",
+        ballsWon: "Erzielte Tore"
+      },
+      baskets: {
+        ballDiff: "Korbdifferenz",
+        ballRatio: "Korbquotient",
+        ballsWon: "Erzielte Körbe"
+      }
+    }
+  },
+  swiss: {
+    round: "Runde {n} von {total}",
+    open: "Noch 1 Spiel, danach kann die nächste Runde ausgelost werden. | Noch {n} Spiele, danach kann die nächste Runde ausgelost werden.",
+    lastOpen: "Letzte Runde, noch 1 Spiel. | Letzte Runde, noch {n} Spiele.",
+    ready:
+      "Alle Ergebnisse sind da. Beim Auslosen von Runde {n} spielen Teams mit ähnlichem Tabellenstand gegeneinander, keine Begegnung wiederholt sich. Drucke den Aushang danach neu.",
+    missing: "In einer früheren Runde fehlt noch ein Ergebnis.",
+    done: "Alle Runden sind gespielt.",
+    draw: "Runde {n} auslosen",
+    redraw: "Runde {n} neu auslosen",
+    bye: "Freilos: {teams}",
+    later:
+      "Hier steht Runde 1. Die weiteren Runden lost du unter „Spiele“ aus, sobald die vorige gespielt ist.",
+    moreRounds:
+      "Die nächsten Spiele stehen fest, sobald die laufende Runde beendet ist."
   },
   live: {
     idle: "Hier erscheint am Spieltag der Verzug.",
@@ -248,6 +324,8 @@ export default {
       "Offene Einsätze als Schiedsgericht übernehmen freie Teams. Alle anderen Spiele behalten ihre Zeiten.",
     confirm: "Ausfall eintragen",
     out: "ausgefallen",
+    swiss:
+      "Gespielte Ergebnisse bleiben. Ein schon ausgelostes Spiel gilt als zu null verloren, danach wird das Team nicht mehr gelost und steht am Tabellenende.",
     reinstate: "Ausfall zurücknehmen"
   },
   beamer: {
@@ -301,10 +379,27 @@ export default {
     },
     place: "Spiel um Platz {n}",
     places: "Plätze {from} bis {to}",
+    consolation: "Trostrunde, Plätze {from} bis {to}",
+    groupRank: {
+      r2: "Gruppenzweiter",
+      r3: "Gruppendritter",
+      r4: "Gruppenvierter",
+      other: "Gruppenplatz {n}"
+    },
+    groupRanks: {
+      r2: "Gruppenzweite",
+      r3: "Gruppendritte",
+      r4: "Gruppenvierte",
+      other: "Teams auf Gruppenplatz {n}"
+    },
     slot: {
       rank: "{rank}. Gruppe {group}",
       winner: "Sieger Spiel {n}",
-      loser: "Verlierer Spiel {n}"
+      loser: "Verlierer Spiel {n}",
+      best: "Bester {rank}",
+      rest: "Übriger {rank}",
+      seat: "wird ausgelost",
+      lot: "Los {n} in Runde {round}"
     }
   },
   plan: {
@@ -417,6 +512,8 @@ export default {
     },
     noReports: "Alle Spiele sind gespielt.",
     set: "Satz {n}",
+    period: "Abschnitt {n}",
+    finalScore: "Endstand",
     decider: "Entscheidung",
     reportHint: "Bitte gleich nach dem Spiel zur Turnierleitung bringen."
   },
@@ -429,12 +526,18 @@ export default {
     groupsTwice: "Vorrunde in {n} Gruppen, jeder gegen jeden mit Rückrunde.",
     qualifiers:
       "Der Gruppenerste kommt in die Hauptrunde. | Die ersten {n} jeder Gruppe kommen in die Hauptrunde.",
+    wildcards: "Beste {ranks}, die ebenfalls weiterkommen: {n}.",
+    swiss:
+      "Alle spielen {n} Runden. Nach jeder Runde wird neu gelost, Teams mit ähnlichem Tabellenstand treffen aufeinander. Keine Begegnung wiederholt sich.",
+    swissBye: "Pro Runde hat ein Team ein Freilos, das als Sieg zählt.",
     roundRobin: "Jeder spielt gegen jeden.",
     roundRobinTwice: "Jeder spielt zweimal gegen jeden.",
     knockout: "Wer verliert, scheidet aus dem Rennen um den Turniersieg aus.",
     placements: {
       none: "Es gibt keine Platzierungsspiele.",
       third: "Zusätzlich gibt es ein Spiel um Platz 3.",
+      consolation:
+        "Es gibt ein Spiel um Platz 3. Die Verlierer der ersten Runde spielen in der Trostrunde weiter.",
       all: "Alle Plätze werden ausgespielt."
     },
     times: "Zeiten",
@@ -443,6 +546,9 @@ export default {
     pauseRange: "{from} bis {to}",
     modeHeading: "Spielweise",
     everyMatch: "Alle Spiele",
+    goals: "{minutes} Minuten Spielzeit | {n} x {minutes} Minuten",
+    tieGoals:
+      "bei Gleichstand Verlängerung oder Entscheidungsschießen nach Ansage",
     timed: "1 Satz zu {minutes} Minuten | {n} Sätze zu je {minutes} Minuten",
     fixed: "1 Satz bis {target} | {n} Sätze bis {target}",
     fixedDecider: "bei Gleichstand Entscheidungssatz bis {target}",
@@ -454,6 +560,12 @@ export default {
     pointsPerSet: "Punkte je Satz: gewonnen {win}, unentschieden {draw}.",
     pointsPerMatch:
       "Punkte je Spiel: Sieg {winClear}, Niederlage {lossClear}. Mit Entscheidungssatz: Sieg {winNarrow}, Niederlage {lossNarrow}.",
+    pointsGoals:
+      "Punkte je Spiel: Sieg {winClear}, Unentschieden {setDraw}, Niederlage {lossClear}.",
+    pointsNoDraw:
+      "Punkte je Spiel: Sieg {winClear}, Niederlage {lossClear}. Nach einer Entscheidung: Sieg {winNarrow}, Niederlage {lossNarrow}.",
+    opponentPoints:
+      "Punkte der Gegner: alle Tabellenpunkte der Teams, gegen die man gespielt hat.",
     order:
       "Bei der Platzierung zählt der Reihe nach: {list}. Danach entscheidet das Los.",
     referees: "Schiedsgericht",
@@ -495,6 +607,7 @@ export default {
     correctionOk: "Trotzdem speichern",
     errors: {
       incomplete: "Bitte alle Sätze eintragen.",
+      incompleteGoals: "Bitte das Ergebnis eintragen.",
       invalidNumber: "Bitte nur ganze Zahlen eintragen.",
       tooManySets: "Das sind zu viele Sätze.",
       setTied: "Ein Satz kann hier nicht unentschieden enden.",
@@ -514,7 +627,11 @@ export default {
     record: "S-U-N",
     recordTitle: "Siege, Unentschieden, Niederlagen",
     sets: "Sätze",
-    balls: "Bälle",
+    opponents: "Gegner",
+    opponentsTitle: "Punkte aller bisherigen Gegner",
+    comparison: "Vergleich der {rank}. Plätze",
+    average:
+      "Die Gruppen sind verschieden groß, deshalb zählt der Durchschnitt je Spiel.",
     points: "Punkte",
     progress: "{played} von {total} Spielen",
     complete: "abgeschlossen",
@@ -531,6 +648,7 @@ export default {
   bracket: {
     main: "Hauptrunde",
     placement: "Platzierungsspiele",
+    consolation: "Platz 3 und Trostrunde",
     none: "Diese Turnierform hat keine K.-o.-Runde."
   },
   ranking: {

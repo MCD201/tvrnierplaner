@@ -36,14 +36,28 @@ export function seedPositions(size: number): number[] {
  * Sieger spielen um die obere Hälfte der Plätze weiter, Verlierer je nach
  * `placement` um die untere. Trifft jemand auf ein Freilos, entsteht kein
  * Spiel und der Startplatz rückt direkt weiter.
+ *
+ * In die Trostrunde kommen die Verlierer der ersten Runde. Gibt es Freilose,
+ * kommen die Verlierer der zweiten Runde dazu, damit auch dann niemand nach
+ * einem Spiel fertig ist und genug Gegner da sind.
  */
 export function buildBracket(
   entries: readonly Entry[],
   firstPlace: number,
-  placement: Placement
+  placement: Placement,
+  firstRound = 1
 ): Bracket {
   const matches: UnnumberedKnockoutMatch[] = [];
   const placings: Placing[] = [];
+  const byes = entries.filter(e => e === null).length;
+  /** Runde, nach der die Trostrunde beginnt */
+  const consolationAfter =
+    placement !== "consolation" || entries.length < 8
+      ? 0
+      : byes === 0 || (entries.length === 8 && byes < 3)
+        ? 1
+        : 2;
+  const waiting: Slot[] = [];
 
   const play = (current: readonly Entry[], place: number, round: number) => {
     const size = current.length;
@@ -79,27 +93,44 @@ export function buildBracket(
       losers.push({ kind: "loser", matchId: id });
     }
 
+    const beaten = losers.filter(l => l !== null);
+    const step = round - firstRound + 1;
+    if (step < consolationAfter) waiting.push(...beaten);
     play(winners, place, round + 1);
+
+    if (place === firstPlace && step <= consolationAfter) {
+      if (step < consolationAfter) return;
+      const consolation = buildBracket(
+        consolationEntries(beaten, waiting, matches),
+        firstPlace + winners.filter(w => w !== null).length,
+        "none",
+        round + 1
+      );
+      matches.push(...consolation.matches);
+      placings.push(...consolation.placings);
+      return;
+    }
 
     const loserPlace = place + winners.filter(w => w !== null).length;
     const playOn =
       placement === "all" ||
-      (placement === "third" && size === 4 && place === 1);
+      ((placement === "third" || placement === "consolation") &&
+        size === 4 &&
+        place === 1);
     if (playOn) {
       play(losers, loserPlace, round + 1);
       return;
     }
-    const out = losers.filter(l => l !== null);
-    for (const slot of out) {
+    for (const slot of beaten) {
       placings.push({
         from: loserPlace,
-        to: loserPlace + out.length - 1,
+        to: loserPlace + beaten.length - 1,
         slot
       });
     }
   };
 
-  play(entries, firstPlace, 1);
+  play(entries, firstPlace, firstRound);
   return { matches, placings };
 }
 
@@ -110,7 +141,46 @@ export function seededEntries(ranked: readonly Slot[]): Entry[] {
   );
 }
 
-type RankSlot = Extract<Slot, { kind: "rank" }>;
+/**
+ * Wer weiter gekommen ist, wird höher gesetzt. Die übrigen werden so gedreht,
+ * dass möglichst niemand gleich wieder auf den trifft, der gegen seinen
+ * Bezwinger verloren hat.
+ */
+function consolationEntries(
+  late: readonly Slot[],
+  early: readonly Slot[],
+  matches: readonly UnnumberedKnockoutMatch[]
+): Entry[] {
+  const slotsOf = (slot: Slot | null | undefined) =>
+    slot?.kind === "loser"
+      ? (matches.find(m => m.id === slot.matchId)?.slots ?? [])
+      : [];
+  const rematches = (entries: Entry[]) => {
+    let count = 0;
+    for (let i = 0; i < entries.length; i += 2) {
+      const [a, b] = [entries[i], entries[i + 1]];
+      for (const [x, y] of [
+        [a, b],
+        [b, a]
+      ])
+        if (
+          y?.kind === "loser" &&
+          slotsOf(x).some(s => s.kind === "winner" && s.matchId === y.matchId)
+        )
+          count++;
+    }
+    return count;
+  };
+  let best = seededEntries([...late, ...early]);
+  for (let shift = 1; shift < early.length && rematches(best) > 0; shift++) {
+    const turned = [...early.slice(shift), ...early.slice(0, shift)];
+    const next = seededEntries([...late, ...turned]);
+    if (rematches(next) < rematches(best)) best = next;
+  }
+  return best;
+}
+
+type RankSlot = Extract<Slot, { kind: "rank" | "best" }>;
 
 /** Runde, in der zwei Startplätze frühestens aufeinandertreffen */
 function meetingRound(a: number, b: number): number {
@@ -138,7 +208,7 @@ export function crossedEntries(ranked: readonly RankSlot[]): Entry[] {
       for (let j = i + 1; j < entries.length; j++) {
         const a = entries[i];
         const b = entries[j];
-        if (a && b && a.groupId === b.groupId)
+        if (a?.kind === "rank" && b?.kind === "rank" && a.groupId === b.groupId)
           sum += 1000 ** (rounds - meetingRound(i, j));
       }
     }
@@ -152,7 +222,7 @@ export function crossedEntries(ranked: readonly RankSlot[]): Entry[] {
       for (let j = i + 1; j < entries.length; j++) {
         const a = entries[i];
         const b = entries[j];
-        if (!a || !b || a.rank !== b.rank) continue;
+        if (!a || !b || a.rank !== b.rank || a.kind !== b.kind) continue;
         entries[i] = b;
         entries[j] = a;
         const c = cost();

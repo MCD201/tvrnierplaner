@@ -59,7 +59,7 @@ import { useI18n } from "vue-i18n";
 import { useLabels } from "@/composables/useLabels";
 import { useModeText } from "@/composables/useModeText";
 import { maxSets } from "@/domain/result";
-import { matchMode, type MatchView } from "@/domain/view";
+import { matchMode, mustDecide, type MatchView } from "@/domain/view";
 import { useTournamentStore } from "@/stores/tournament";
 
 /** Leerer Spielbericht, zwei passen auf eine Seite */
@@ -80,8 +80,18 @@ const origin = (side: 0 | 1) => slotName(item.match.slots[side]);
 
 const sets = computed(() => {
   const mode = matchMode(store.current!, item.match);
-  const mustDecide = item.match.phase === "knockout";
-  const count = maxSets(mode, mustDecide);
+  const hasDecider = mustDecide(item.match, mode);
+  if (mode.kind === "goals")
+    return [
+      ...(mode.sets > 1
+        ? Array.from({ length: mode.sets }, (_, i) =>
+            t("prints.period", { n: i + 1 })
+          )
+        : []),
+      t("prints.finalScore"),
+      ...(hasDecider ? [t("prints.decider")] : [])
+    ];
+  const count = maxSets(mode, hasDecider);
   return Array.from({ length: count }, (_, i) =>
     mode.kind !== "bestOf" && i === mode.sets
       ? t("prints.decider")

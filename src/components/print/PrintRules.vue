@@ -15,22 +15,31 @@ import { useI18n } from "vue-i18n";
 
 import { useLabels } from "@/composables/useLabels";
 import { useModeText } from "@/composables/useModeText";
+import { useSport } from "@/composables/useSport";
 import { summarizePlan } from "@/domain/plan";
 import { formatTime } from "@/domain/time";
-import { KO_STAGES, type PlayMode, type Tournament } from "@/domain/types";
+import {
+  hasGroupPhase,
+  hasKnockoutPhase,
+  KO_STAGES,
+  type PlayMode,
+  type Tournament
+} from "@/domain/types";
 import { koStage } from "@/domain/view";
 
 /** Regelblatt aus den Einstellungen des Turniers */
 const { tournament } = defineProps<{ tournament: Tournament }>();
 const { t, n } = useI18n();
-const { dayName } = useLabels();
+const { dayName, rankName } = useLabels();
+const { criterionName } = useSport();
 const { describe } = useModeText();
 
-const hasGroups = computed(() => tournament.format.kind !== "knockout");
-const hasKnockout = computed(() => tournament.format.kind !== "roundRobin");
+const hasGroups = computed(() => hasGroupPhase(tournament.format));
+const hasKnockout = computed(() => hasKnockoutPhase(tournament.format));
 
 const formatLines = computed(() => {
-  const { kind, legs, groupCount, qualifiers, placement } = tournament.format;
+  const { kind, legs, groupCount, qualifiers, wildcards, rounds, placement } =
+    tournament.format;
   const teams = tournament.teams.length;
   const lines = [
     tournament.courts === 1
@@ -44,6 +53,17 @@ const formatLines = computed(() => {
       t(legs === 2 ? "rules.groupsTwice" : "rules.groups", { n: groupCount }),
       t("rules.qualifiers", qualifiers)
     );
+  if (kind === "groupsKnockout" && wildcards > 0)
+    lines.push(
+      t("rules.wildcards", {
+        ranks: rankName(qualifiers + 1, true),
+        n: wildcards
+      })
+    );
+  if (kind === "swiss") {
+    lines.push(t("rules.swiss", { n: rounds }));
+    if (teams % 2 === 1) lines.push(t("rules.swissBye"));
+  }
   if (kind === "knockout") lines.push(t("rules.knockout"));
   if (hasKnockout.value) lines.push(t(`rules.placements.${placement}`));
   return lines;
@@ -79,7 +99,7 @@ const modeLines = computed(() => {
           line(
             hasKnockout.value ? t("format.groupMode") : t("rules.everyMatch"),
             tournament.groupMode,
-            false
+            !tournament.groupMode.draws
           )
         ]
       : []),
@@ -96,17 +116,23 @@ const modeLines = computed(() => {
 });
 
 const tableLines = computed(() => {
+  const { kind, draws } = tournament.groupMode;
   const { order, ...points } = tournament.tableRules;
   const shown = Object.fromEntries(
     Object.entries(points).map(([key, value]) => [key, n(value)])
   );
   return [
-    tournament.groupMode.kind === "bestOf"
-      ? t("rules.pointsPerMatch", shown)
-      : t("rules.pointsPerSet", { win: shown.setWin, draw: shown.setDraw }),
+    kind === "goals" && draws
+      ? t("rules.pointsGoals", shown)
+      : kind === "goals"
+        ? t("rules.pointsNoDraw", shown)
+        : kind === "bestOf"
+          ? t("rules.pointsPerMatch", shown)
+          : t("rules.pointsPerSet", { win: shown.setWin, draw: shown.setDraw }),
     t("rules.order", {
-      list: order.map(key => t(`format.criteria.${key}`)).join(", ")
-    })
+      list: order.map(criterionName).join(", ")
+    }),
+    ...(order.includes("opponentPoints") ? [t("rules.opponentPoints")] : [])
   ];
 });
 

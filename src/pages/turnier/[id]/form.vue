@@ -46,9 +46,36 @@
               :label="t('format.qualifiers')"
               @update:model-value="qualifiers => updateFormat({ qualifiers })"
             />
+            <NumberInput
+              class="col-12 col-sm-6"
+              :model-value="format!.wildcards"
+              :min="0"
+              :max="25"
+              :disable="locked"
+              :label="
+                t('format.wildcards', {
+                  ranks: rankName(format!.qualifiers + 1, true)
+                })
+              "
+              @update:model-value="wildcards => updateFormat({ wildcards })"
+            />
           </div>
+          <template v-if="format!.kind === 'swiss'">
+            <p class="text-body2 text-grey-8 q-mb-none">
+              {{ t("format.swissHint") }}
+            </p>
+            <NumberInput
+              class="rounds"
+              :model-value="format!.rounds"
+              :min="2"
+              :max="roundLimit"
+              :disable="locked"
+              :label="t('format.rounds')"
+              @update:model-value="rounds => updateFormat({ rounds })"
+            />
+          </template>
           <q-toggle
-            v-if="hasGroups"
+            v-if="hasGroups && format!.kind !== 'swiss'"
             :model-value="format!.legs === 2"
             :disable="locked"
             :label="t('format.legs')"
@@ -63,6 +90,12 @@
               :disable="locked"
               @update:model-value="placement => updateFormat({ placement })"
             />
+            <div
+              v-if="format!.placement === 'consolation'"
+              class="text-caption text-grey-8"
+            >
+              {{ t("format.consolationHint") }}
+            </div>
           </div>
         </q-card-section>
       </q-card>
@@ -75,11 +108,24 @@
           </p>
         </q-card-section>
         <q-card-section class="q-pt-none stack">
+          <div v-if="!locked">
+            <SportSelect
+              class="sport"
+              :model-value="tournament.sport"
+              @update:model-value="
+                sport => store.change(draft => applySport(draft, sport))
+              "
+            />
+            <div class="text-caption text-grey-8 q-mt-xs">
+              {{ t("sports.hint") }}
+            </div>
+          </div>
           <div v-if="hasGroups">
             <div class="text-subtitle2 q-mb-xs">
               {{ hasKnockout ? t("format.groupMode") : t("format.onlyMode") }}
             </div>
             <PlayModeEditor
+              :sport="tournament.sport"
               :model-value="tournament.groupMode"
               :disable="locked"
               @update:model-value="
@@ -92,6 +138,7 @@
               {{ t("format.knockoutMode") }}
             </div>
             <PlayModeEditor
+              :sport="tournament.sport"
               knockout
               :model-value="tournament.knockoutMode"
               :disable="locked"
@@ -121,6 +168,7 @@
                 />
               </div>
               <PlayModeEditor
+                :sport="tournament.sport"
                 knockout
                 :model-value="tournament.stageModes[stage]!"
                 :disable="locked"
@@ -162,7 +210,7 @@
           <q-card-section class="q-pt-none">
             <TableRulesEditor
               :model-value="tournament.tableRules"
-              :per-set="tournament.groupMode.kind !== 'bestOf'"
+              :mode="tournament.groupMode"
               @update:model-value="updateRules"
             />
           </q-card-section>
@@ -210,49 +258,62 @@ import DrawPanel from "@/components/DrawPanel.vue";
 import FormatSummary from "@/components/FormatSummary.vue";
 import NumberInput from "@/components/NumberInput.vue";
 import PlayModeEditor from "@/components/PlayModeEditor.vue";
+import SportSelect from "@/components/SportSelect.vue";
 import TableRulesEditor from "@/components/TableRulesEditor.vue";
 import { useConfirm } from "@/composables/useConfirm";
 import { useGuardedChange } from "@/composables/useGuardedChange";
+import { useLabels } from "@/composables/useLabels";
 import { nextPowerOfTwo } from "@/domain/bracket";
-import { createDraw } from "@/domain/draw";
+import { createDraw, maxSwissRounds } from "@/domain/draw";
 import {
+  hasGroupPhase,
+  hasKnockoutPhase,
   KO_STAGES,
   type Format,
   type KoStage,
   type PlayMode,
   type TableRules
 } from "@/domain/types";
-import { defaultMode } from "@/domain/volleyball";
+import { applyFormat, applySport, defaultMode } from "@/domain/sports";
 import { useTournamentStore } from "@/stores/tournament";
 
 const { t } = useI18n();
 const store = useTournamentStore();
 const confirm = useConfirm();
 const guardedChange = useGuardedChange();
+const { rankName } = useLabels();
 const stageMenu = ref(false);
 
 const tournament = computed(() => store.current);
 const format = computed(() => tournament.value?.format);
 const locked = computed(() => !!tournament.value?.draw);
-const hasGroups = computed(() => format.value?.kind !== "knockout");
-const hasKnockout = computed(() => format.value?.kind !== "roundRobin");
-
-const formatKinds = (["groupsKnockout", "roundRobin", "knockout"] as const).map(
-  value => ({ value, label: t(`format.kinds.${value}`) })
+const hasGroups = computed(() => !!format.value && hasGroupPhase(format.value));
+const hasKnockout = computed(
+  () => !!format.value && hasKnockoutPhase(format.value)
 );
-const placements = (["all", "third", "none"] as const).map(value => ({
-  value,
-  label: t(`format.placements.${value}`)
-}));
+
+const formatKinds = (
+  ["groupsKnockout", "roundRobin", "knockout", "swiss"] as const
+).map(value => ({ value, label: t(`format.kinds.${value}`) }));
+const placements = computed(() =>
+  (["all", "consolation", "third", "none"] as const)
+    .filter(
+      value => value !== "consolation" || format.value?.kind === "knockout"
+    )
+    .map(value => ({ value, label: t(`format.placements.${value}`) }))
+);
+const roundLimit = computed(() =>
+  Math.max(2, maxSwissRounds(tournament.value?.teams.length ?? 0))
+);
 
 /** Runden, die es bei der gewählten Form in der Hauptrunde gibt */
 const stages = computed((): KoStage[] => {
   if (!tournament.value || !format.value) return [];
-  const { kind, groupCount, qualifiers, placement } = format.value;
+  const { kind, groupCount, qualifiers, wildcards, placement } = format.value;
   const size = nextPowerOfTwo(
     kind === "knockout"
       ? tournament.value.teams.length
-      : groupCount * qualifiers
+      : groupCount * qualifiers + wildcards
   );
   const sizes: Record<KoStage, number> = {
     r32: 32,
@@ -274,7 +335,7 @@ const freeStages = computed(() =>
 );
 
 const updateFormat = (change: Partial<Format>) =>
-  store.change(draft => Object.assign(draft.format, change));
+  store.change(draft => applyFormat(draft, change));
 
 const setStage = (stage: KoStage, mode: PlayMode | null) =>
   store.change(draft => {
@@ -285,7 +346,7 @@ const setStage = (stage: KoStage, mode: PlayMode | null) =>
 /** Der Eintrag verschwindet beim Auswählen, v-close-popup greift dann nicht */
 function addStage(stage: KoStage) {
   stageMenu.value = false;
-  setStage(stage, defaultMode("bestOf"));
+  setStage(stage, defaultMode(tournament.value!.sport, "bestOf"));
 }
 
 const updateRules = (rules: TableRules) =>
@@ -307,6 +368,7 @@ async function drawLots() {
     draft.results = {};
     draft.matchModes = {};
     draft.withdrawals = {};
+    draft.pairings = {};
     draft.lots = {};
   });
 }
@@ -328,12 +390,17 @@ async function discard() {
     draft.results = {};
     draft.matchModes = {};
     draft.withdrawals = {};
+    draft.pairings = {};
     draft.lots = {};
   });
 }
 </script>
 
 <style scoped>
+.rounds,
+.sport {
+  max-width: 320px;
+}
 @media (min-width: 1024px) {
   .summary {
     position: sticky;

@@ -5,7 +5,7 @@ import { lotKey } from "./table";
 import { drawn, enter, playAll } from "./testing";
 import type { Format, Tournament } from "./types";
 import { createView, matchMode } from "./view";
-import { defaultMode } from "./volleyball";
+import { defaultMode } from "./sports";
 
 const find = (t: Tournament, id: string) =>
   createView(t).matches.find(m => m.match.id === id)!;
@@ -61,7 +61,7 @@ describe("createView", () => {
 
   it("wählt die Spielweise nach Phase und Runde", () => {
     const t = drawn(16, {});
-    t.stageModes.final = defaultMode("bestOf");
+    t.stageModes.final = defaultMode("volleyball", "bestOf");
     const modes = new Map(
       t.draw!.matches.map(m => [m.id, matchMode(t, m).kind])
     );

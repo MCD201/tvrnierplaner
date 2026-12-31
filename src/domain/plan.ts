@@ -1,6 +1,6 @@
 import type { Rng } from "./draw";
 import { createPlanEntries, type PlannerLimits } from "./planner";
-import { prerequisites, slotComparer, slotKey } from "./slots";
+import { bestSlots, prerequisites, slotComparer, slotKey } from "./slots";
 import { absolute, endOf, playingTimes, startOf } from "./time";
 import type { Match, Notice, Plan, PlanEntry, Slot, Tournament } from "./types";
 import { cancelledMatches, createView, matchMode } from "./view";
@@ -117,7 +117,7 @@ export function checkPlan(t: Tournament): PlanProblem[] {
       problems.push({ kind: "noReferee", matchId });
     if (entry.referee && !t.results[matchId]) {
       const teamId = view.resolve(entry.referee);
-      if (teamId && t.withdrawals[teamId])
+      if ((teamId && t.withdrawals[teamId]) || view.isEmpty(entry.referee))
         problems.push({ kind: "withdrawnReferee", matchId });
     }
 
@@ -209,6 +209,14 @@ export function refereeOptions(
       g.teamIds.forEach((_, i) =>
         candidates.push({ kind: "rank", groupId: g.id, rank: i + 1 })
       );
+  const bests = bestSlots(t.draw);
+  candidates.push(...bests);
+  // Beim Schweizer System zählt nur die Runde dieses Spiels
+  const own = matches.find(m => m.id === matchId)!;
+  const isSwiss = t.format.kind === "swiss" && own.phase === "group";
+  if (isSwiss && own.round > 1)
+    for (let index = 0; index < t.teams.length; index++)
+      candidates.push({ kind: "seat", round: own.round, index });
   for (const m of matches)
     if (m.phase === "knockout")
       candidates.push(
@@ -235,6 +243,15 @@ export function refereeOptions(
         for (const teamId of g.teamIds)
           movedOn.add(slotKey({ kind: "team", teamId }));
     }
+  if (bests[0] && isKnownBefore(bests[0]))
+    for (const g of groups) {
+      const slot: Slot = { kind: "rank", groupId: g.id, rank: bests[0].rank };
+      if (trace(slot).kind === "rank") movedOn.add(slotKey(slot));
+    }
+  // Vor der Auslosung einer Runde steht für jedes Team nur ein Los fest
+  if (isSwiss && own.round > 1 && !t.pairings[own.round])
+    for (const team of t.teams)
+      movedOn.add(slotKey({ kind: "team", teamId: team.id }));
 
   const busy = matches.flatMap(m => {
     const other = entries[m.id];
@@ -269,6 +286,7 @@ export function refereeOptions(
       return (
         !movedOn.has(key) &&
         !(teamId && t.withdrawals[teamId]) &&
+        !view.isEmpty(slot) &&
         isKnownBefore(slot) &&
         !busy.some(other => mayBeSame(other, slot))
       );
@@ -367,7 +385,8 @@ export function nextNotice(t: Tournament, now: string): Notice {
       t.days,
       t.teams.map(team => [team.id, team.name]),
       plannedMatches(t).map(({ match, entry }) => [match, entry]),
-      ...(Object.keys(t.withdrawals).length > 0 ? [t.withdrawals] : [])
+      ...(Object.keys(t.withdrawals).length > 0 ? [t.withdrawals] : []),
+      ...(Object.keys(t.pairings).length > 0 ? [t.pairings] : [])
     ])
   );
   return content === t.notice.content
@@ -383,9 +402,36 @@ export function hasOutdatedMinutes(t: Tournament): boolean {
   );
 }
 
+/** Im Schweizer System hängen die Einsätze in jeder Runde am Los */
+function swissDuties(t: Tournament): { min: number; max: number } {
+  const { trace } = createView(t);
+  const fixed = new Map(t.teams.map(team => [team.id, 0]));
+  const open = new Map<number, Map<number, number>>();
+  for (const m of t.draw!.matches)
+    for (const { kind, ...slot } of m.slots)
+      if (kind === "seat" && "round" in slot && !t.pairings[slot.round])
+        open.set(slot.round, open.get(slot.round) ?? new Map());
+  for (const { entry } of plannedMatches(t)) {
+    const slot = entry.referee && trace(entry.referee);
+    if (slot?.kind === "team")
+      fixed.set(slot.teamId, (fixed.get(slot.teamId) ?? 0) + 1);
+    const seats = slot?.kind === "seat" ? open.get(slot.round) : undefined;
+    if (slot?.kind === "seat" && seats)
+      seats.set(slot.index, (seats.get(slot.index) ?? 0) + 1);
+  }
+  let [min, max] = [Math.min(...fixed.values()), Math.max(...fixed.values())];
+  for (const seats of open.values()) {
+    if (seats.size >= t.teams.length) min += Math.min(...seats.values());
+    max += Math.max(0, ...seats.values());
+  }
+  return { min, max };
+}
+
 /** Zählt über alle möglichen Wege durch das Turnier */
 function dutiesPerTeam(t: Tournament): { min: number; max: number } {
+  if (t.format.kind === "swiss") return swissDuties(t);
   const count = new Map<string, number>();
+  const bests = bestSlots(t.draw!);
   for (const { entry } of plannedMatches(t))
     if (entry.referee) {
       const key = slotKey(entry.referee);
@@ -405,7 +451,9 @@ function dutiesPerTeam(t: Tournament): { min: number; max: number } {
     const matchId = next.get(key);
     const ways = matchId
       ? [along({ kind: "winner", matchId }), along({ kind: "loser", matchId })]
-      : [[0, 0] as const];
+      : slot.kind === "rank" && slot.rank === bests[0]?.rank
+        ? bests.map(along)
+        : [[0, 0] as const];
     const result: [number, number] = [
       own + Math.min(...ways.map(w => w[0])),
       own + Math.max(...ways.map(w => w[1]))
@@ -443,7 +491,8 @@ export interface PlanSummary {
 }
 
 export function summarizePlan(t: Tournament): PlanSummary | null {
-  const cancelled = cancelledMatches(createView(t), t);
+  const view = createView(t);
+  const cancelled = cancelledMatches(view, t);
   const planned = plannedMatches(t).filter(p => !cancelled.has(p.match.id));
   const first = planned[0];
   if (!first || !t.draw) return null;
@@ -458,7 +507,7 @@ export function summarizePlan(t: Tournament): PlanSummary | null {
   const endings = new Map<string, Set<number>>();
   for (const { match, entry } of planned)
     for (const slot of match.slots) {
-      const key = slotKey(slot);
+      const key = slotKey(slot.kind === "seat" ? view.trace(slot) : slot);
       const feeder =
         slot.kind === "winner" || slot.kind === "loser"
           ? t.plan!.entries[slot.matchId]

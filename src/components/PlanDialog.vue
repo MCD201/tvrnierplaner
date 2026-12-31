@@ -90,7 +90,7 @@ const { matchId } = defineProps<{ matchId: string | null }>();
 const emit = defineEmits<{ close: [] }>();
 const { t } = useI18n();
 const store = useTournamentStore();
-const { matchTitle, placeName, dayName } = useLabels();
+const { matchTitle, placeName, uniqueName, dayName } = useLabels();
 const { check, newProblems, problemText } = usePlanProblems();
 
 const tournament = computed(() => store.current!);
@@ -141,11 +141,11 @@ const refereeKey = computed(
 const referees = computed(() => {
   const list = options.value.map(({ slot, count }) => ({
     value: slotKey(slot),
-    label: t("plan.refereeOption", { team: placeName(slot) }, count)
+    label: t("plan.refereeOption", { team: uniqueName(slot) }, count)
   }));
   const current = suggested.value;
   if (current && !list.some(option => option.value === slotKey(current)))
-    list.unshift({ value: slotKey(current), label: placeName(current) });
+    list.unshift({ value: slotKey(current), label: uniqueName(current) });
   return [...list, { value: "", label: t("plan.noReferee") }];
 });
 

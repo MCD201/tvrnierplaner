@@ -24,7 +24,11 @@
     </section>
 
     <section v-if="placement.length > 0">
-      <h2 class="text-h6 q-mt-none q-mb-sm">{{ t("bracket.placement") }}</h2>
+      <h2 class="text-h6 q-mt-none q-mb-sm">{{
+        store.current?.format.placement === "consolation"
+          ? t("bracket.consolation")
+          : t("bracket.placement")
+      }}</h2>
       <div class="placement">
         <BracketMatch
           v-for="item in placement"

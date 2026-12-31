@@ -38,17 +38,15 @@
             {{ sideName(item, 1) }}
           </span>
           <strong class="numbers">
-            {{ setScore(tournament.results[item.match.id]!) }}
+            {{ setScore(item.match) }}
           </strong>
         </div>
       </footer>
     </section>
 
     <section v-else-if="page?.kind === 'tables'" class="tables">
-      <article v-for="group in page.groups" :key="group.groupId">
-        <h2 v-if="groupCount > 1">
-          {{ t("match.group", { group: group.groupId }) }}
-        </h2>
+      <article v-for="(group, i) in page.groups" :key="i">
+        <h2 v-if="group.title">{{ group.title }}</h2>
         <table class="numbers">
           <thead>
             <tr>
@@ -56,8 +54,8 @@
               <th class="team">{{ t("tables.team") }}</th>
               <th>{{ t("tables.played") }}</th>
               <th>{{ t("tables.points") }}</th>
-              <th>{{ t("tables.sets") }}</th>
-              <th>{{ t("tables.balls") }}</th>
+              <th v-if="!isGoals">{{ t("tables.sets") }}</th>
+              <th>{{ unitName }}</th>
             </tr>
           </thead>
           <tbody>
@@ -72,7 +70,7 @@
               <td>
                 <strong>{{ n(row.points) }}</strong>
               </td>
-              <td>{{ row.setsWon }}:{{ row.setsLost }}</td>
+              <td v-if="!isGoals">{{ row.setsWon }}:{{ row.setsLost }}</td>
               <td>{{ row.ballsWon }}:{{ row.ballsLost }}</td>
             </tr>
           </tbody>
@@ -94,7 +92,7 @@
               }"
             >
               <span>{{ sideName(item, side) }}</span>
-              <span class="numbers">{{ setsOf(item)?.[side] }}</span>
+              <span class="numbers">{{ scoresOf(item.match)?.[side] }}</span>
             </div>
           </div>
         </div>
@@ -149,8 +147,9 @@ import { useRoute } from "vue-router";
 import BeamerMatch from "@/components/BeamerMatch.vue";
 import { useLabels } from "@/composables/useLabels";
 import { useNow } from "@/composables/useNow";
+import { useSport } from "@/composables/useSport";
 import { courtStates } from "@/domain/live";
-import { tally, winnerSide } from "@/domain/result";
+import { winnerSide } from "@/domain/result";
 import type { GroupView, MatchView, PlacingView } from "@/domain/view";
 import { useTournamentStore } from "@/stores/tournament";
 
@@ -158,12 +157,14 @@ import { useTournamentStore } from "@/stores/tournament";
 const { t, d, n } = useI18n();
 const route = useRoute("/beamer/[id]");
 const store = useTournamentStore();
-const { sideName, teamName, matchTitle, setScore } = useLabels();
+const { sideName, teamName, matchTitle, setScore, scoresOf } = useLabels();
+const { isGoals, unitName } = useSport();
 const now = useNow();
 const loaded = ref(false);
 
 const SECONDS_PER_PAGE = 15;
 const TABLES_PER_PAGE = 4;
+const ROWS_PER_TABLE = 12;
 const MATCHES_PER_COLUMN = 8;
 
 watch(
@@ -204,9 +205,10 @@ const latest = computed(() =>
     .slice(0, courts.value.length > 4 ? 2 : 3)
 );
 
+type TablePart = Pick<GroupView, "rows" | "out"> & { title: string };
 type Page = { title: string } & (
   | { kind: "matches" }
-  | { kind: "tables"; groups: GroupView[] }
+  | { kind: "tables"; groups: TablePart[] }
   | { kind: "bracket"; stages: { title: string; items: MatchView[] }[] }
   | { kind: "ranking"; placings: PlacingView[] }
 );
@@ -215,6 +217,24 @@ const chunk = <T>(items: T[], size: number): T[][] =>
   Array.from({ length: Math.ceil(items.length / size) }, (_, i) =>
     items.slice(i * size, (i + 1) * size)
   );
+
+/** Lange Tabellen werden geteilt, damit nichts unten aus dem Bild läuft */
+const tables = computed((): TablePart[] => {
+  const wildcards = store.view?.wildcards;
+  const all: TablePart[] = groups.value.map(({ groupId, rows, out }) => ({
+    rows,
+    out,
+    title: groups.value.length > 1 ? t("match.group", { group: groupId }) : ""
+  }));
+  if (wildcards)
+    all.push({
+      ...wildcards,
+      title: t("tables.comparison", { rank: wildcards.rank })
+    });
+  return all.flatMap(table =>
+    chunk(table.rows, ROWS_PER_TABLE).map(rows => ({ ...table, rows }))
+  );
+});
 
 const pages = computed((): Page[] => {
   const result: Page[] = [];
@@ -235,7 +255,12 @@ const pages = computed((): Page[] => {
   const started = knockout.some(m => m.status === "played");
   // Sobald die K.-o.-Runde läuft, interessieren die Tabellen nicht mehr
   if (!started || knockout.length === 0)
-    for (const part of chunk(groups.value, TABLES_PER_PAGE))
+    for (const part of chunk(
+      tables.value,
+      tables.value.some(part => part.rows.length > ROWS_PER_TABLE / 2)
+        ? 2
+        : TABLES_PER_PAGE
+    ))
       result.push({ kind: "tables", title: t("tabs.tables"), groups: part });
 
   if (knockout.length > 0 && groupsDone) {
@@ -277,10 +302,6 @@ const timer = setInterval(() => {
   if (!paused.value) turn(1);
 }, SECONDS_PER_PAGE * 1000);
 
-const setsOf = ({ match }: MatchView) => {
-  const result = tournament.value?.results[match.id];
-  return result && tally(result.sets).sets;
-};
 const winnerOf = (item: MatchView) => {
   const result = tournament.value?.results[item.match.id];
   return result ? winnerSide(result.sets) : item.walkoverWinner;

@@ -307,9 +307,14 @@ export function redistribute(
   const complete = new Set(
     view.groups.filter(g => g.complete).map(g => g.groupId)
   );
+  const allComplete = view.groups.every(g => g.complete);
   if (
     matches.some(m =>
-      m.slots.some(s => s.kind === "rank" && complete.has(s.groupId))
+      m.slots.some(
+        s =>
+          (s.kind === "rank" && complete.has(s.groupId)) ||
+          (s.kind === "best" && allComplete)
+      )
     )
   )
     return "needsLot";
@@ -364,6 +369,12 @@ export function redistribute(
           from: options.from,
           courts,
           teams,
+          waiting: view.wildcards
+            ? view.groups.flatMap(g => {
+                const teamId = g.complete && g.rows[view.wildcards!.rank - 1];
+                return teamId && teams.has(teamId.teamId) ? teamId.teamId : [];
+              })
+            : [],
           running: running.map(({ match, entry }) => ({
             match: byId.get(match.id)!,
             entry: {
@@ -411,6 +422,7 @@ export function planChanges(before: Tournament, after: Tournament) {
 
 /** Welche Wertungen für ein Team in Frage kommen, übliche zuerst */
 export function withdrawalOptions(t: Tournament, teamId: string): Withdrawal[] {
+  if (t.format.kind === "swiss") return ["lost"];
   const group = createView(t).groups.find(g =>
     g.rows.some(row => row.teamId === teamId)
   );

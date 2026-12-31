@@ -1,5 +1,5 @@
 import type { Rng } from "./draw";
-import { slotKey } from "./slots";
+import { bestSlots, slotKey } from "./slots";
 import { absolute, DAY, playingTimes } from "./time";
 import type {
   Draw,
@@ -42,6 +42,8 @@ export interface ResumeState {
     string,
     { busyUntil: number; playedUntil: number; duties: number }
   >;
+  /** Feststehende Gruppendritte, die auf den Vergleich der Gruppen warten */
+  waiting: readonly string[];
   /** Laufende Spiele, sie behalten Zeit und Feld */
   running: readonly { match: Match; entry: PlanEntry }[];
 }
@@ -121,7 +123,10 @@ function prepare(input: PlannerInput) {
           slot.groupId,
           Math.max(groupTail.get(slot.groupId) ?? 0, length)
         );
-      else if (slot.kind !== "team")
+      else if (slot.kind === "best")
+        for (const { id } of draw.groups)
+          groupTail.set(id, Math.max(groupTail.get(id) ?? 0, length));
+      else if (slot.kind === "winner" || slot.kind === "loser")
         tail.set(slot.matchId, Math.max(tail.get(slot.matchId) ?? 0, length));
     }
   }
@@ -134,8 +139,17 @@ function prepare(input: PlannerInput) {
       )
     ]
   );
+  const inMatches = bestSlots({ ...draw, placings: [] });
+  const bestRank = inMatches[0]?.rank ?? 0;
+  const bestCount = Math.max(
+    ...inMatches.map(s => s.index),
+    draw.groups.filter(g => g.teamIds.length >= bestRank).length
+  );
   return {
     resume,
+    isSwiss: draw.matches.some(m => m.slots.some(s => s.kind === "seat")),
+    bestRank,
+    bestCount,
     draw,
     rules,
     courts,
@@ -189,28 +203,72 @@ function attempt(p: ReturnType<typeof prepare>, rng: Rng): Attempt {
   }
 
   const groupOpen = new Map<string, number>();
+  /** Schweizer System: offene Spiele je Runde */
+  const roundOpen = new Map<number, number>();
   const teamOpen = new Map<string, number>();
   for (const m of draw.matches) {
     if (m.phase !== "group") continue;
     groupOpen.set(m.groupId, (groupOpen.get(m.groupId) ?? 0) + 1);
+    roundOpen.set(m.round, (roundOpen.get(m.round) ?? 0) + 1);
     for (const s of m.slots)
       teamOpen.set(slotKey(s), (teamOpen.get(slotKey(s)) ?? 0) + 1);
   }
+
+  /** Ersetzt Plätze durch andere, von denen noch niemand weiß, wer es wird */
+  const exchange = (keys: readonly string[], slots: readonly Slot[]) => {
+    const members = keys.flatMap(key => tokens.get(key) ?? []);
+    const from = Math.max(0, ...members.map(m => m.busyUntil));
+    const playedUntil = Math.max(...members.map(m => m.playedUntil));
+    const duties = cover(members.map(m => m.duties));
+    for (const key of keys) tokens.delete(key);
+    for (const slot of slots) add(slot, from, playedUntil, 1, duties);
+    events.add(from);
+    events.add(playedUntil + rules.minRest);
+  };
+
+  /** Vor jeder Runde des Schweizer Systems wird neu gelost */
+  const enterRound = (round: number) => {
+    const indexes = draw.matches.flatMap(m =>
+      m.slots.flatMap(s =>
+        s.kind === "seat" && s.round === round ? s.index : []
+      )
+    );
+    if (indexes.length === 0) return;
+    const count = Math.max(p.teamIds.size, ...indexes.map(i => i + 1));
+    exchange(
+      [...tokens.keys()],
+      Array.from({ length: count }, (_, index) => ({
+        kind: "seat",
+        round,
+        index
+      }))
+    );
+  };
 
   /** Nach dem letzten Gruppenspiel werden aus den Teams Gruppenplätze */
   const finishGroup = (groupId: string) => {
     const { teamIds } = draw.groups.find(g => g.id === groupId)!;
     const keys = teamIds.map(teamId => slotKey({ kind: "team", teamId }));
-    const members = keys.map(key => tokens.get(key)!);
-    const from = Math.max(...members.map(m => m.busyUntil));
-    const playedUntil = Math.max(...members.map(m => m.playedUntil));
-    const duties = cover(members.map(m => m.duties));
-    for (const key of keys) tokens.delete(key);
-    teamIds.forEach((_, i) =>
-      add({ kind: "rank", groupId, rank: i + 1 }, from, playedUntil, 1, duties)
+    exchange(
+      keys,
+      teamIds.map((_, i) => ({ kind: "rank", groupId, rank: i + 1 }))
     );
-    events.add(from);
-    events.add(playedUntil + rules.minRest);
+    if (p.bestRank === 0 || [...groupOpen.values()].some(n => n > 0)) return;
+    exchange(
+      [
+        ...draw.groups.map(g =>
+          slotKey({ kind: "rank", groupId: g.id, rank: p.bestRank })
+        ),
+        ...(p.resume?.waiting ?? []).map(teamId =>
+          slotKey({ kind: "team", teamId })
+        )
+      ],
+      Array.from({ length: p.bestCount }, (_, i) => ({
+        kind: "best",
+        rank: p.bestRank,
+        index: i + 1
+      }))
+    );
   };
 
   let score = 0;
@@ -317,6 +375,7 @@ function attempt(p: ReturnType<typeof prepare>, rng: Rng): Attempt {
         teamOpen.set(slotKey(s), teamOpen.get(slotKey(s))! - 1);
       const left = groupOpen.get(m.groupId)! - 1;
       groupOpen.set(m.groupId, left);
+      roundOpen.set(m.round, roundOpen.get(m.round)! - 1);
       return left === 0 && p.hasKnockout ? m.groupId : null;
     }
     const keys = m.slots.map(slotKey);
@@ -338,6 +397,19 @@ function attempt(p: ReturnType<typeof prepare>, rng: Rng): Attempt {
     );
     if (group) finishGroup(group);
   }
+
+  // Beim Neuverteilen kann die nächste Runde schon die erste sein
+  const rounds = [...roundOpen.keys()].toSorted((a, b) => a - b);
+  let entered = 0;
+  const advance = () => {
+    while (entered < rounds.length) {
+      const round = rounds[entered]!;
+      if (entered > 0 && roundOpen.get(rounds[entered - 1]!)! > 0) return;
+      enterRound(round);
+      entered++;
+    }
+  };
+  if (p.isSwiss) advance();
 
   let now = windows[0]!.from;
   while (open.size > 0) {
@@ -376,6 +448,7 @@ function attempt(p: ReturnType<typeof prepare>, rng: Rng): Attempt {
       });
       // Erst jetzt, damit alle Einsätze dieses Zeitpunkts berücksichtigt sind
       finished.forEach(finishGroup);
+      if (p.isSwiss) advance();
     }
     let next = Infinity;
     for (const event of events) {

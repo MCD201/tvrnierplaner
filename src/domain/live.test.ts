@@ -19,7 +19,7 @@ import { absolute, endOf, startOf } from "./time";
 import { drawn, enter, fixedRng } from "./testing";
 import type { Format, Tournament } from "./types";
 import { createView, matchMode } from "./view";
-import { defaultMode } from "./volleyball";
+import { defaultMode } from "./sports";
 
 const FORMATS: [string, number, Partial<Format>][] = [
   ["Gruppen, alle Plätze", 16, { groupCount: 4, placement: "all" }],
@@ -240,7 +240,10 @@ describe("Verzug", () => {
 describe("Kürzen", () => {
   it("rückt auf, lässt laufende Spiele und eigene Spielweisen in Ruhe", () => {
     const t = drawn(16, {});
-    t.stageModes.final = { ...defaultMode("bestOf"), minutes: 60 };
+    t.stageModes.final = {
+      ...defaultMode("volleyball", "bestOf"),
+      minutes: 60
+    };
     generatePlan(t, fixedRng(), { tries: 20 });
     play(t, 6);
     const time = startOf(openMatches(t)[0]!.entry) + 5;

@@ -16,7 +16,7 @@ import {
 import { drawn, fixedRng, playAll } from "./testing";
 import { endOf, formatTime, parseTime, playingTimes, startOf } from "./time";
 import type { Format, Tournament } from "./types";
-import { defaultDay, defaultMode } from "./volleyball";
+import { defaultDay, defaultMode } from "./sports";
 
 const planned = (
   teamCount: number,
@@ -85,7 +85,7 @@ describe("Dauer laut Konzept, 16 Teams auf 3 Feldern", () => {
 
   it("rechnet mit unterschiedlich langen Spielen", () => {
     const t = planned(16, { placement: "third" }, x => {
-      x.knockoutMode = defaultMode("bestOf");
+      x.knockoutMode = defaultMode("volleyball", "bestOf");
     });
     expect(checkPlan(t)).toEqual([]);
     expect(length(t)).toBeLessThanOrEqual(480);
@@ -106,11 +106,11 @@ describe("Automatischer Plan ist immer gültig", () => {
     t => {
       t.planning = { minRest: 20, finalAlone: true, knockoutDay: 0 };
       t.days[0]!.breaks = [{ from: 720, to: 765 }];
-      t.stageModes.final = defaultMode("bestOf");
+      t.stageModes.final = defaultMode("volleyball", "bestOf");
     },
     t => {
       t.courts = 7;
-      t.knockoutMode = { ...defaultMode("fixed"), minutes: 50 };
+      t.knockoutMode = { ...defaultMode("volleyball", "fixed"), minutes: 50 };
       t.days = [
         { ...defaultDay(), to: 780 },
         { ...defaultDay(), from: 600 }

@@ -11,6 +11,7 @@
       }}
     </q-banner>
 
+    <SwissPanel />
     <LivePanel />
     <div class="row items-center q-gutter-sm">
       <q-btn-toggle
@@ -76,8 +77,10 @@ import LivePanel from "@/components/LivePanel.vue";
 import MatchRow from "@/components/MatchRow.vue";
 import NeedsDraw from "@/components/NeedsDraw.vue";
 import ResultDialog from "@/components/ResultDialog.vue";
+import SwissPanel from "@/components/SwissPanel.vue";
 import { useLabels } from "@/composables/useLabels";
 import { plannedMatches } from "@/domain/plan";
+import { hasKnockoutPhase } from "@/domain/types";
 import type { MatchView } from "@/domain/view";
 import { useTournamentStore } from "@/stores/tournament";
 
@@ -146,7 +149,7 @@ function titleOf({ match }: MatchView): string {
   const key =
     match.phase === "knockout"
       ? "match.knockoutPhase"
-      : store.current?.format.kind === "roundRobin"
+      : store.current && !hasKnockoutPhase(store.current.format)
         ? "match.onlyRound"
         : "match.groupPhase";
   return t(key, { n: match.round });

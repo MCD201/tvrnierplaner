@@ -100,19 +100,7 @@
         :title="documentName"
         :stamp="printed"
       >
-        <div class="tables">
-          <GroupTable
-            v-for="group in store.view?.groups"
-            :key="group.groupId"
-            :group="group"
-            :title="
-              store.view?.groups.length === 1
-                ? t('tabs.tables')
-                : t('match.group', { group: group.groupId })
-            "
-            :qualifiers="qualifiers"
-          />
-        </div>
+        <GroupTables />
       </PrintSheet>
       <PrintSheet
         v-else-if="kind === 'bracket'"
@@ -142,7 +130,7 @@ import { computed, nextTick, onBeforeUnmount, ref, watchEffect } from "vue";
 import { useI18n } from "vue-i18n";
 
 import BracketTree from "@/components/BracketTree.vue";
-import GroupTable from "@/components/GroupTable.vue";
+import GroupTables from "@/components/GroupTables.vue";
 import NeedsDraw from "@/components/NeedsDraw.vue";
 import PlanGrid from "@/components/PlanGrid.vue";
 import PrintCourt from "@/components/print/PrintCourt.vue";
@@ -153,6 +141,7 @@ import PrintTeam from "@/components/print/PrintTeam.vue";
 import { useLabels } from "@/composables/useLabels";
 import { usePlanProblems } from "@/composables/usePlanProblems";
 import { nextNotice, planDays, plannedMatches } from "@/domain/plan";
+import { hasGroupPhase, hasKnockoutPhase } from "@/domain/types";
 import { useTournamentStore } from "@/stores/tournament";
 
 type Kind =
@@ -192,8 +181,9 @@ const kinds = computed(() =>
   )
     .filter(
       value =>
-        !(value === "tables" && formatKind.value === "knockout") &&
-        !(value === "bracket" && formatKind.value === "roundRobin")
+        !tournament.value ||
+        ((value !== "tables" || hasGroupPhase(tournament.value.format)) &&
+          (value !== "bracket" || hasKnockoutPhase(tournament.value.format)))
     )
     .map(value => ({ value, label: t(`prints.documents.${value}`) }))
 );
@@ -232,12 +222,6 @@ const hasDate = computed(() => !!tournament.value?.days[0]?.date);
 const courts = computed(() =>
   [...new Set(planned.value.map(p => p.entry.court))].toSorted((a, b) => a - b)
 );
-const qualifiers = computed(() =>
-  formatKind.value === "groupsKnockout"
-    ? tournament.value!.format.qualifiers
-    : 0
-);
-
 const sortedTeams = computed(() =>
   (tournament.value?.teams ?? []).toSorted((a, b) =>
     a.name.localeCompare(b.name, "de", { numeric: true })
@@ -261,6 +245,8 @@ const reports = computed(() =>
     .filter(
       ({ match, status }) =>
         status === "open" &&
+        // Vor der Auslosung einer Schweizer Runde fehlen noch die Namen
+        !match.slots.some(s => store.view?.trace(s).kind === "seat") &&
         (phase.value === "all" || match.phase === phase.value)
     )
     .toSorted((a, b) => a.match.number - b.match.number)
@@ -355,10 +341,6 @@ onBeforeUnmount(() => {
 }
 .paper :deep(.list tr) {
   break-inside: avoid;
-}
-.tables {
-  display: grid;
-  gap: 1.2em;
 }
 .tables :deep(.q-card) {
   break-inside: avoid;

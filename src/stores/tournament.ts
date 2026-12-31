@@ -3,9 +3,9 @@ import { uid } from "quasar";
 import { computed, ref, shallowRef } from "vue";
 
 import { serializeBackup } from "@/domain/backup";
-import type { Notice, Tournament } from "@/domain/types";
+import type { Notice, Sport, Tournament } from "@/domain/types";
 import { createView } from "@/domain/view";
-import { createTournament } from "@/domain/volleyball";
+import { createTournament } from "@/domain/sports";
 import {
   askToWrite,
   backupFileName,
@@ -154,8 +154,13 @@ export const useTournamentStore = defineStore("tournament", () => {
     list.value = all.toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   }
 
-  async function create(name: string): Promise<string> {
-    const tournament = createTournament(name, uid(), new Date().toISOString());
+  async function create(name: string, sport: Sport): Promise<string> {
+    const tournament = createTournament(
+      name,
+      uid(),
+      new Date().toISOString(),
+      sport
+    );
     await saveTournament(tournament);
     // Bitte an den Browser, die Daten nicht von selbst zu löschen
     void navigator.storage?.persist?.();

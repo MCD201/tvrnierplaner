@@ -2,7 +2,9 @@
   <div>
     <p class="text-body2 text-grey-8">{{ t("format.rulesHint") }}</p>
     <div class="text-subtitle2 q-mb-xs">
-      {{ perSet ? t("format.pointsPerSet") : t("format.pointsPerMatch") }}
+      {{
+        isPerSet(mode) ? t("format.pointsPerSet") : t("format.pointsPerMatch")
+      }}
     </div>
     <div class="row q-col-gutter-sm">
       <NumberInput
@@ -14,7 +16,7 @@
         :min="0"
         :max="10"
         :step="0.5"
-        :label="t(`format.${field}`)"
+        :label="fieldName(field)"
         @update:model-value="value => update({ [field]: value })"
       />
     </div>
@@ -94,26 +96,45 @@ import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
 import NumberInput from "@/components/NumberInput.vue";
-import { CRITERIA, type Criterion, type TableRules } from "@/domain/types";
+import { useSport } from "@/composables/useSport";
+import {
+  CRITERIA,
+  type Criterion,
+  type PlayMode,
+  type TableRules
+} from "@/domain/types";
 
-const { modelValue, perSet } = defineProps<{
+const { modelValue, mode } = defineProps<{
   modelValue: TableRules;
-  /** Punkte je Satz statt je Spiel */
-  perSet: boolean;
+  mode: PlayMode;
 }>();
 const emit = defineEmits<{ "update:modelValue": [rules: TableRules] }>();
 const { t } = useI18n();
 const menu = ref(false);
 
-const fields = computed(() =>
-  perSet
-    ? (["setWin", "setDraw"] as const)
-    : (["winClear", "winNarrow", "lossNarrow", "lossClear"] as const)
-);
+const { isSwiss, criterionName: name } = useSport();
+
+type Field = Exclude<keyof TableRules, "order">;
+/** Punkte je Satz statt je Spiel */
+const isPerSet = ({ kind }: PlayMode) => kind === "timed" || kind === "fixed";
+const fields = computed((): Field[] => {
+  if (isPerSet(mode)) return ["setWin", "setDraw"];
+  if (mode.kind === "goals" && mode.draws)
+    return ["winClear", "setDraw", "lossClear"];
+  return ["winClear", "winNarrow", "lossNarrow", "lossClear"];
+});
+const fieldName = (field: Field) =>
+  t(mode.kind === "goals" ? `format.goals.${field}` : `format.${field}`);
+
+/** Was bei Toren oder in dieser Turnierform nichts aussagt, fehlt in der Auswahl */
+const isUseful = (c: Criterion) => {
+  if (c === "opponentPoints") return isSwiss.value;
+  if (c === "headToHead") return !isSwiss.value;
+  return mode.kind !== "goals" || (c !== "setDiff" && c !== "setRatio");
+};
 const unused = computed(() =>
-  CRITERIA.filter(c => !modelValue.order.includes(c))
+  CRITERIA.filter(c => !modelValue.order.includes(c) && isUseful(c))
 );
-const name = (criterion: Criterion) => t(`format.criteria.${criterion}`);
 
 const update = (change: Partial<TableRules>) =>
   emit("update:modelValue", { ...modelValue, ...change });

@@ -41,8 +41,10 @@
     <q-item-section side class="text-right">
       <span v-if="note" class="text-grey-8">{{ note }}</span>
       <template v-if="result">
-        <div class="text-h6 text-black numbers">{{ setScore(result) }}</div>
-        <div class="text-caption numbers">{{ ballScore(result) }}</div>
+        <div class="text-h6 text-black numbers">{{ setScore(item.match) }}</div>
+        <div class="text-caption numbers">{{
+          ballScore(item.match, result)
+        }}</div>
       </template>
       <span v-else-if="ready" class="text-primary">
         {{ t("matches.enter") }}

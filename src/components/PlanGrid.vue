@@ -73,8 +73,8 @@
                       >
                         {{ sideName(views.get(match.id)!, side) }}
                       </span>
-                      <span v-if="setsOf(match.id)" class="numbers">
-                        {{ setsOf(match.id)![side] }}
+                      <span v-if="scoresOf(match)" class="numbers">
+                        {{ scoresOf(match)![side] }}
                       </span>
                     </span>
                   </span>
@@ -97,8 +97,8 @@
                   <span class="caption">
                     {{ t("match.number", { n: match.number }) }} ·
                     {{ matchTitle(match) }}
-                    <template v-if="scoreOf(match.id)">
-                      · {{ scoreOf(match.id) }}
+                    <template v-if="setScore(match)">
+                      · {{ setScore(match) }}
                     </template>
                     <q-icon v-if="flagged?.has(match.id)" name="warning" />
                   </span>
@@ -132,7 +132,6 @@ import { useI18n } from "vue-i18n";
 
 import { useLabels } from "@/composables/useLabels";
 import type { Place } from "@/domain/plan";
-import { tally } from "@/domain/result";
 import { planGrid, type GridCell } from "@/domain/schedule";
 import { formatTime } from "@/domain/time";
 import type { Match, Slot } from "@/domain/types";
@@ -154,7 +153,8 @@ const emit = defineEmits<{
 }>();
 const { t } = useI18n();
 const store = useTournamentStore();
-const { sideName, placeName, matchTitle, setScore, statusText } = useLabels();
+const { sideName, placeName, matchTitle, setScore, scoresOf, statusText } =
+  useLabels();
 
 const rows = computed(() =>
   store.current ? planGrid(store.current, day, editable) : []
@@ -166,11 +166,6 @@ const views = computed(
   () => new Map(store.view?.matches.map(m => [m.match.id, m]))
 );
 const sides = [0, 1] as const;
-
-function setsOf(matchId: string) {
-  const result = store.current?.results[matchId];
-  return result && tally(result.sets).sets;
-}
 
 /** Farbe je Gruppe, damit zusammengehörige Spiele auffallen */
 function toneOf(match: Match) {
@@ -191,11 +186,6 @@ const noteOf = (matchId: string) => {
   const item = views.value.get(matchId);
   return item ? statusText(item) : "";
 };
-
-function scoreOf(matchId: string) {
-  const result = store.current?.results[matchId];
-  return result && setScore(result);
-}
 
 const dragged = ref<string | null>(null);
 /** Zelle unter dem gezogenen Spiel */

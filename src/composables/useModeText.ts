@@ -1,7 +1,7 @@
 import { useI18n } from "vue-i18n";
 
 import type { Match, PlayMode } from "@/domain/types";
-import { matchMode } from "@/domain/view";
+import { matchMode, mustDecide as needsWinner } from "@/domain/view";
 import { useTournamentStore } from "@/stores/tournament";
 
 /** Beschreibt eine Spielweise in einem Satz, für Regelblatt und Spielbericht */
@@ -11,7 +11,10 @@ export function useModeText() {
 
   function describe(mode: PlayMode, mustDecide: boolean): string {
     const parts: string[] = [];
-    if (mode.kind === "timed") {
+    if (mode.kind === "goals") {
+      parts.push(t("rules.goals", { minutes: mode.setMinutes }, mode.sets));
+      if (mustDecide) parts.push(t("rules.tieGoals"));
+    } else if (mode.kind === "timed") {
       parts.push(t("rules.timed", { minutes: mode.setMinutes }, mode.sets));
       if (mustDecide) parts.push(t("rules.tieTimed"));
     } else if (mode.kind === "fixed") {
@@ -26,10 +29,11 @@ export function useModeText() {
     return parts.join(", ");
   }
 
-  const modeText = (match: Match) =>
-    store.current
-      ? describe(matchMode(store.current, match), match.phase === "knockout")
-      : "";
+  function modeText(match: Match): string {
+    if (!store.current) return "";
+    const mode = matchMode(store.current, match);
+    return describe(mode, needsWinner(match, mode));
+  }
 
   return { describe, modeText };
 }

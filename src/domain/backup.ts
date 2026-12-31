@@ -2,7 +2,9 @@ import { MAX_TEAMS } from "./draw";
 import {
   CRITERIA,
   KO_STAGES,
+  PLACEMENTS,
   SCHEMA_VERSION,
+  SPORTS,
   WITHDRAWALS,
   type Draw,
   type Match,
@@ -43,7 +45,8 @@ const isOneOf = (v: unknown, options: readonly unknown[]) =>
 function isMode(v: unknown): v is PlayMode {
   return (
     isObj(v) &&
-    isOneOf(v.kind, ["timed", "fixed", "bestOf"]) &&
+    isOneOf(v.kind, ["timed", "fixed", "bestOf", "goals"]) &&
+    typeof v.draws === "boolean" &&
     isCount(v.sets, 1) &&
     isCount(v.setMinutes, 1) &&
     isCount(v.setTarget, 1) &&
@@ -61,12 +64,19 @@ const isDay = (v: unknown) =>
   Array.isArray(v.breaks) &&
   v.breaks.every(isRange);
 
+/** Plätze, die erst ein Vergleich oder ein Los besetzt */
+const isLooseSlot = (v: Obj) =>
+  v.kind === "best"
+    ? isCount(v.rank, 1) && isCount(v.index, 1)
+    : v.kind === "seat" && isCount(v.round, 2) && isCount(v.index);
+
 /** Verweise auf Teams, Gruppen und Spiele, die es in der Auslosung gibt */
 function isKnownSlot(v: unknown, draw: Draw, teamIds: ReadonlySet<string>) {
   if (!isObj(v)) return false;
   if (v.kind === "team") return isStr(v.teamId) && teamIds.has(v.teamId);
   if (v.kind === "rank")
     return isCount(v.rank, 1) && draw.groups.some(g => g.id === v.groupId);
+  if (isLooseSlot(v)) return true;
   return (
     isOneOf(v.kind, ["winner", "loser"]) &&
     draw.matches.some(m => m.phase === "knockout" && m.id === v.matchId)
@@ -114,6 +124,7 @@ function isDraw(v: unknown, teamIds: ReadonlySet<string>): v is Draw {
     if (!isObj(s)) return false;
     if (s.kind === "team") return isStr(s.teamId) && teamIds.has(s.teamId);
     if (s.kind === "rank") return groupIds.has(s.groupId) && isCount(s.rank, 1);
+    if (isLooseSlot(s)) return true;
     return (
       isOneOf(s.kind, ["winner", "loser"]) &&
       isStr(s.matchId) &&
@@ -143,7 +154,7 @@ function isDraw(v: unknown, teamIds: ReadonlySet<string>): v is Draw {
 function isTournament(v: Obj): boolean {
   const { teams, format, tableRules, stageModes, results, lots, draw } = v;
   if (![v.id, v.name, v.createdAt, v.updatedAt].every(isStr)) return false;
-  if (v.sport !== "volleyball" || !isCount(v.courts, 1)) return false;
+  if (!isOneOf(v.sport, SPORTS) || !isCount(v.courts, 1)) return false;
   const { days, planning, notice } = v;
   if (!Array.isArray(days) || days.length === 0 || !days.every(isDay))
     return false;
@@ -173,11 +184,18 @@ function isTournament(v: Obj): boolean {
 
   if (
     !isObj(format) ||
-    !isOneOf(format.kind, ["roundRobin", "groupsKnockout", "knockout"]) ||
+    !isOneOf(format.kind, [
+      "roundRobin",
+      "groupsKnockout",
+      "knockout",
+      "swiss"
+    ]) ||
     !isOneOf(format.legs, [1, 2]) ||
     !isCount(format.groupCount, 2) ||
     !isCount(format.qualifiers, 1) ||
-    !isOneOf(format.placement, ["none", "third", "all"])
+    !isCount(format.wildcards) ||
+    !isCount(format.rounds, 1) ||
+    !isOneOf(format.placement, PLACEMENTS)
   )
     return false;
 
@@ -212,8 +230,15 @@ function isTournament(v: Obj): boolean {
   const matchIds = new Set(draw?.matches.map(m => m.id));
 
   if (!isObj(results) || !isObj(lots)) return false;
-  const { matchModes, withdrawals } = v;
+  const { matchModes, withdrawals, pairings } = v;
   if (
+    !isObj(pairings) ||
+    !Object.entries(pairings).every(
+      ([round, seats]) =>
+        /^\d+$/.test(round) &&
+        Array.isArray(seats) &&
+        seats.every(id => id === null || (isStr(id) && teamIds.has(id)))
+    ) ||
     !isObj(matchModes) ||
     !Object.entries(matchModes).every(
       ([id, mode]) => matchIds.has(id) && isMode(mode)

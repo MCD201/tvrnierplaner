@@ -79,6 +79,7 @@ import { useRoute, useRouter } from "vue-router";
 
 import BackupBanner from "@/components/BackupBanner.vue";
 import BackupMenu from "@/components/BackupMenu.vue";
+import { hasGroupPhase, hasKnockoutPhase } from "@/domain/types";
 import { useTournamentStore } from "@/stores/tournament";
 
 const { t } = useI18n();
@@ -109,18 +110,18 @@ function openBeamer() {
 
 const tabs = computed(() => {
   const base = `/turnier/${route.params.id}`;
-  const kind = store.current?.format.kind;
+  const format = store.current?.format;
   return [
     { name: "teams", to: base },
     { name: "format", to: `${base}/form` },
     { name: "schedule", to: `${base}/zeitplan` },
     { name: "matches", to: `${base}/spiele` },
-    ...(kind === "knockout"
-      ? []
-      : [{ name: "tables", to: `${base}/tabellen` }]),
-    ...(kind === "roundRobin"
-      ? []
-      : [{ name: "bracket", to: `${base}/turnierbaum` }]),
+    ...(format && hasGroupPhase(format)
+      ? [{ name: "tables", to: `${base}/tabellen` }]
+      : []),
+    ...(format && hasKnockoutPhase(format)
+      ? [{ name: "bracket", to: `${base}/turnierbaum` }]
+      : []),
     { name: "ranking", to: `${base}/endstand` },
     { name: "prints", to: `${base}/aushang` }
   ];

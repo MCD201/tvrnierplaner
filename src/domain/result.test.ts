@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import { checkResult, maxSets, winnerSide } from "./result";
 import type { SetScore } from "./types";
-import { defaultMode } from "./volleyball";
+import { defaultMode } from "./sports";
 
-const timed = defaultMode("timed");
-const fixed = defaultMode("fixed");
-const bestOf = defaultMode("bestOf");
+const timed = defaultMode("volleyball", "timed");
+const fixed = defaultMode("volleyball", "fixed");
+const bestOf = defaultMode("volleyball", "bestOf");
 const ok = { errors: [], hints: [] };
 
 describe("Sätze auf Zeit", () => {

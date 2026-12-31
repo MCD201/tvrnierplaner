@@ -1,5 +1,5 @@
 import { plannedMatches } from "./plan";
-import { slotKey, type Resolve } from "./slots";
+import { bestSlots, slotKey, type Resolve } from "./slots";
 import { cancelledMatches, createView } from "./view";
 import type { Match, PlanEntry, Slot, TimeRange, Tournament } from "./types";
 
@@ -115,6 +115,7 @@ export function teamSchedule(
   );
   const lastMatch = fixed.findLast(item => item.role === "play")?.match;
   const group = t.draw?.groups.find(g => g.teamIds.includes(teamId));
+  const bestRank = t.draw ? bestSlots(t.draw)[0]?.rank : undefined;
   const next: Slot[] =
     lastMatch?.phase === "knockout"
       ? [
@@ -135,7 +136,15 @@ export function teamSchedule(
       .filter(slot => resolve(slot) === null)
       .map(slot => ({
         slot,
-        items: appearances(t, other => slotKey(other) === slotKey(slot))
+        // Ein Gruppendritter bekommt einen der Plätze für die besten
+        items: appearances(
+          t,
+          other =>
+            slotKey(other) === slotKey(slot) ||
+            (other.kind === "best" &&
+              slot.kind === "rank" &&
+              slot.rank === bestRank)
+        )
       }))
       .filter(({ items }) => items.length > 0)
   };

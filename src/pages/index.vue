@@ -40,7 +40,7 @@
             v-if="store.list.length === 0"
             class="text-center text-grey-8 q-pa-xl"
           >
-            <q-icon name="sports_volleyball" size="48px" class="q-mb-sm" />
+            <q-icon name="emoji_events" size="48px" class="q-mb-sm" />
             <div>{{ t("list.empty") }}</div>
           </q-card-section>
           <q-list v-else separator>
@@ -85,6 +85,7 @@
               maxlength="80"
               :label="t('list.name')"
             />
+            <SportSelect v-model="sport" class="q-mt-md" />
           </q-card-section>
           <q-card-actions align="right">
             <q-btn v-close-popup flat no-caps :label="t('app.cancel')" />
@@ -109,9 +110,10 @@ import { onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 
+import SportSelect from "@/components/SportSelect.vue";
 import { useConfirm } from "@/composables/useConfirm";
 import { BackupError, parseBackup } from "@/domain/backup";
-import type { Tournament } from "@/domain/types";
+import type { Sport, Tournament } from "@/domain/types";
 import { loadTournament } from "@/services/db";
 import { useTournamentStore } from "@/stores/tournament";
 
@@ -124,6 +126,7 @@ const confirm = useConfirm();
 const fileInput = ref<HTMLInputElement>();
 const creating = ref(false);
 const name = ref("");
+const sport = ref<Sport>("volleyball");
 
 onMounted(store.refreshList);
 
@@ -132,6 +135,7 @@ const formatDate = (iso: string) =>
 
 function describe(item: Tournament): string {
   return [
+    t(`sports.names.${item.sport}`),
     t("list.teams", item.teams.length),
     item.draw
       ? t("list.progress", {
@@ -144,7 +148,7 @@ function describe(item: Tournament): string {
 }
 
 async function create() {
-  const id = await store.create(name.value.trim());
+  const id = await store.create(name.value.trim(), sport.value);
   await router.push(`/turnier/${id}`);
 }
 

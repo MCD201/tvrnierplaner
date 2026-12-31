@@ -20,6 +20,8 @@ export interface TableRow {
   setsLost: number;
   ballsWon: number;
   ballsLost: number;
+  /** Punkte aller bisherigen Gegner */
+  opponentPoints: number;
 }
 
 export interface GroupTable {
@@ -43,6 +45,14 @@ export function matchPoints(
   rules: TableRules
 ): [number, number] {
   const { sets: won, draws } = tally(sets);
+  if (mode.kind === "goals") {
+    if (won[0] === won[1]) return [rules.setDraw, rules.setDraw];
+    const [win, loss] =
+      sets.length > 1
+        ? [rules.winNarrow, rules.lossNarrow]
+        : [rules.winClear, rules.lossClear];
+    return won[0] > won[1] ? [win, loss] : [loss, win];
+  }
   if (mode.kind !== "bestOf") {
     const drawPoints = draws * rules.setDraw;
     return [
@@ -54,6 +64,12 @@ export function matchPoints(
   const win = narrow ? rules.winNarrow : rules.winClear;
   const loss = narrow ? rules.lossNarrow : rules.lossClear;
   return won[0] > won[1] ? [win, loss] : [loss, win];
+}
+
+function byePoints(mode: PlayMode, rules: TableRules): number {
+  return mode.kind === "timed" || mode.kind === "fixed"
+    ? mode.sets * rules.setWin
+    : rules.winClear;
 }
 
 function collect(
@@ -75,12 +91,17 @@ function collect(
         setsWon: 0,
         setsLost: 0,
         ballsWon: 0,
-        ballsLost: 0
+        ballsLost: 0,
+        opponentPoints: 0
       }
     ])
   );
   for (const result of results) {
-    const { sets, balls } = tally(result.sets);
+    const { sets } = tally(result.sets);
+    // Elfmeterschießen und Ähnliches zählen nicht zur Tordifferenz
+    const { balls } = tally(
+      mode.kind === "goals" ? result.sets.slice(0, 1) : result.sets
+    );
     const points = matchPoints(result.sets, mode, rules);
     const winner = winnerSide(result.sets);
     for (const side of [0, 1] as const) {
@@ -107,14 +128,17 @@ function ratio(won: number, lost: number): number {
   return won / lost;
 }
 
-const VALUE: Record<Exclude<Criterion, "headToHead">, (s: Stats) => number> = {
+type StatCriterion = Exclude<Criterion, "headToHead">;
+const VALUE: Record<StatCriterion, (s: Stats) => number> = {
   // gerundet, damit z. B. 0,1 + 0,2 und 0,3 als gleich gelten
   points: s => Math.round(s.points * 1000) / 1000,
   wins: s => s.wins,
   setDiff: s => s.setsWon - s.setsLost,
   ballDiff: s => s.ballsWon - s.ballsLost,
   setRatio: s => ratio(s.setsWon, s.setsLost),
-  ballRatio: s => ratio(s.ballsWon, s.ballsLost)
+  ballRatio: s => ratio(s.ballsWon, s.ballsLost),
+  ballsWon: s => s.ballsWon,
+  opponentPoints: s => Math.round(s.opponentPoints * 1000) / 1000
 };
 
 /** Teilt gleichauf liegende Teams nach einem Wert auf, bester zuerst */
@@ -141,9 +165,29 @@ export function computeTable(
   rules: TableRules,
   lots: Record<string, string[]>,
   /** Ausgefallene Teams stehen immer am Ende */
-  out: ReadonlySet<string> = new Set()
+  out: ReadonlySet<string> = new Set(),
+  /** Freilose im Schweizer System, sie zählen wie ein klarer Sieg */
+  byes: ReadonlyMap<string, number> = new Map()
 ): GroupTable {
   const stats = collect(teamIds, results, mode, rules);
+  for (const [teamId, count] of byes) {
+    const row = stats.get(teamId);
+    if (!row) continue;
+    row.played += count;
+    row.wins += count;
+    row.points += count * byePoints(mode, rules);
+  }
+  for (const { teamIds: pair } of results)
+    for (const side of [0, 1] as const) {
+      const row = stats.get(pair[side]);
+      const opponent = stats.get(pair[side === 0 ? 1 : 0]);
+      if (row && opponent) row.opponentPoints += opponent.points;
+    }
+  // Wer ein Freilos hatte, soll dadurch keinen schwachen Gegner haben
+  for (const [teamId, count] of byes) {
+    const row = stats.get(teamId);
+    if (row) row.opponentPoints += count * row.points;
+  }
   const read =
     (from: Map<string, Stats>, c: keyof typeof VALUE) => (id: string) =>
       VALUE[c](from.get(id)!);
@@ -154,7 +198,11 @@ export function computeTable(
     if (among.length === 0) return [tied];
     const mini = collect(tied, among, mode, rules);
     let parts = [tied];
-    for (const c of ["points", "setDiff", "ballDiff"] as const) {
+    const order =
+      mode.kind === "goals"
+        ? (["points", "ballDiff", "ballsWon"] as const)
+        : (["points", "setDiff", "ballDiff"] as const);
+    for (const c of order) {
       parts = parts.flatMap(part => splitBy(part, read(mini, c)));
     }
     return parts;
@@ -187,4 +235,49 @@ export function computeTable(
     if (out.has(teamId))
       rows.push({ ...stats.get(teamId)!, rank: rows.length + 1 });
   return { rows, ties, lotted };
+}
+
+/**
+ * Vergleicht Teams aus verschiedenen Gruppen, etwa alle Gruppendritten. Weil
+ * die Gruppen verschieden groß sein können, zählen Durchschnitte je Spiel.
+ * Gelost wird nur, wenn der Gleichstand über das Weiterkommen entscheidet.
+ */
+export function compareAcross(
+  rows: readonly TableRow[],
+  rules: TableRules,
+  lots: Record<string, string[]>,
+  /** So viele kommen weiter */
+  places: number,
+  out: ReadonlySet<string>
+): GroupTable {
+  const byId = new Map(rows.map(row => [row.teamId, row]));
+  const value = (c: StatCriterion) => (id: string) => {
+    const row = byId.get(id)!;
+    if (c === "setRatio" || c === "ballRatio") return VALUE[c](row);
+    return row.played === 0
+      ? 0
+      : Math.round((VALUE[c](row) / row.played) * 1e6) / 1e6;
+  };
+  const active = rows.flatMap(r => (out.has(r.teamId) ? [] : r.teamId));
+  let parts: string[][] = active.length > 0 ? [active] : [];
+  for (const criterion of rules.order)
+    if (criterion !== "headToHead" && criterion !== "opponentPoints")
+      parts = parts.flatMap(part => splitBy(part, value(criterion)));
+
+  const result: GroupTable = { rows: [], ties: [], lotted: [] };
+  for (const part of parts) {
+    const first = result.rows.length + 1;
+    const matters =
+      part.length > 1 && first <= places && first + part.length - 1 > places;
+    const lot = matters ? lots[lotKey(part)] : undefined;
+    if (lot) result.lotted.push(lot);
+    else if (matters) result.ties.push(part);
+    (lot ?? part).forEach((teamId, i) =>
+      result.rows.push({ ...byId.get(teamId)!, rank: lot ? first + i : first })
+    );
+  }
+  for (const row of rows)
+    if (out.has(row.teamId))
+      result.rows.push({ ...row, rank: result.rows.length + 1 });
+  return result;
 }

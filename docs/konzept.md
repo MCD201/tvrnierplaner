@@ -1,6 +1,6 @@
 # Konzept TVRnierplaner
 
-Stand: Entwurf 6, Etappe 1 bis 3 sind umgesetzt. Dieses Dokument ist die Arbeitsgrundlage und wird mit jeder Entscheidung angepasst.
+Stand: Entwurf 7, alle vier Etappen sind umgesetzt. Dieses Dokument ist die Arbeitsgrundlage und wird mit jeder Entscheidung angepasst.
 
 - **Entschieden** heißt: so abgesprochen.
 - **Vorschlag** heißt: noch nicht abgesprochen, kann sich ändern.
@@ -83,6 +83,22 @@ Sind Teams nach allen Kriterien gleich, entscheidet die App nicht still, sondern
 - **Reihenfolge in der Tabelle:** Punkte, gewonnene Spiele, Satzdifferenz, Balldifferenz, direkter Vergleich, Los.
 - **Gleichstand in der K.-o.-Runde:** Entscheidungssatz bis 15, bei Spielen auf Zeit wahlweise ein einzelner Entscheidungsball.
 
+### Weitere Vorlagen
+
+| Sportart        | Spielweise                 | Tabellenpunkte                  | Danach zählt                             |
+| --------------- | -------------------------- | ------------------------------- | ---------------------------------------- |
+| Beachvolleyball | 2 Gewinnsätze bis 21       | Sieg 2                          | Siege, Satz- und Balldifferenz           |
+| Fußball         | 1 x 12 Minuten             | 3/1/0                           | Tordifferenz, Tore, direkter Vergleich   |
+| Handball        | 2 x 10 Minuten             | 2/1/0                           | direkter Vergleich, Tordifferenz, Tore   |
+| Basketball      | 2 x 10 Minuten, kein Remis | Sieg 2                          | direkter Vergleich, Korbdifferenz, Körbe |
+| Badminton       | 2 Gewinnsätze bis 15       | Sieg 1                          | Siege, Satz- und Balldifferenz           |
+| Tischtennis     | 3 Gewinnsätze bis 11       | Sieg 1                          | Siege, Satz- und Balldifferenz           |
+| Andere          | mit Toren oder mit Sätzen  | wie Fußball oder wie Volleyball | wie Fußball oder wie Volleyball          |
+
+Badminton zählt nach der Regel, die der Weltverband ab 4. Januar 2027 vorsieht. Wer nach alter Regel spielt, stellt 21 ein.
+
+**Tore:** Ein Unentschieden ist in der Gruppe je nach Einstellung erlaubt, in der K.-o.-Runde nie. Tore einer Verlängerung gehören ins Ergebnis. Ein Entscheidungsschießen wird getrennt eingetragen und zählt nicht zur Tordifferenz.
+
 Diese Werte sind ein Vorschlag für ein eigenes Turnier und nicht mit der Spielordnung des Verbands abgeglichen.
 
 **Vorschlag: Die Spielweise gilt pro Phase, nicht pro Turnier.** So läuft die Vorrunde auf Zeit und das Finale auf zwei Gewinnsätze. Innerhalb einer Gruppe spielen alle gleich, sonst wären die Ergebnisse nicht vergleichbar. In der K.-o.-Runde darf sich die Spielweise von Runde zu Runde unterscheiden.
@@ -98,7 +114,13 @@ Diese Werte sind ein Vorschlag für ein eigenes Turnier und nicht mit der Spielo
 | Reines K.-o.      | Setzliste, Freilose für die Topgesetzten, Spiel um Platz 3, wahlweise Trostrunde.                            |
 | Schweizer System  | Feste Rundenzahl, Paarung nach Tabellenstand ohne Wiederholung. Bei ungerader Zahl ein Freilos pro Runde.    |
 
-**Besonderheit beim Schweizer System:** Paarungen stehen erst fest, wenn die vorige Runde beendet ist. Der Zeitplan kann vorab nur Rundenblöcke reservieren. Der Aushang wird deshalb nach jeder Runde neu gedruckt.
+**Beste Gruppendritte:** Die App vergleicht die ersten Nichtqualifizierten aller Gruppen mit den Tabellenregeln, ohne direkten Vergleich. Bei verschieden großen Gruppen zählt der Durchschnitt je Spiel. Gelost wird nur, wenn ein Gleichstand über das Weiterkommen entscheidet. Im ersten K.-o.-Spiel trifft niemand auf die eigene Gruppe, soweit das möglich ist.
+
+**Trostrunde:** Sie beginnt mit den Verlierern der ersten Runde. Gibt es Freilose, kommen die Verlierer der zweiten Runde dazu. So hat ab fünf Teams jedes mindestens zwei Spiele.
+
+**Schweizer System:** In Runde 1 spielt die obere gegen die untere Hälfte der Setzliste. Danach treffen Nachbarn in der Tabelle aufeinander. Möglich sind höchstens halb so viele Runden wie Teams, denn bis dahin findet sich immer eine Auslosung ohne Wiederholung. Ein Freilos zählt als Sieg ohne Tore oder Bälle, und kein Team bekommt zwei. Nach den Punkten zählen die Punkte der Gegner.
+
+**Besonderheit beim Schweizer System:** Paarungen stehen erst fest, wenn die vorige Runde beendet ist. Der Zeitplan reserviert vorab alle Zeiten und Felder und rechnet mit Losen statt Teams. Beim Auslosen verteilt die App die Paarungen so, dass möglichst niemand zweimal hintereinander spielt und alle ähnlich oft pfeifen. Der Aushang wird deshalb nach jeder Runde neu gedruckt.
 
 ### Was passt in einen Tag?
 
@@ -230,7 +252,7 @@ Version 1 ist umfangreich. Vorschlag: vier Etappen, jede für sich benutzbar.
 1. **Turnierkern (umgesetzt):** Turnier und Teilnehmer anlegen, Vorlage Volleyball mit allen drei Spielweisen, jeder gegen jeden, Gruppen + K.-o. mit Platzierungsspielen, reines K.-o., Ergebnisse, Tabellen, Speichern und Sicherungsdatei.
 2. **Planung (umgesetzt):** Zeit- und Feldplan mit pfeifenden Teams, mehrere Spieltage, Bearbeiten von Hand, Aushang und Regelblatt, offline nutzbare App. _Ab hier für das erste Turnier brauchbar._
 3. **Turniertag (umgesetzt):** Verzug, Ausfälle, Beamer.
-4. **Ausbau:** Schweizer System, Vorlagen für weitere Sportarten, Trostrunde, beste Gruppendritte.
+4. **Ausbau (umgesetzt):** Schweizer System, Vorlagen für weitere Sportarten, Trostrunde, beste Gruppendritte.
 
 Das Schweizer System steht hinten, weil es als einzige Form eine eigene Planungslogik braucht und für das erste Turnier nicht nötig ist.
 

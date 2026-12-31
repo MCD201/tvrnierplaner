@@ -55,19 +55,25 @@
                   t(
                     part.original.kind === 'bestOf'
                       ? 'format.setsToWin'
-                      : 'format.sets'
+                      : part.original.kind === 'goals'
+                        ? 'format.periods'
+                        : 'format.sets'
                   )
                 "
                 @update:model-value="sets => edit(part.phase, { sets })"
               />
               <NumberInput
-                v-if="part.original.kind === 'timed'"
+                v-if="['timed', 'goals'].includes(part.original.kind)"
                 class="col-4"
                 dense
                 :model-value="part.mode.setMinutes"
                 :min="1"
                 :max="120"
-                :label="t('format.setMinutes')"
+                :label="
+                  part.original.kind === 'goals'
+                    ? t('format.periodMinutes')
+                    : t('format.setMinutes')
+                "
                 @update:model-value="
                   setMinutes => edit(part.phase, { setMinutes })
                 "

@@ -119,7 +119,7 @@
       @update:model-value="minRest => changeRules({ minRest })"
     />
     <q-toggle
-      v-if="tournament.format.kind !== 'roundRobin'"
+      v-if="hasKnockoutPhase(tournament.format)"
       :label="t('plan.finalAlone')"
       :model-value="tournament.planning.finalAlone"
       @update:model-value="(finalAlone: boolean) => changeRules({ finalAlone })"
@@ -136,7 +136,12 @@ import TimeInput from "@/components/TimeInput.vue";
 import { useConfirm } from "@/composables/useConfirm";
 import { useLabels } from "@/composables/useLabels";
 import { DAY } from "@/domain/time";
-import type { PlanningRules, Tournament, TournamentDay } from "@/domain/types";
+import {
+  hasKnockoutPhase,
+  type PlanningRules,
+  type Tournament,
+  type TournamentDay
+} from "@/domain/types";
 import { useTournamentStore } from "@/stores/tournament";
 
 const { tournament } = defineProps<{ tournament: Tournament }>();

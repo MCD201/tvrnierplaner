@@ -34,7 +34,7 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { useLabels } from "@/composables/useLabels";
-import { tally, winnerSide } from "@/domain/result";
+import { winnerSide } from "@/domain/result";
 import type { MatchView } from "@/domain/view";
 import { useTournamentStore } from "@/stores/tournament";
 
@@ -42,7 +42,7 @@ const { item } = defineProps<{ item: MatchView; showTitle?: boolean }>();
 const emit = defineEmits<{ select: [] }>();
 const { t } = useI18n();
 const store = useTournamentStore();
-const { sideName, matchTitle, entryTime, statusText } = useLabels();
+const { sideName, matchTitle, entryTime, statusText, scoresOf } = useLabels();
 
 const note = computed(() => statusText(item));
 const ready = computed(
@@ -50,7 +50,7 @@ const ready = computed(
 );
 const entry = computed(() => store.current?.plan?.entries[item.match.id]);
 const result = computed(() => store.current?.results[item.match.id]);
-const sets = computed(() => result.value && tally(result.value.sets).sets);
+const sets = computed(() => scoresOf(item.match));
 const winner = computed(() =>
   result.value ? winnerSide(result.value.sets) : item.walkoverWinner
 );

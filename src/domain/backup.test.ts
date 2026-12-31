@@ -4,7 +4,7 @@ import { BackupError, parseBackup, serializeBackup } from "./backup";
 import { generatePlan } from "./plan";
 import { drawn, fixedRng, playAll } from "./testing";
 import type { Tournament } from "./types";
-import { createTournament, defaultMode } from "./volleyball";
+import { createTournament, defaultMode } from "./sports";
 
 const problem = (text: string) => {
   try {
@@ -25,7 +25,7 @@ const broken = (change: (t: Tournament) => void) => {
 describe("Sicherung", () => {
   it("kommt unverändert zurück", () => {
     const t = drawn(16, {});
-    t.stageModes.final = defaultMode("bestOf");
+    t.stageModes.final = defaultMode("volleyball", "bestOf");
     t.lots["t1|t2"] = ["t2", "t1"];
     generatePlan(t, fixedRng(), { tries: 1 });
     playAll(t);
@@ -52,13 +52,38 @@ describe("Sicherung", () => {
     expect(parseBackup(JSON.stringify(old))).toEqual(t);
   });
 
+  it.each([2, 3])("liest Sicherungen aus Version %i", version => {
+    const t = drawn(16, {});
+    t.stageModes.final = defaultMode("volleyball", "bestOf");
+    generatePlan(t, fixedRng(), { tries: 1 });
+    playAll(t);
+    const old = JSON.parse(serializeBackup(t));
+    const { pairings: _p, ...rest } = old.tournament;
+    delete rest.format.wildcards;
+    delete rest.format.rounds;
+    for (const mode of [
+      rest.groupMode,
+      rest.knockoutMode,
+      rest.stageModes.final
+    ])
+      delete mode.draws;
+    if (version === 2) {
+      delete rest.matchModes;
+      delete rest.withdrawals;
+      for (const result of Object.values<{ enteredAt?: null }>(rest.results))
+        delete result.enteredAt;
+    }
+    old.tournament = { ...rest, schemaVersion: version };
+    expect(parseBackup(JSON.stringify(old))).toEqual(t);
+  });
+
   it("lehnt fremde Dateien ab", () => {
     for (const text of ["", "kein json", "[]", "null", '{"type":"anders"}'])
       expect(problem(text)).toBe("notABackup");
   });
 
   it("erkennt Dateien einer neueren App-Version", () => {
-    expect(broken(t => Object.assign(t, { schemaVersion: 4 }))).toBe(
+    expect(broken(t => Object.assign(t, { schemaVersion: 99 }))).toBe(
       "newerVersion"
     );
   });
@@ -68,7 +93,7 @@ describe("Sicherung", () => {
     const changes: ((t: Tournament) => void)[] = [
       t => t.teams.pop(),
       t => Object.assign(t, { groupMode: null }),
-      t => Object.assign(t.format, { kind: "swiss" }),
+      t => Object.assign(t.format, { kind: "liga" }),
       t => t.draw!.matches.reverse(),
       t => t.draw!.matches.pop(),
       t => (t.results["g-A-1-1"]!.sets = [[-1, 25]]),

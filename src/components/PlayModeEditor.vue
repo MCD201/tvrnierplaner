@@ -1,6 +1,7 @@
 <template>
   <div>
     <q-btn-toggle
+      v-if="kinds.length > 1"
       :model-value="modelValue.kind"
       :options="kinds"
       :disable="disable"
@@ -11,7 +12,9 @@
       toggle-color="primary"
       color="white"
       text-color="primary"
-      @update:model-value="kind => emit('update:modelValue', defaultMode(kind))"
+      @update:model-value="
+        kind => emit('update:modelValue', defaultMode(sport, kind))
+      "
     />
     <div class="row q-col-gutter-sm q-mt-xs">
       <NumberInput
@@ -24,22 +27,24 @@
         :label="
           modelValue.kind === 'bestOf'
             ? t('format.setsToWin')
-            : t('format.sets')
+            : isGoals
+              ? t('format.periods')
+              : t('format.sets')
         "
         @update:model-value="sets => update({ sets })"
       />
       <NumberInput
-        v-if="modelValue.kind === 'timed'"
+        v-if="modelValue.kind === 'timed' || isGoals"
         class="col-6 col-sm-3"
         dense
         :model-value="modelValue.setMinutes"
         :min="1"
         :max="120"
-        :label="t('format.setMinutes')"
+        :label="isGoals ? t('format.periodMinutes') : t('format.setMinutes')"
         @update:model-value="setMinutes => update({ setMinutes })"
       />
       <NumberInput
-        v-if="modelValue.kind !== 'timed'"
+        v-if="modelValue.kind !== 'timed' && !isGoals"
         class="col-6 col-sm-3"
         dense
         :model-value="modelValue.setTarget"
@@ -70,9 +75,27 @@
         @update:model-value="minutes => update({ minutes })"
       />
     </div>
+    <q-toggle
+      v-if="isGoals && !knockout"
+      :model-value="modelValue.draws"
+      :disable="disable"
+      :label="t('format.draws')"
+      @update:model-value="(draws: boolean) => update({ draws })"
+    />
+    <NumberInput
+      v-if="isGoals && !knockout"
+      class="walkover q-mt-xs"
+      dense
+      :model-value="modelValue.setTarget"
+      :min="1"
+      :max="50"
+      :disable="disable"
+      :label="t('format.walkoverGoals')"
+      @update:model-value="setTarget => update({ setTarget })"
+    />
     <div v-if="setsTooLong" class="text-caption text-negative q-mt-xs">
       {{
-        t("format.setsTooLong", {
+        t(isGoals ? "format.periodsTooLong" : "format.setsTooLong", {
           sets: modelValue.sets,
           setMinutes: modelValue.setMinutes,
           minutes: modelValue.minutes
@@ -93,10 +116,11 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import NumberInput from "@/components/NumberInput.vue";
-import type { PlayMode } from "@/domain/types";
-import { defaultMode } from "@/domain/volleyball";
+import type { PlayMode, Sport } from "@/domain/types";
+import { defaultMode, modeKinds } from "@/domain/sports";
 
-const { modelValue, knockout } = defineProps<{
+const { modelValue, sport, knockout } = defineProps<{
+  sport: Sport;
   modelValue: PlayMode;
   /** In der K.-o.-Runde muss es einen Sieger geben */
   knockout?: boolean;
@@ -106,10 +130,10 @@ const { modelValue, knockout } = defineProps<{
 const emit = defineEmits<{ "update:modelValue": [mode: PlayMode] }>();
 const { t } = useI18n();
 
-const kinds = (["timed", "fixed", "bestOf"] as const).map(value => ({
-  value,
-  label: t(`format.modes.${value}`)
-}));
+const kinds = computed(() =>
+  modeKinds(sport).map(value => ({ value, label: t(`format.modes.${value}`) }))
+);
+const isGoals = computed(() => modelValue.kind === "goals");
 
 const hasDecider = computed(() =>
   modelValue.kind === "bestOf"
@@ -119,7 +143,7 @@ const hasDecider = computed(() =>
 
 const setsTooLong = computed(
   () =>
-    modelValue.kind === "timed" &&
+    (modelValue.kind === "timed" || isGoals.value) &&
     modelValue.sets * modelValue.setMinutes > modelValue.minutes
 );
 
@@ -128,6 +152,9 @@ const update = (change: Partial<PlayMode>) =>
 </script>
 
 <style scoped>
+.walkover {
+  max-width: 220px;
+}
 .mode-toggle {
   border: 1px solid var(--q-primary);
 }

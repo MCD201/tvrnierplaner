@@ -24,15 +24,35 @@ export type FormatIssue =
   | "tooFewTeams"
   | "tooManyTeams"
   | "tooManyGroups"
-  | "tooManyQualifiers";
+  | "tooManyQualifiers"
+  | "tooManyWildcards"
+  | "tooManyRounds";
+
+/**
+ * So viele Runden lassen sich sicher ohne Wiederholung auslosen, egal wie die
+ * Spiele ausgehen.
+ */
+export const maxSwissRounds = (teamCount: number) => Math.ceil(teamCount / 2);
+
+/** Gruppen, in denen es den ersten Platz hinter den Qualifizierten gibt */
+function nextRanked({ groupCount, qualifiers }: Format, teamCount: number) {
+  const smallest = Math.floor(teamCount / groupCount);
+  if (qualifiers < smallest) return groupCount;
+  return qualifiers === smallest ? teamCount % groupCount : 0;
+}
 
 export function checkFormat(format: Format, teamCount: number): FormatIssue[] {
   if (teamCount < 2) return ["tooFewTeams"];
   if (teamCount > MAX_TEAMS) return ["tooManyTeams"];
+  if (format.kind === "swiss")
+    return format.rounds > maxSwissRounds(teamCount) ? ["tooManyRounds"] : [];
   if (format.kind !== "groupsKnockout") return [];
   if (teamCount < format.groupCount * 2) return ["tooManyGroups"];
   const smallestGroup = Math.floor(teamCount / format.groupCount);
-  return format.qualifiers > smallestGroup ? ["tooManyQualifiers"] : [];
+  if (format.qualifiers > smallestGroup) return ["tooManyQualifiers"];
+  return format.wildcards > nextRanked(format, teamCount)
+    ? ["tooManyWildcards"]
+    : [];
 }
 
 export type TeamIssue = "emptyName" | "duplicateName" | "duplicateSeed";
@@ -150,23 +170,84 @@ function rankSlots(groups: readonly Group[], from: number, to: number) {
   return slots;
 }
 
+/** Alle Spiele des Schweizer Systems, ab Runde 2 mit Losen statt Teams */
+function swissMatches(group: Group, rounds: number): Unnumbered<GroupMatch>[] {
+  const pairs = Math.floor(group.teamIds.length / 2);
+  // Erste Runde: obere gegen untere Hälfte, so treffen sich Gesetzte noch nicht
+  return Array.from({ length: rounds }, (_, r) =>
+    Array.from({ length: pairs }, (_unused, i) => {
+      const slot = (index: number): Slot =>
+        r > 0
+          ? { kind: "seat", round: r + 1, index }
+          : {
+              kind: "team",
+              teamId: group.teamIds[index % 2 === 0 ? i : i + pairs]!
+            };
+      return {
+        id: `g-${group.id}-${r + 1}-${i + 1}`,
+        phase: "group" as const,
+        groupId: group.id,
+        round: r + 1,
+        slots: [slot(2 * i), slot(2 * i + 1)] as [Slot, Slot]
+      };
+    })
+  ).flat();
+}
+
 function knockoutAfterGroups(groups: readonly Group[], format: Format) {
-  const { qualifiers, placement } = format;
+  const { qualifiers, wildcards } = format;
+  const placement =
+    format.placement === "consolation" ? "third" : format.placement;
   const largest = Math.max(...groups.map(g => g.teamIds.length));
+  const best = (from: number, to: number) =>
+    Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => ({
+      kind: "best" as const,
+      rank: qualifiers + 1,
+      index: from + i
+    }));
   const brackets: Bracket[] = [
-    buildBracket(crossedEntries(rankSlots(groups, 1, qualifiers)), 1, placement)
+    buildBracket(
+      crossedEntries([
+        ...rankSlots(groups, 1, qualifiers),
+        ...best(1, wildcards)
+      ]),
+      1,
+      placement
+    )
   ];
-  let place = groups.length * qualifiers + 1;
+  let place = groups.length * qualifiers + wildcards + 1;
+  let nextRank = qualifiers + 1;
+
+  // Die übrigen Gruppendritten sind über die Gruppen hinweg gereiht
+  if (wildcards > 0) {
+    const rest = best(
+      wildcards + 1,
+      rankSlots(groups, nextRank, nextRank).length
+    );
+    if (placement === "all")
+      brackets.push(buildBracket(seededEntries(rest), place, "all"));
+    else
+      brackets.push({
+        matches: [],
+        placings: rest.map(slot => ({
+          from: place,
+          to: place + rest.length - 1,
+          slot
+        }))
+      });
+    place += rest.length;
+    nextRank++;
+  }
 
   if (placement === "all") {
-    for (let rank = qualifiers + 1; rank <= largest; rank += qualifiers) {
+    for (let rank = nextRank; rank <= largest; rank += qualifiers) {
       const slots = rankSlots(groups, rank, rank + qualifiers - 1);
       brackets.push(buildBracket(crossedEntries(slots), place, "all"));
       place += slots.length;
     }
   } else {
     const placings: Placing[] = [];
-    for (let rank = qualifiers + 1; rank <= largest; rank++) {
+    for (let rank = nextRank; rank <= largest; rank++) {
       const slots = rankSlots(groups, rank, rank);
       for (const slot of slots)
         placings.push({ from: place, to: place + slots.length - 1, slot });
@@ -192,7 +273,7 @@ export function createDraw(
   if (format.kind === "knockout") {
     const slots = order.map((teamId): Slot => ({ kind: "team", teamId }));
     brackets = [buildBracket(seededEntries(slots), 1, format.placement)];
-  } else if (format.kind === "roundRobin") {
+  } else if (format.kind !== "groupsKnockout") {
     groups = assignGroups(order, 1);
     brackets = [
       {
@@ -210,7 +291,11 @@ export function createDraw(
   }
 
   const group = groups
-    .flatMap(g => groupMatches(g, format.legs))
+    .flatMap(g =>
+      format.kind === "swiss"
+        ? swissMatches(g, format.rounds)
+        : groupMatches(g, format.legs)
+    )
     .toSorted(
       (a, b) => a.round - b.round || a.groupId.localeCompare(b.groupId)
     );

@@ -1,7 +1,7 @@
 <template>
   <NeedsDraw v-if="!store.current?.draw" />
   <div
-    v-else-if="store.current.format.kind === 'roundRobin'"
+    v-else-if="!hasKnockoutPhase(store.current.format)"
     class="text-center text-grey-8 q-pa-xl"
   >
     {{ t("bracket.none") }}
@@ -19,6 +19,7 @@ import { useI18n } from "vue-i18n";
 import BracketTree from "@/components/BracketTree.vue";
 import NeedsDraw from "@/components/NeedsDraw.vue";
 import ResultDialog from "@/components/ResultDialog.vue";
+import { hasKnockoutPhase } from "@/domain/types";
 import { useTournamentStore } from "@/stores/tournament";
 
 const { t } = useI18n();

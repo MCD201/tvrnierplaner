@@ -1,7 +1,7 @@
 import { createDraw, type Rng } from "./draw";
 import { createView } from "./view";
 import type { Format, MatchResult, SetScore, Team, Tournament } from "./types";
-import { createTournament } from "./volleyball";
+import { createTournament } from "./sports";
 
 /** Hilfen für Tests, nicht Teil der App */
 

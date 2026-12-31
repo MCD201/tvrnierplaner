@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { computeTable, lotKey, matchPoints } from "./table";
 import type { Criterion, MatchResult, SetScore } from "./types";
-import { defaultMode, defaultTableRules } from "./volleyball";
+import { defaultMode, defaultTableRules } from "./sports";
 
-const rules = defaultTableRules();
+const rules = defaultTableRules("volleyball");
 const result = (a: string, b: string, ...sets: SetScore[]): MatchResult => ({
   teamIds: [a, b],
   sets,
@@ -16,7 +16,13 @@ const table = (
   order: Criterion[] = rules.order,
   lots = {}
 ) =>
-  computeTable(teams, results, defaultMode("fixed"), { ...rules, order }, lots);
+  computeTable(
+    teams,
+    results,
+    defaultMode("volleyball", "fixed"),
+    { ...rules, order },
+    lots
+  );
 
 describe("matchPoints", () => {
   it("zählt bei festen Sätzen und auf Zeit jeden Satz", () => {
@@ -26,13 +32,13 @@ describe("matchPoints", () => {
           [18, 18],
           [20, 11]
         ],
-        defaultMode("timed"),
+        defaultMode("volleyball", "timed"),
         rules
       )
     ).toEqual([1.5, 0.5]);
   });
   it("vergibt bei Gewinnsätzen 3/0 und 2/1", () => {
-    const mode = defaultMode("bestOf");
+    const mode = defaultMode("volleyball", "bestOf");
     const clear: SetScore[] = [
       [25, 1],
       [25, 1]
