@@ -32,24 +32,23 @@ export function useLabels() {
     return teamId ? teamName(teamId) : slotName(slot);
   }
 
-  /** "Samstag, 12.06.2027", ohne Datum "Spieltag 1" */
-  function dayName(day: number): string {
+  /** "Samstag, 12.06.2027", kurz "Sa., 12.06.", ohne Datum "Spieltag 1" */
+  function dayName(day: number, short = false): string {
     const known = store.current?.days[day];
     if (!known) return t("plan.unknownDay", { n: day + 1 });
-    return known.date
-      ? d(new Date(`${known.date}T00:00`), {
-          weekday: "long",
-          day: "2-digit",
-          month: "2-digit",
-          year: "numeric"
-        })
-      : t("plan.day", { n: day + 1 });
+    if (!known.date) return t("plan.day", { n: day + 1 });
+    return d(new Date(`${known.date}T00:00`), {
+      weekday: short ? "short" : "long",
+      day: "2-digit",
+      month: "2-digit",
+      ...(short ? {} : { year: "numeric" })
+    });
   }
 
   /** Uhrzeit, bei mehreren Spieltagen mit Tag */
   const dayTime = (day: number, minute: number) =>
     day > 0 || (store.current?.days.length ?? 1) > 1
-      ? t("plan.dayTime", { day: dayName(day), time: formatTime(minute) })
+      ? t("plan.dayTime", { day: dayName(day, true), time: formatTime(minute) })
       : formatTime(minute);
 
   const entryTime = (entry: PlanEntry) => dayTime(entry.day, entry.start);

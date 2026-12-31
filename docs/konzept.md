@@ -1,6 +1,6 @@
 # Konzept TVRnierplaner
 
-Stand: Entwurf 4, Etappe 1 ist umgesetzt. Dieses Dokument ist die Arbeitsgrundlage und wird mit jeder Entscheidung angepasst.
+Stand: Entwurf 5, Etappe 1 und 2 sind umgesetzt. Dieses Dokument ist die Arbeitsgrundlage und wird mit jeder Entscheidung angepasst.
 
 - **Entschieden** heißt: so abgesprochen.
 - **Vorschlag** heißt: noch nicht abgesprochen, kann sich ändern.
@@ -138,7 +138,7 @@ Durchgehend zwei Gewinnsätze passen an einem Tag nur beim reinen K.-o. Für all
 
 - wenige Spiele direkt hintereinander, aber auch keine langen Leerzeiten
 - gleich viele Schiedsrichtereinsätze für alle
-- das Finale läuft allein, wenn genug Zeit ist
+- das Finale läuft allein (abschaltbar, wenn die Zeit knapp ist)
 
 Verletzt eine Änderung von Hand eine Muss-Regel, zeigt die App das am Spiel an.
 
@@ -150,7 +150,21 @@ In der Probe für 4 Vierergruppen spielte in der Gruppenphase kein Team zweimal 
 
 **Mehrere Spieltage:** Eine Phase kann am nächsten Tag weitergehen. Die Leitung legt fest, welche Phase an welchem Tag beginnt, zum Beispiel Gruppen am Samstag und K.-o. am Sonntag.
 
-**Vorschlag zum Verfahren:** Die App erzeugt in kurzer Zeit viele Pläne und behält den besten. Die ganze Tabelle in Abschnitt 5 brauchte mit 3000 Versuchen pro Turnierform zusammen rund 6 Sekunden, ein einzelner Plan also nur einen Bruchteil davon. Ein spezielles Optimierungsprogramm ist dafür nicht nötig.
+**Verfahren (umgesetzt):** Die App erzeugt in höchstens etwa 1,5 Sekunden viele Pläne und behält den besten. Ein spezielles Optimierungsprogramm ist nicht nötig.
+
+Ergebnis für das erste Turnier mit 4 Vierergruppen, allen Platzierungsspielen, Takt 30 Minuten und Beginn um 9:00:
+
+| Kennzahl                          | Wert                                              |
+| --------------------------------- | ------------------------------------------------- |
+| Ende                              | 17:30, das Finale läuft allein                    |
+| Einsätze als Schiedsgericht       | 2 bis 4 pro Team, je nach Verlauf der K.-o.-Runde |
+| Zwei Spiele ohne Pause dazwischen | einmal im ganzen Turnier                          |
+
+**Bearbeiten von Hand:** Spiele lassen sich mit der Maus tauschen oder auf freie Stellen ziehen. Uhrzeit, Feld und Schiedsgericht sind auch einzeln änderbar. Passt das Schiedsgericht danach nicht mehr, rückt ein freies Team nach. Die Spielnummern bleiben dabei gleich.
+
+**Pausen:** Ohne Angabe plant die App keine Mindestpause und keine Mittagspause. Beides ist pro Turnier einstellbar.
+
+**Gut zu wissen:** Die App rechnet damit, dass eine Gruppentabelle sofort nach dem letzten Gruppenspiel feststeht. Wer dafür Luft möchte, trägt eine Pause ein oder wählt einen längeren Takt.
 
 ## 7. Turniertag
 
@@ -162,7 +176,7 @@ Die App vergleicht geplante und tatsächliche Zeiten und zeigt das neue voraussi
 - **Kürzen:** kürzere Spielzeit oder weniger Sätze für die noch offenen Spiele. Innerhalb einer Gruppe warnt die App, weil die Ergebnisse dann nicht mehr vergleichbar sind.
 - **Neu verteilen:** offene Spiele werden neu geplant, etwa wenn ein Feld ausfällt.
 
-**Der Plan ändert sich nie von selbst.** Die App zeigt vorher, welche Spiele sich ändern, und erst die Turnierleitung übernimmt es. Jeder Aushang trägt Nummer und Uhrzeit ("Stand 3, 13:40"), damit alte Ausdrucke erkennbar sind.
+**Der Plan ändert sich nie von selbst.** Die App zeigt vorher, welche Spiele sich ändern, und erst die Turnierleitung übernimmt es. Jeder Aushang mit Zeiten trägt Nummer und Uhrzeit ("Stand 3, 13:40"), damit alte Ausdrucke erkennbar sind. Eine neue Nummer gibt es nur, wenn sich der Plan geändert hat. Tabellen und Regelblatt nennen den Zeitpunkt des Drucks.
 
 ### Ausfall eines Teams
 
@@ -188,16 +202,16 @@ Jede Eingabe lässt sich rückgängig machen. Ändert eine Korrektur die Gruppen
 
 Das vorhandene Gerüst (Quasar, Vue, TypeScript, Pinia) passt und bleibt.
 
-| Thema        | Vorschlag                                                                                                           |
-| ------------ | ------------------------------------------------------------------------------------------------------------------- |
-| Auslieferung | Installierbare Web-App (PWA): einmal mit Internet öffnen, danach offline nutzbar. Bereitstellung über GitHub Pages. |
-| Speicherung  | Im Browser (IndexedDB) nach jeder Eingabe. Zusätzlich eine Sicherungsdatei auf dem Laptop.                          |
-| Beamer       | Zweites Browserfenster auf demselben Gerät, Abgleich ohne Server.                                                   |
-| Aufbau       | Turnierlogik in `src/domain/` als reines TypeScript ohne Oberfläche, dadurch einzeln testbar.                       |
-| Tests        | Vitest für Auslosung, Tabellen und Zeitplan. Das sind die Stellen, an denen Fehler ein Turnier kosten.              |
-| Sprache      | Deutsch als Standard, Texte über das vorhandene vue-i18n.                                                           |
+| Thema        | Vorschlag                                                                                                       |
+| ------------ | --------------------------------------------------------------------------------------------------------------- |
+| Auslieferung | Installierbare Web-App (PWA): einmal mit Internet öffnen, danach offline nutzbar. Vorschlag: über GitHub Pages. |
+| Speicherung  | Im Browser (IndexedDB) nach jeder Eingabe. Zusätzlich eine Sicherungsdatei auf dem Laptop.                      |
+| Beamer       | Zweites Browserfenster auf demselben Gerät, Abgleich ohne Server.                                               |
+| Aufbau       | Turnierlogik in `src/domain/` als reines TypeScript ohne Oberfläche, dadurch einzeln testbar.                   |
+| Tests        | Vitest für Auslosung, Tabellen und Zeitplan. Das sind die Stellen, an denen Fehler ein Turnier kosten.          |
+| Sprache      | Deutsch als Standard, Texte über das vorhandene vue-i18n.                                                       |
 
-In einer Probe mit dem vorhandenen Gerüst (Chromium) startete die PWA ohne Server neu, und ein zweites Fenster empfing offline Daten vom ersten.
+Der Offline-Betrieb ist umgesetzt und in Chromium geprüft: Die App startet ohne Server und plant auch ohne. Eine neue Version wartet, bis die Leitung sie übernimmt, damit sich während eines Turniers nichts ändert. Noch offen ist die Veröffentlichung unter einer festen Adresse.
 
 **Risiko Datenverlust:** Browser dürfen gespeicherte Daten löschen, und der Testbrowser hat dauerhaften Speicher nicht zugesagt. Chrome erlaubt einer Web-App aber, in eine einmal ausgewählte Datei zu schreiben. Vorschlag: Die Leitung wählt beim Anlegen eine Sicherungsdatei, und die App aktualisiert sie nach jeder Eingabe. Das ist erprobt und umgesetzt: Nach einem Neustart des Browsers genügt ein Klick auf "Zulassen", dann schreibt die App weiter. Eine Desktop-App (Electron) ist dafür nicht nötig.
 
@@ -208,7 +222,7 @@ In einer Probe mit dem vorhandenen Gerüst (Chromium) startete die PWA ohne Serv
 Version 1 ist umfangreich. Vorschlag: vier Etappen, jede für sich benutzbar.
 
 1. **Turnierkern (umgesetzt):** Turnier und Teilnehmer anlegen, Vorlage Volleyball mit allen drei Spielweisen, jeder gegen jeden, Gruppen + K.-o. mit Platzierungsspielen, reines K.-o., Ergebnisse, Tabellen, Speichern und Sicherungsdatei.
-2. **Planung:** Zeit- und Feldplan mit pfeifenden Teams, mehrere Spieltage, Bearbeiten von Hand, Aushang und Regelblatt, Bereitstellung als offline nutzbare App. _Ab hier für das erste Turnier brauchbar._
+2. **Planung (umgesetzt, Veröffentlichung offen):** Zeit- und Feldplan mit pfeifenden Teams, mehrere Spieltage, Bearbeiten von Hand, Aushang und Regelblatt, offline nutzbare App. _Ab hier für das erste Turnier brauchbar._
 3. **Turniertag:** Verzug, Ausfälle, Beamer.
 4. **Ausbau:** Schweizer System, Vorlagen für weitere Sportarten, Trostrunde, beste Gruppendritte.
 
@@ -217,4 +231,5 @@ Das Schweizer System steht hinten, weil es als einzige Form eine eigene Planungs
 ## 10. Offene Fragen
 
 1. **Termin:** Sobald er feststeht, richten wir die Etappen danach aus.
-2. **Pausen:** Wie viel Pause braucht ein Team mindestens zwischen zwei Spielen, und gibt es eine Mittagspause? Das bestimmt den Zeitplan in Etappe 2.
+2. **Pausen:** Wie viel Pause braucht ein Team mindestens zwischen zwei Spielen, und gibt es eine Mittagspause? Bis dahin gilt: keine, beides ist einstellbar.
+3. **Veröffentlichung:** Soll die App über GitHub Pages öffentlich erreichbar sein?

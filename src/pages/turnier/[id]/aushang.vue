@@ -119,7 +119,7 @@
         :title="documentName"
         :stamp="tournament.plan ? stamp : printed"
       >
-        <BracketTree class="bracket" />
+        <BracketTree class="bracket" :class="{ large: isLargeBracket }" />
       </PrintSheet>
       <template v-else-if="kind === 'reports'">
         <PrintReport
@@ -266,11 +266,19 @@ const reports = computed(() =>
     .toSorted((a, b) => a.match.number - b.match.number)
 );
 
-const orientation = computed(() =>
-  kind.value === "bracket" || (kind.value === "plan" && courts.value.length > 4)
-    ? "landscape"
-    : "portrait"
+/** Ab 16 Spielen in der ersten Runde passt der Baum nur hochkant */
+const isLargeBracket = computed(() =>
+  tournament.value?.draw?.matches.some(
+    m => m.phase === "knockout" && m.bestPlace === 1 && m.size >= 32
+  )
 );
+const orientation = computed(() => {
+  const wide =
+    kind.value === "bracket"
+      ? !isLargeBracket.value
+      : kind.value === "plan" && courts.value.length > 4;
+  return wide ? "landscape" : "portrait";
+});
 
 const date = (iso: string) =>
   d(new Date(iso), { dateStyle: "short", timeStyle: "short" });
@@ -379,8 +387,19 @@ onBeforeUnmount(() => {
   width: auto;
   min-width: 0;
 }
-.bracket :deep(section) {
+.bracket :deep(.cell) {
   break-inside: avoid;
+  padding: 0.2em 0;
+}
+.bracket :deep(.bracket-match),
+.bracket :deep(.bye) {
+  padding: 0.2em 0.6em;
+}
+.bracket :deep(.caption) {
+  font-size: 0.85em;
+}
+.bracket.large {
+  font-size: 0.8em;
 }
 @media screen {
   .paper {

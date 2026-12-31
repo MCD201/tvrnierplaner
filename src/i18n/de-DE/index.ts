@@ -4,10 +4,13 @@ export default {
     back: "Alle Turniere",
     undo: "Rückgängig",
     cancel: "Abbrechen",
-    ok: "OK",
-    close: "Schließen",
     delete: "Löschen",
     notFound: "Diese Seite gibt es nicht.",
+    offlineReady:
+      "Die App funktioniert auf diesem Gerät jetzt auch ohne Internet.",
+    newVersion: "Es gibt eine neue Version der App.",
+    update: "Jetzt wechseln",
+    later: "Später",
     saveFailed:
       "Die letzte Eingabe konnte nicht im Browser gespeichert werden. Bitte lade jetzt eine Sicherung herunter und prüfe den freien Speicherplatz."
   },
@@ -91,7 +94,6 @@ export default {
     locked:
       "Es ist bereits ausgelost. Namen lassen sich noch ändern, neue Teams und Setzplätze erst wieder nach dem Verwerfen der Auslosung.",
     full: "Mehr als {n} Teams sind nicht möglich.",
-    empty: "Noch keine Teams.",
     issues: {
       emptyName: "Mindestens ein Team hat keinen Namen.",
       duplicateName: "Zwei Teams haben denselben Namen.",
@@ -320,7 +322,6 @@ export default {
     revision: "Stand {n}, {date}",
     printed: "Gedruckt {date}",
     page: "Seite",
-    versus: "{a} gegen {b}",
     match: "Spiel",
     pairing: "Begegnung",
     result: "Ergebnis",
@@ -343,7 +344,6 @@ export default {
     noReports: "Alle Spiele sind gespielt.",
     set: "Satz {n}",
     decider: "Entscheidung",
-    signatures: "Unterschriften",
     reportHint: "Bitte gleich nach dem Spiel zur Turnierleitung bringen."
   },
   rules: {

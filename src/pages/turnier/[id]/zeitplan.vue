@@ -94,7 +94,7 @@
 
 <script setup lang="ts">
 import { useQuasar } from "quasar";
-import { computed, ref } from "vue";
+import { computed, onBeforeUnmount, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
 import NeedsDraw from "@/components/NeedsDraw.vue";
@@ -194,12 +194,17 @@ async function create() {
   working.value = false;
 }
 
+/** Blendet den letzten Hinweis aus, sein „Rückgängig“ gilt nur bis zum nächsten Zug */
+let dismiss = () => {};
+onBeforeUnmount(() => dismiss());
+
 /** Übernimmt einen Zug mit der Maus und meldet, was dadurch nicht mehr passt */
 function applyByHand(change: (draft: Tournament) => void) {
   const problem = newProblems(store.preview(change))[0];
+  dismiss();
   store.change(change);
   if (problem)
-    $q.notify({
+    dismiss = $q.notify({
       message: t("plan.newProblems", { text: problemText(problem) }),
       color: "grey-9",
       timeout: 8000,

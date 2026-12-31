@@ -48,7 +48,8 @@ export default defineConfig(ctx => {
       vueRouterMode: "hash", // available values: 'hash', 'history'
       // vueRouterBase,
 
-      // publicPath: '/',
+      // Unterordner, falls die App nicht direkt unter der Domain liegt
+      publicPath: process.env.PUBLIC_PATH ?? "/",
       // define: {},
       // defineEnv: {}
       // ignorePublicFolder: true,
@@ -181,14 +182,15 @@ export default defineConfig(ctx => {
 
     // https://v2.quasar.dev/quasar-cli-vite/developing-pwa/configuring-pwa
     pwa: {
-      workboxMode: "GenerateSW" // 'GenerateSW' or 'InjectManifest'
+      workboxMode: "GenerateSW", // 'GenerateSW' or 'InjectManifest'
       // swFilename: 'sw.js',
       // manifestFilename: 'manifest.json',
       // extendPWAManifestJson (json) {},
       // useCredentialsForManifestTag: true,
       // injectPWAMetaTags: false,
       // extendPWACustomSWConf (rolldownConf) {},
-      // extendPWAGenerateSWOptions (cfg) {},
+      // Eine neue Version wartet, bis sie in der App bestätigt wird
+      extendPWAGenerateSWOptions: () => ({ skipWaiting: false })
       // extendPWAInjectManifestOptions (cfg) {},
       // extendPWASwTsConfig (tsConfig) {}
     },
