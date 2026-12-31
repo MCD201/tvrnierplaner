@@ -1,6 +1,6 @@
 # Konzept TVRnierplaner
 
-Stand: Entwurf 2. Dieses Dokument ist die Arbeitsgrundlage und wird mit jeder Entscheidung angepasst.
+Stand: Entwurf 3. Dieses Dokument ist die Arbeitsgrundlage und wird mit jeder Entscheidung angepasst.
 
 - **Entschieden** heißt: so abgesprochen.
 - **Vorschlag** heißt: noch nicht abgesprochen, kann sich ändern.
@@ -20,6 +20,8 @@ Die Turnierleitung plant mit der App ein Turnier und führt es am Turniertag dur
 | Wettbewerbe    | Ein Turnier hat genau einen Wettbewerb.                                                             |
 | Schiedsrichter | Die Teams pfeifen selbst.                                                                           |
 | Dauer          | Meist ein Tag, mehrere Spieltage müssen möglich sein.                                               |
+| Spielweise     | Auf Zeit, feste Sätze und Gewinnsätze sind alle möglich.                                            |
+| Regeln         | Es gibt keine vorhandene Ausschreibung. Es gelten die Vorlagen der App, jeder Wert ist änderbar.    |
 | Version 1 kann | Zeit- und Feldplan, Umplanen bei Verzug und Ausfällen, Schiedsrichtereinteilung, Aushang und Beamer |
 
 **Nicht in Version 1:** Online-Anmeldung, Startgeld, Live-Ansicht auf den Handys der Zuschauer, Eingabe von mehreren Geräten, mehrere Wettbewerbe auf denselben Feldern, namentlich eingeteilte Schiedsrichter.
@@ -81,7 +83,11 @@ Sind Teams nach allen Kriterien gleich, entscheidet die App nicht still, sondern
 - **Reihenfolge in der Tabelle:** Punkte, gewonnene Spiele, Satzdifferenz, Balldifferenz, direkter Vergleich, Los.
 - **Gleichstand in der K.-o.-Runde:** Entscheidungssatz bis 15, bei Spielen auf Zeit wahlweise ein einzelner Entscheidungsball.
 
-Diese Werte sind ein Vorschlag und nicht mit der Spielordnung des Verbands abgeglichen. Vor dem ersten Turnier prüfen wir sie gegen eure Ausschreibung.
+Diese Werte sind ein Vorschlag für ein eigenes Turnier und nicht mit der Spielordnung des Verbands abgeglichen.
+
+**Vorschlag: Die Spielweise gilt pro Phase, nicht pro Turnier.** So läuft die Vorrunde auf Zeit und das Finale auf zwei Gewinnsätze. Innerhalb einer Gruppe spielen alle gleich, sonst wären die Ergebnisse nicht vergleichbar. In der K.-o.-Runde darf sich die Spielweise von Runde zu Runde unterscheiden.
+
+**Vorschlag: Die App druckt ein Regelblatt.** Weil es keine Ausschreibung gibt, erzeugt sie aus den Einstellungen eine Seite für die Teams: Spielweise, Tabellenpunkte, Reihenfolge bei Gleichstand, Einsätze als Schiedsgericht.
 
 ## 5. Turnierformen
 
@@ -107,7 +113,16 @@ Gerechnet für das erste Turnier mit 16 Teams auf 3 Feldern. Eine Runde sind dre
 | 2 Achtergruppen, dann Halbfinale und Finale    | 60     | 21     | 10:30       | 15:45       | 21:00       |
 | Jeder gegen jeden                              | 120    | 40     | 20:00       | 30:00       | 40:00       |
 
-**Empfehlung für das erste Turnier: 4 Vierergruppen und alle Plätze ausspielen, auf Zeit gespielt.** Jedes Team hat dann genau 6 Spiele, und der Tag dauert rund 8 Stunden plus Pausen. Soll auf Gewinnsätze gespielt werden, reicht ein Tag nur für das reine K.-o. oder man braucht zwei Spieltage.
+**Empfehlung für das erste Turnier: 4 Vierergruppen und alle Plätze ausspielen, auf Zeit gespielt.** Jedes Team hat dann genau 6 Spiele, und der Tag dauert rund 8 Stunden plus Pausen.
+
+Gemischte Spielweisen passen ebenfalls in einen Tag:
+
+| Vorrunde in 4 Vierergruppen auf Zeit, danach                                              | Dauer ohne zusätzliche Pausen |
+| ----------------------------------------------------------------------------------------- | ----------------------------- |
+| alle Plätze auf Zeit, nur das Finale auf zwei Gewinnsätze                                 | höchstens 8:30                |
+| Viertelfinale bis Finale auf zwei Gewinnsätze, übrige Teams sind nach der Vorrunde fertig | höchstens 8:00                |
+
+Durchgehend zwei Gewinnsätze passen an einem Tag nur beim reinen K.-o. Für alles andere braucht man dann zwei Spieltage.
 
 ## 6. Zeit- und Feldplan
 
@@ -130,6 +145,8 @@ Verletzt eine Änderung von Hand eine Muss-Regel, zeigt die App das am Spiel an.
 **Schiedsrichter gehören in den Plan, nicht dahinter.** Weil die Teams selbst pfeifen, bindet jedes Spiel drei Teams. Bei 16 Teams und 3 Feldern sind 9 Teams beschäftigt und 7 frei, das geht gut auf. Mehr als 5 Felder wären mit 16 Teams nicht möglich.
 
 In der Probe für 4 Vierergruppen spielte in der Gruppenphase kein Team zweimal hintereinander.
+
+**Der Plan rechnet in Minuten, nicht in festen Runden.** Spiele dürfen unterschiedlich lang sein, deshalb hat jedes Spiel seine eigene Dauer und jedes Feld seinen eigenen Ablauf. Sind alle Spiele gleich lang, ergibt sich der gewohnte gemeinsame Takt von selbst.
 
 **Mehrere Spieltage:** Eine Phase kann am nächsten Tag weitergehen. Die Leitung legt fest, welche Phase an welchem Tag beginnt, zum Beispiel Gruppen am Samstag und K.-o. am Sonntag.
 
@@ -190,8 +207,8 @@ In einer Probe mit dem vorhandenen Gerüst (Chromium) startete die PWA ohne Serv
 
 Version 1 ist umfangreich. Vorschlag: vier Etappen, jede für sich benutzbar.
 
-1. **Turnierkern:** Turnier und Teilnehmer anlegen, Vorlage Volleyball, jeder gegen jeden, Gruppen + K.-o. mit Platzierungsspielen, reines K.-o., Ergebnisse, Tabellen, Speichern und Sicherungsdatei.
-2. **Planung:** Zeit- und Feldplan mit pfeifenden Teams, mehrere Spieltage, Bearbeiten von Hand, Aushang. _Ab hier für das erste Turnier brauchbar._
+1. **Turnierkern:** Turnier und Teilnehmer anlegen, Vorlage Volleyball mit allen drei Spielweisen, jeder gegen jeden, Gruppen + K.-o. mit Platzierungsspielen, reines K.-o., Ergebnisse, Tabellen, Speichern und Sicherungsdatei.
+2. **Planung:** Zeit- und Feldplan mit pfeifenden Teams, mehrere Spieltage, Bearbeiten von Hand, Aushang und Regelblatt. _Ab hier für das erste Turnier brauchbar._
 3. **Turniertag:** Verzug, Ausfälle, Beamer.
 4. **Ausbau:** Schweizer System, Vorlagen für weitere Sportarten, Trostrunde.
 
@@ -199,6 +216,6 @@ Das Schweizer System steht hinten, weil es als einzige Form eine eigene Planungs
 
 ## 10. Offene Fragen
 
-1. **Spielweise:** Wird auf Zeit, mit zwei festen Sätzen oder auf zwei Gewinnsätze gespielt? Davon hängt ab, welche Turnierform in einen Tag passt.
-2. **Ausschreibung:** Gibt es eine von einem früheren Turnier? Daraus übernehmen wir Tabellenpunkte und Reihenfolge.
-3. **Termin:** Sobald er feststeht, richten wir die Etappen danach aus.
+1. **Termin:** Sobald er feststeht, richten wir die Etappen danach aus.
+
+Für Etappe 1 ist nichts mehr zu klären.
