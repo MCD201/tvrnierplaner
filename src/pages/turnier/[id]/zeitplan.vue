@@ -69,7 +69,22 @@
             {{ t("plan.more", { n: problems.length - 6 }) }}
           </div>
         </q-banner>
-        <div class="text-body2 text-grey-8">{{ t("plan.editHint") }}</div>
+        <div class="row items-center q-col-gutter-md">
+          <div class="col text-body2 text-grey-8">{{ t("plan.editHint") }}</div>
+          <div class="col-12 col-sm-4">
+            <q-select
+              v-model="team"
+              outlined
+              dense
+              clearable
+              emit-value
+              map-options
+              bg-color="white"
+              :options="teamOptions"
+              :label="t('plan.highlight')"
+            />
+          </div>
+        </div>
 
         <q-card v-for="day in days" :key="day" flat bordered>
           <q-card-section v-if="days.length > 1" class="text-subtitle1">
@@ -80,6 +95,7 @@
               editable
               :day="day"
               :flagged="flagged"
+              :team="team"
               @select="matchId => (selected = matchId)"
               @move="move"
               @swap="swap"
@@ -121,6 +137,14 @@ const $q = useQuasar();
 const store = useTournamentStore();
 const confirm = useConfirm();
 const { dayName, dayTime, duration } = useLabels();
+/** Hervorgehobenes Team */
+const team = ref<string | null>(null);
+const teamOptions = computed(() =>
+  (store.current?.teams ?? []).map(({ id, name }) => ({
+    value: id,
+    label: name
+  }))
+);
 const { check, newProblems, problemText, isOvertime } = usePlanProblems();
 
 const selected = ref<string | null>(null);

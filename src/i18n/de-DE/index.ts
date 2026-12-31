@@ -270,6 +270,7 @@ export default {
     dayTime: "{day}, {time}",
     duties: "Einsätze als Schiedsgericht pro Team",
     backToBack: "Spiele ohne Pause davor",
+    highlight: "Team hervorheben",
     editHint:
       "Zum Tauschen oder Verschieben ein Spiel auf ein anderes oder auf eine freie Stelle ziehen. Anklicken öffnet Uhrzeit, Feld und Schiedsgericht.",
     outdated:

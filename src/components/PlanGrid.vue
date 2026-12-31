@@ -39,28 +39,70 @@
                 v-for="{ match, entry } in cell.items"
                 :key="match.id"
                 class="plan-match"
-                :class="{ flagged: flagged?.has(match.id) }"
+                :class="[
+                  toneOf(match),
+                  {
+                    flagged: flagged?.has(match.id),
+                    faded: team && !concerns(match.id, entry.referee)
+                  }
+                ]"
                 :draggable="editable ? 'true' : undefined"
                 @click="editable && emit('select', match.id)"
                 @dragstart="start($event, match.id)"
                 @dragend="stop"
               >
-                <span class="caption">
-                  {{ t("match.number", { n: match.number }) }} ·
-                  {{ matchTitle(match) }}
-                  <template v-if="scoreOf(match.id)">
-                    · {{ scoreOf(match.id) }}
-                  </template>
-                  <q-icon v-if="flagged?.has(match.id)" name="warning" />
-                </span>
-                <span class="names">
-                  {{ sideName(views.get(match.id)!, 0) }}
-                  <span class="versus">{{ t("match.versus") }}</span>
-                  {{ sideName(views.get(match.id)!, 1) }}
-                </span>
-                <span v-if="entry.referee" class="caption">
-                  {{ t("plan.referee", { team: placeName(entry.referee) }) }}
-                </span>
+                <template v-if="editable">
+                  <span class="head">
+                    <span class="tag">{{ matchTitle(match) }}</span>
+                    <span class="caption">
+                      <q-icon v-if="flagged?.has(match.id)" name="warning" />
+                      {{ t("match.number", { n: match.number }) }}
+                    </span>
+                  </span>
+                  <span class="names">
+                    <span
+                      v-for="side in sides"
+                      :key="side"
+                      class="side"
+                      :class="{ mine: isMine(match.id, side) }"
+                    >
+                      <span
+                        :class="{ open: !views.get(match.id)!.teamIds[side] }"
+                      >
+                        {{ sideName(views.get(match.id)!, side) }}
+                      </span>
+                      <span v-if="setsOf(match.id)" class="numbers">
+                        {{ setsOf(match.id)![side] }}
+                      </span>
+                    </span>
+                  </span>
+                  <span v-if="entry.referee" class="referee">
+                    <q-icon name="sports" class="q-mr-xs" />
+                    <span :class="{ mine: isReferee(entry.referee) }">
+                      {{
+                        t("plan.referee", { team: placeName(entry.referee) })
+                      }}
+                    </span>
+                  </span>
+                </template>
+                <template v-else>
+                  <span class="caption">
+                    {{ t("match.number", { n: match.number }) }} ·
+                    {{ matchTitle(match) }}
+                    <template v-if="scoreOf(match.id)">
+                      · {{ scoreOf(match.id) }}
+                    </template>
+                    <q-icon v-if="flagged?.has(match.id)" name="warning" />
+                  </span>
+                  <span class="names">
+                    {{ sideName(views.get(match.id)!, 0) }}
+                    <span class="versus">{{ t("match.versus") }}</span>
+                    {{ sideName(views.get(match.id)!, 1) }}
+                  </span>
+                  <span v-if="entry.referee" class="caption">
+                    {{ t("plan.referee", { team: placeName(entry.referee) }) }}
+                  </span>
+                </template>
               </component>
             </td>
           </template>
@@ -76,16 +118,20 @@ import { useI18n } from "vue-i18n";
 
 import { useLabels } from "@/composables/useLabels";
 import type { Place } from "@/domain/plan";
+import { tally } from "@/domain/result";
 import { planGrid, type GridCell } from "@/domain/schedule";
 import { formatTime } from "@/domain/time";
+import type { Match, Slot } from "@/domain/types";
 import { useTournamentStore } from "@/stores/tournament";
 
 /** Zeitplan eines Spieltags, auf dem Bildschirm bearbeitbar und zum Drucken */
-const { day, editable } = defineProps<{
+const { day, editable, team } = defineProps<{
   day: number;
   editable?: boolean;
   /** Spiele, an denen etwas nicht passt */
   flagged?: ReadonlySet<string>;
+  /** Dieses Team hervorheben, alles andere tritt zurück */
+  team?: string | null;
 }>();
 const emit = defineEmits<{
   select: [matchId: string];
@@ -105,6 +151,28 @@ const courts = computed(
 const views = computed(
   () => new Map(store.view?.matches.map(m => [m.match.id, m]))
 );
+const sides = [0, 1] as const;
+
+function setsOf(matchId: string) {
+  const result = store.current?.results[matchId];
+  return result && tally(result.sets).sets;
+}
+
+/** Farbe je Gruppe, damit zusammengehörige Spiele auffallen */
+function toneOf(match: Match) {
+  if (match.phase !== "group") return match.bestPlace === 1 ? "main" : "";
+  const index =
+    store.current?.draw?.groups.findIndex(g => g.id === match.groupId) ?? 0;
+  return `tone-${index % 8}`;
+}
+
+const isMine = (matchId: string, side: 0 | 1) =>
+  !!team && views.value.get(matchId)?.teamIds[side] === team;
+const isReferee = (slot: Slot | null) =>
+  !!team && !!slot && store.view?.resolve(slot) === team;
+const concerns = (matchId: string, referee: Slot | null) =>
+  isMine(matchId, 0) || isMine(matchId, 1) || isReferee(referee);
+
 function scoreOf(matchId: string) {
   const result = store.current?.results[matchId];
   return result && setScore(result);
@@ -213,11 +281,98 @@ th {
 .editable th:not(.time) {
   width: 230px;
 }
+.editable td,
+.editable th {
+  border-width: 0 0 1px;
+  padding: 6px;
+}
+.editable thead th {
+  font-size: 1.1em;
+  text-align: center;
+}
+.editable .time {
+  width: 5em;
+  font-size: 1.15em;
+  font-weight: 700;
+  text-align: right;
+}
+.editable tbody .time {
+  padding-top: 14px;
+}
 .editable .plan-match {
+  --tone: #546e7a;
+  height: 100%;
+  gap: 2px;
+  padding: 8px 10px;
   cursor: grab;
+  background: #fff;
+  border: 1px solid rgb(0 0 0 / 18%);
+  border-left: 6px solid var(--tone);
+  border-radius: 6px;
 }
 .editable .plan-match:hover {
   border-color: var(--q-primary);
+}
+.editable .plan-match.flagged {
+  background: #fff3cd;
+}
+.editable .main {
+  --tone: #212121;
+}
+.tone-0 {
+  --tone: #1565c0 !important;
+}
+.tone-1 {
+  --tone: #c75300 !important;
+}
+.tone-2 {
+  --tone: #2e7d32 !important;
+}
+.tone-3 {
+  --tone: #8e24aa !important;
+}
+.tone-4 {
+  --tone: #00796b !important;
+}
+.tone-5 {
+  --tone: #c2185b !important;
+}
+.tone-6 {
+  --tone: #6d4c41 !important;
+}
+.tone-7 {
+  --tone: #5e6b00 !important;
+}
+.head,
+.side {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tag {
+  font-size: 0.9em;
+  font-weight: 700;
+  color: var(--tone);
+}
+.editable .names {
+  display: flex;
+  flex-direction: column;
+  font-size: 1.15em;
+}
+.open {
+  font-weight: 400;
+  color: rgb(0 0 0 / 75%);
+}
+.referee {
+  color: rgb(0 0 0 / 70%);
+}
+.mine {
+  font-weight: 700;
+  background: #ffe082;
+  border-radius: 3px;
+}
+.faded {
+  opacity: 0.35;
 }
 .target {
   background: rgb(25 118 210 / 15%);
