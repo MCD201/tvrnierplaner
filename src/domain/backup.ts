@@ -1,0 +1,189 @@
+import { MAX_TEAMS } from "./draw";
+import {
+  CRITERIA,
+  KO_STAGES,
+  SCHEMA_VERSION,
+  type Draw,
+  type Match,
+  type PlayMode,
+  type Slot,
+  type Tournament
+} from "./types";
+
+/** Kennung, an der eine Sicherungsdatei erkannt wird */
+const FILE_TYPE = "tvrnierplaner";
+
+export type BackupProblem = "notABackup" | "newerVersion" | "damaged";
+
+export class BackupError extends Error {
+  constructor(readonly problem: BackupProblem) {
+    super(problem);
+    this.name = "BackupError";
+  }
+}
+
+export function serializeBackup(tournament: Tournament): string {
+  return `${JSON.stringify({ type: FILE_TYPE, tournament }, null, 2)}\n`;
+}
+
+type Obj = Record<string, unknown>;
+
+const isObj = (v: unknown): v is Obj =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+const isStr = (v: unknown): v is string => typeof v === "string";
+const isCount = (v: unknown, min = 0): v is number =>
+  Number.isInteger(v) && (v as number) >= min;
+const isPair = (v: unknown, item: (x: unknown) => boolean) =>
+  Array.isArray(v) && v.length === 2 && v.every(item);
+const isOneOf = (v: unknown, options: readonly unknown[]) =>
+  options.includes(v);
+
+function isMode(v: unknown): v is PlayMode {
+  return (
+    isObj(v) &&
+    isOneOf(v.kind, ["timed", "fixed", "bestOf"]) &&
+    isCount(v.sets, 1) &&
+    isCount(v.setTarget, 1) &&
+    isCount(v.deciderTarget, 1) &&
+    isCount(v.minutes, 1)
+  );
+}
+
+function isDraw(v: unknown, teamIds: ReadonlySet<string>): v is Draw {
+  if (!isObj(v)) return false;
+  const { groups, matches, placings } = v;
+  if (
+    !Array.isArray(groups) ||
+    !Array.isArray(matches) ||
+    !Array.isArray(placings)
+  )
+    return false;
+
+  const groupIds = new Set<unknown>();
+  for (const g of groups) {
+    if (!isObj(g) || !isStr(g.id) || !Array.isArray(g.teamIds)) return false;
+    if (!g.teamIds.every(id => teamIds.has(id))) return false;
+    groupIds.add(g.id);
+  }
+
+  // Verweise dürfen nur auf frühere Spiele zeigen, sonst wären Kreise möglich.
+  const earlier = new Set<string>();
+  const isSlot = (s: unknown): s is Slot => {
+    if (!isObj(s)) return false;
+    if (s.kind === "team") return isStr(s.teamId) && teamIds.has(s.teamId);
+    if (s.kind === "rank") return groupIds.has(s.groupId) && isCount(s.rank, 1);
+    return (
+      isOneOf(s.kind, ["winner", "loser"]) &&
+      isStr(s.matchId) &&
+      earlier.has(s.matchId)
+    );
+  };
+  for (const m of matches as unknown[]) {
+    if (!isObj(m) || !isStr(m.id) || earlier.has(m.id)) return false;
+    if (!isCount(m.number, 1) || !isCount(m.round, 1)) return false;
+    if (!isPair(m.slots, isSlot)) return false;
+    const ok =
+      m.phase === "group"
+        ? groupIds.has(m.groupId)
+        : m.phase === "knockout" &&
+          isCount(m.bestPlace, 1) &&
+          isCount(m.worstPlace, 1) &&
+          isCount(m.size, 2) &&
+          isCount(m.index);
+    if (!ok) return false;
+    earlier.add((m as unknown as Match).id);
+  }
+  return placings.every(
+    p => isObj(p) && isCount(p.from, 1) && isCount(p.to, 1) && isSlot(p.slot)
+  );
+}
+
+function isTournament(v: Obj): boolean {
+  const { teams, format, tableRules, stageModes, results, lots, draw } = v;
+  if (![v.id, v.name, v.createdAt, v.updatedAt].every(isStr)) return false;
+  if (v.sport !== "volleyball" || !isCount(v.courts, 1)) return false;
+
+  if (!Array.isArray(teams) || teams.length > MAX_TEAMS) return false;
+  const teamIds = new Set<string>();
+  for (const team of teams) {
+    if (!isObj(team) || !isStr(team.id) || !isStr(team.name)) return false;
+    if (team.seed !== null && !isCount(team.seed, 1)) return false;
+    teamIds.add(team.id);
+  }
+  if (teamIds.size !== teams.length) return false;
+
+  if (
+    !isObj(format) ||
+    !isOneOf(format.kind, ["roundRobin", "groupsKnockout", "knockout"]) ||
+    !isOneOf(format.legs, [1, 2]) ||
+    !isCount(format.groupCount, 2) ||
+    !isCount(format.qualifiers, 1) ||
+    !isOneOf(format.placement, ["none", "third", "all"])
+  )
+    return false;
+
+  if (!isMode(v.groupMode) || !isMode(v.knockoutMode)) return false;
+  if (
+    !isObj(stageModes) ||
+    !Object.entries(stageModes).every(
+      ([stage, mode]) => isOneOf(stage, KO_STAGES) && isMode(mode)
+    )
+  )
+    return false;
+
+  if (
+    !isObj(tableRules) ||
+    !(
+      [
+        "setWin",
+        "setDraw",
+        "winClear",
+        "winNarrow",
+        "lossNarrow",
+        "lossClear"
+      ] as const
+    ).every(key => Number.isFinite(tableRules[key])) ||
+    !Array.isArray(tableRules.order) ||
+    !tableRules.order.every(c => isOneOf(c, CRITERIA))
+  )
+    return false;
+
+  if (draw !== null && !isDraw(draw, teamIds)) return false;
+  const matchIds = new Set(draw?.matches.map(m => m.id));
+
+  if (!isObj(results) || !isObj(lots)) return false;
+  const resultsOk = Object.entries(results).every(
+    ([id, r]) =>
+      matchIds.has(id) &&
+      isObj(r) &&
+      isPair(r.teamIds, x => isStr(x) && teamIds.has(x)) &&
+      Array.isArray(r.sets) &&
+      r.sets.every(set => isPair(set, n => isCount(n)))
+  );
+  const lotsOk = Object.values(lots).every(
+    lot => Array.isArray(lot) && lot.every(id => isStr(id) && teamIds.has(id))
+  );
+  return resultsOk && lotsOk;
+}
+
+/** Liest eine Sicherungsdatei und lehnt alles ab, was die App nicht versteht */
+export function parseBackup(text: string): Tournament {
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new BackupError("notABackup");
+  }
+  if (!isObj(data) || data.type !== FILE_TYPE || !isObj(data.tournament))
+    throw new BackupError("notABackup");
+
+  const { tournament } = data;
+  if (
+    isCount(tournament.schemaVersion) &&
+    tournament.schemaVersion > SCHEMA_VERSION
+  )
+    throw new BackupError("newerVersion");
+  if (tournament.schemaVersion !== SCHEMA_VERSION || !isTournament(tournament))
+    throw new BackupError("damaged");
+  return tournament as unknown as Tournament;
+}
