@@ -2,7 +2,7 @@
   "name": "tvrnierplaner",
   "version": "0.0.1",
   "private": true,
-  "description": "A Quasar Project",
+  "description": "Turnierplaner für mehrere Sportarten",
   "keywords": [
     "quasar",
     "quasar-app",

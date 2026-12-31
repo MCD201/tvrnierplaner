@@ -1,1 +1,22 @@
 // app global css
+body {
+  background: #f4f6f8;
+}
+
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+// Blöcke untereinander mit gleichem Abstand
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+// Zahlen in Tabellen und Ergebnissen untereinander ausrichten
+.numbers {
+  font-variant-numeric: tabular-nums;
+}

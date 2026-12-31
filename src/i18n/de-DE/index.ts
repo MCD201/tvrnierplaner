@@ -1,0 +1,298 @@
+export default {
+  app: {
+    title: "TVRnierplaner",
+    back: "Alle Turniere",
+    undo: "Rückgängig",
+    cancel: "Abbrechen",
+    ok: "OK",
+    close: "Schließen",
+    delete: "Löschen",
+    notFound: "Diese Seite gibt es nicht.",
+    saveFailed:
+      "Die letzte Eingabe konnte nicht im Browser gespeichert werden. Bitte lade jetzt eine Sicherung herunter und prüfe den freien Speicherplatz."
+  },
+  list: {
+    heading: "Turniere",
+    empty: "Noch kein Turnier angelegt.",
+    create: "Neues Turnier",
+    name: "Name des Turniers",
+    import: "Sicherung laden",
+    teams: "Keine Teams | 1 Team | {n} Teams",
+    progress: "{played} von {total} Spielen gespielt",
+    notDrawn: "noch nicht ausgelost",
+    changed: "geändert {date}",
+    deleteTitle: "Turnier löschen?",
+    deleteText:
+      "„{name}“ wird mit allen Ergebnissen aus dem Browser gelöscht. Das lässt sich nicht rückgängig machen. Eine Sicherungsdatei bleibt erhalten.",
+    replaceTitle: "Turnier ersetzen?",
+    replaceText:
+      "„{name}“ gibt es schon, Stand {current}. Die Datei hat den Stand {file}. Soll die Datei den vorhandenen Stand ersetzen?",
+    replace: "Ersetzen",
+    imported: "„{name}“ geladen",
+    problem: {
+      notABackup: "Das ist keine Sicherungsdatei des TVRnierplaners.",
+      newerVersion:
+        "Die Datei stammt aus einer neueren Version der App. Bitte lade die App neu.",
+      damaged: "Die Sicherungsdatei ist beschädigt und wurde nicht geladen."
+    }
+  },
+  backup: {
+    menu: "Sicherung",
+    none: "Keine Sicherungsdatei",
+    active: "Gesichert in {file}",
+    paused: "Sicherung pausiert",
+    failed: "Sicherung fehlgeschlagen",
+    choose: "Sicherungsdatei wählen",
+    chooseOther: "Andere Datei wählen",
+    resume: "Sicherung fortsetzen",
+    download: "Sicherung herunterladen",
+    fileType: "Turniersicherung",
+    noneText:
+      "Die Ergebnisse liegen nur in diesem Browser. Wähle eine Datei auf dem Laptop oder einem USB-Stick, die nach jeder Eingabe aktualisiert wird.",
+    noneTextDownload:
+      "Die Ergebnisse liegen nur in diesem Browser. Lade regelmäßig eine Sicherung herunter. In Chrome geht das automatisch.",
+    pausedText:
+      "Nach einem Neustart braucht Chrome einmal deine Zustimmung, um weiter in „{file}“ zu schreiben.",
+    failedText:
+      "In „{file}“ konnte nicht geschrieben werden. Ist der Datenträger noch da? Bei der nächsten Eingabe versucht es die App erneut.",
+    error: "Die Datei konnte nicht ausgewählt werden."
+  },
+  tabs: {
+    teams: "Turnier und Teams",
+    format: "Form und Auslosung",
+    matches: "Spiele",
+    tables: "Tabellen",
+    bracket: "K.-o.-Runde",
+    ranking: "Endstand"
+  },
+  tournament: {
+    notFound: "Dieses Turnier gibt es in diesem Browser nicht.",
+    general: "Turnier",
+    name: "Name",
+    courts: "Anzahl der Felder",
+    needsDraw: "Hier erscheint etwas, sobald ausgelost ist.",
+    toDraw: "Zur Auslosung"
+  },
+  teams: {
+    heading: "Teams",
+    add: "Team hinzufügen",
+    addHint: "Mit Enter bestätigen",
+    paste: "Liste einfügen",
+    pasteTitle: "Teams als Liste einfügen",
+    pasteHint: "Ein Team pro Zeile. Vorhandene Namen werden übersprungen.",
+    pasteAction: "1 Team hinzufügen | {n} Teams hinzufügen",
+    name: "Teamname",
+    seed: "Setzplatz",
+    seedHint:
+      "Setzplätze sind freiwillig. 1 ist das stärkste Team. Alle ohne Setzplatz werden gelost.",
+    remove: "Team {name} entfernen",
+    locked:
+      "Es ist bereits ausgelost. Namen lassen sich noch ändern, neue Teams und Setzplätze erst wieder nach dem Verwerfen der Auslosung.",
+    full: "Mehr als {n} Teams sind nicht möglich.",
+    empty: "Noch keine Teams.",
+    issues: {
+      emptyName: "Mindestens ein Team hat keinen Namen.",
+      duplicateName: "Zwei Teams haben denselben Namen.",
+      duplicateSeed: "Ein Setzplatz ist doppelt vergeben."
+    }
+  },
+  format: {
+    heading: "Turnierform",
+    locked:
+      "Form und Spielweise sind nach der Auslosung fest. Zum Ändern zuerst die Auslosung verwerfen.",
+    kinds: {
+      groupsKnockout: "Gruppen und K.-o.",
+      roundRobin: "Jeder gegen jeden",
+      knockout: "Reines K.-o."
+    },
+    groupCount: "Anzahl der Gruppen",
+    qualifiers: "Teams pro Gruppe in der Hauptrunde",
+    legs: "Rückrunde spielen",
+    placement: "Platzierungsspiele",
+    placements: {
+      none: "Keine",
+      third: "Nur Platz 3",
+      all: "Alle Plätze"
+    },
+    modeHeading: "Spielweise",
+    groupMode: "Vorrunde",
+    onlyMode: "Alle Spiele",
+    knockoutMode: "K.-o.-Runde",
+    addStage: "Andere Spielweise für eine Runde",
+    removeStage: "Ausnahme für {stage} entfernen",
+    modes: {
+      timed: "Sätze auf Zeit",
+      fixed: "Feste Sätze",
+      bestOf: "Gewinnsätze"
+    },
+    sets: "Sätze",
+    setsToWin: "Gewinnsätze",
+    setTarget: "Satz bis",
+    deciderTarget: "Entscheidungssatz bis",
+    minutes: "Takt in Minuten",
+    minutesHint: "von Spielbeginn zu Spielbeginn, mit Wechsel",
+    tieKnockout: {
+      timed:
+        "Bei Gleichstand entscheidet ein zusätzlicher Satz oder ein einzelner Ball.",
+      fixed: "Bei Gleichstand folgt ein Entscheidungssatz."
+    },
+    rulesHeading: "Tabellenregeln",
+    rulesHint:
+      "Vorschlag für ein eigenes Turnier, nicht mit einer Verbandsordnung abgeglichen.",
+    pointsPerSet: "Punkte je Satz",
+    pointsPerMatch: "Punkte je Spiel",
+    setWin: "Satz gewonnen",
+    setDraw: "Satz unentschieden",
+    winClear: "Sieg ohne Satzverlust",
+    winNarrow: "Sieg im Entscheidungssatz",
+    lossNarrow: "Niederlage im Entscheidungssatz",
+    lossClear: "Niederlage ohne Entscheidungssatz",
+    order: "Reihenfolge bei der Platzierung",
+    orderEnd: "Danach entscheidet das Los.",
+    criteria: {
+      points: "Punkte",
+      wins: "Gewonnene Spiele",
+      setDiff: "Satzdifferenz",
+      ballDiff: "Balldifferenz",
+      setRatio: "Satzquotient",
+      ballRatio: "Ballquotient",
+      headToHead: "Direkter Vergleich"
+    },
+    moveUp: "{name} nach oben",
+    moveDown: "{name} nach unten",
+    removeCriterion: "{name} entfernen",
+    addCriterion: "Kriterium ergänzen",
+    issues: {
+      tooFewTeams: "Es braucht mindestens zwei Teams.",
+      tooManyTeams: "Mehr als 64 Teams sind nicht möglich.",
+      tooManyGroups:
+        "Zu viele Gruppen: Jede Gruppe braucht mindestens zwei Teams.",
+      tooManyQualifiers:
+        "Aus der kleinsten Gruppe können nicht so viele Teams weiterkommen."
+    }
+  },
+  summary: {
+    heading: "Das kommt dabei heraus",
+    matches: "Spiele",
+    perTeam: "Spiele pro Team",
+    range: "{min} bis {max}",
+    duration: "Dauer, grob geschätzt",
+    durationHint:
+      "Ohne zusätzliche Pausen. Den genauen Zeitplan gibt es in einer späteren Version.",
+    hours: "{hours}:{minutes} Std.",
+    courts: "Genutzte Felder",
+    courtsLimited:
+      "{n} Felder sind mit {teams} Teams nicht gleichzeitig nutzbar, weil jedes Spiel mit dem Schiedsgericht drei Teams bindet."
+  },
+  draw: {
+    start: "Auslosen",
+    again: "Neu auslosen",
+    discard: "Auslosung verwerfen",
+    heading: "Auslosung",
+    swapHint: "Zum Tauschen zwei Teams nacheinander anklicken.",
+    swapLocked: "Es gibt schon Ergebnisse, die Auslosung ist damit fest.",
+    discardTitle: "Auslosung verwerfen?",
+    discardText:
+      "Alle Spiele werden entfernt. Ein Ergebnis ist eingetragen, das dabei verloren geht. | Alle Spiele werden entfernt. Es sind {n} Ergebnisse eingetragen, die dabei verloren gehen.",
+    bye: "Freilos"
+  },
+  match: {
+    number: "Spiel {n}",
+    group: "Gruppe {group}",
+    round: "Runde {n}",
+    groupPhase: "Vorrunde, Runde {n}",
+    onlyRound: "Runde {n}",
+    knockoutPhase: "K.-o.-Phase, Runde {n}",
+    versus: "gegen",
+    stages: {
+      final: "Finale",
+      third: "Spiel um Platz 3",
+      sf: "Halbfinale",
+      qf: "Viertelfinale",
+      r16: "Achtelfinale",
+      r32: "Sechzehntelfinale",
+      r64: "Runde der letzten 64"
+    },
+    place: "Spiel um Platz {n}",
+    places: "Plätze {from} bis {to}",
+    slot: {
+      rank: "{rank}. Gruppe {group}",
+      winner: "Sieger Spiel {n}",
+      loser: "Verlierer Spiel {n}"
+    }
+  },
+  matches: {
+    open: "Offen",
+    played: "Gespielt",
+    all: "Alle",
+    search: "Team suchen",
+    progress: "{played} von {total} gespielt",
+    noneOpen: "Alle Spiele sind gespielt.",
+    noneFound: "Kein Spiel gefunden.",
+    enter: "Ergebnis eintragen",
+    edit: "Ergebnis ändern",
+    conflict: "Teams passen nicht mehr",
+    conflictBanner:
+      "Bei einem Spiel passen die Teams nach einer Korrektur nicht mehr zum aktuellen Stand: {list} | Bei {n} Spielen passen die Teams nach einer Korrektur nicht mehr zum aktuellen Stand: {list}"
+  },
+  result: {
+    set: "Satz {n}",
+    decider: "Entscheidung",
+    save: "Speichern",
+    remove: "Ergebnis löschen",
+    scoreOf: "{set}, {team}",
+    conflict:
+      "Nach heutigem Stand müssten hier {a} und {b} spielen. Das gespielte Ergebnis bleibt bestehen, bis du es löschst.",
+    unknown: "noch offen",
+    correctionTitle: "Bereits gespielte Spiele betroffen",
+    correctionText:
+      "Durch diese Änderung müssten in folgenden Spielen andere Teams antreten: {list}. Die gespielten Ergebnisse bleiben erhalten und werden markiert.",
+    correctionOk: "Trotzdem speichern",
+    errors: {
+      incomplete: "Bitte alle Sätze eintragen.",
+      invalidNumber: "Bitte nur ganze Zahlen eintragen.",
+      tooManySets: "Das sind zu viele Sätze.",
+      setTied: "Ein Satz kann hier nicht unentschieden enden.",
+      needsDecider: "Unentschieden. Bitte die Entscheidung eintragen.",
+      deciderTied: "Die Entscheidung kann nicht unentschieden enden.",
+      noWinnerYet: "Es steht noch kein Sieger fest.",
+      playedOn: "Das Spiel war vorher schon entschieden."
+    },
+    hints: {
+      unusualScore: "Ungewöhnlicher Spielstand. Bitte noch einmal prüfen."
+    }
+  },
+  tables: {
+    team: "Team",
+    rank: "Platz",
+    played: "Spiele",
+    record: "S-U-N",
+    recordTitle: "Siege, Unentschieden, Niederlagen",
+    sets: "Sätze",
+    balls: "Bälle",
+    points: "Punkte",
+    progress: "{played} von {total} Spielen",
+    complete: "abgeschlossen",
+    qualifies: "kommt in die Hauptrunde",
+    tie: "Gleichstand nach allen Kriterien: {teams}. Bitte lost die Reihenfolge aus.",
+    enterLot: "Los eintragen",
+    lotted: "Per Los entschieden: {teams}",
+    redoLot: "Los ändern",
+    lotTitle: "Reihenfolge nach Los",
+    lotHint: "Oben steht der bessere Platz.",
+    lotRandom: "App losen lassen",
+    lotSave: "Übernehmen"
+  },
+  bracket: {
+    main: "Hauptrunde",
+    placement: "Platzierungsspiele",
+    none: "Diese Turnierform hat keine K.-o.-Runde."
+  },
+  ranking: {
+    preliminary: "Vorläufig: Plätze werden eingetragen, sobald sie feststehen.",
+    place: "{n}.",
+    shared: "{from}. bis {to}.",
+    pending: "noch offen",
+    winner: "Turniersieger"
+  }
+};

@@ -1,0 +1,128 @@
+<template>
+  <NeedsDraw v-if="matches.length === 0" />
+  <div v-else class="stack">
+    <q-banner v-if="conflicts.length > 0" rounded class="bg-amber-2">
+      {{
+        t(
+          "matches.conflictBanner",
+          { list: matchList(conflicts) },
+          conflicts.length
+        )
+      }}
+    </q-banner>
+
+    <div class="row items-center q-gutter-sm">
+      <q-btn-toggle
+        v-model="filter"
+        no-caps
+        unelevated
+        toggle-color="primary"
+        color="white"
+        text-color="primary"
+        :options="filters"
+      />
+      <q-input
+        v-model="search"
+        dense
+        outlined
+        clearable
+        bg-color="white"
+        class="col-grow col-sm-auto"
+        :label="t('matches.search')"
+      >
+        <template #prepend><q-icon name="search" /></template>
+      </q-input>
+      <q-space />
+      <span class="text-grey-8 numbers">
+        {{ t("matches.progress", { played, total: matches.length }) }}
+      </span>
+    </div>
+    <q-linear-progress :value="played / matches.length" rounded />
+
+    <div v-if="rounds.length === 0" class="text-center text-grey-8 q-pa-xl">
+      {{
+        filter === "open" && !search
+          ? t("matches.noneOpen")
+          : t("matches.noneFound")
+      }}
+    </div>
+    <q-card v-for="round in rounds" :key="round.title" flat bordered>
+      <q-card-section class="text-subtitle1 text-weight-medium q-pb-sm">
+        {{ round.title }}
+      </q-card-section>
+      <q-list separator>
+        <MatchRow
+          v-for="item in round.items"
+          :key="item.match.id"
+          :item="item"
+          @select="selected = item.match.id"
+        />
+      </q-list>
+    </q-card>
+
+    <ResultDialog :match-id="selected" @close="selected = null" />
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, ref } from "vue";
+import { useI18n } from "vue-i18n";
+
+import MatchRow from "@/components/MatchRow.vue";
+import NeedsDraw from "@/components/NeedsDraw.vue";
+import ResultDialog from "@/components/ResultDialog.vue";
+import { useLabels } from "@/composables/useLabels";
+import type { MatchView } from "@/domain/view";
+import { useTournamentStore } from "@/stores/tournament";
+
+const { t } = useI18n();
+const store = useTournamentStore();
+const { sideName, matchList } = useLabels();
+
+const filter = ref<"open" | "played" | "all">("open");
+const search = ref<string | null>("");
+const selected = ref<string | null>(null);
+
+const filters = (["open", "played", "all"] as const).map(value => ({
+  value,
+  label: t(`matches.${value}`)
+}));
+
+const matches = computed(() => store.view?.matches ?? []);
+const conflicts = computed(() => store.view?.conflicts ?? []);
+const isPlayed = (item: MatchView) =>
+  store.current?.results[item.match.id] !== undefined;
+const played = computed(() => matches.value.filter(isPlayed).length);
+
+const visible = computed(() => {
+  const text = search.value?.trim().toLocaleLowerCase("de") ?? "";
+  return matches.value.filter(item => {
+    if (
+      filter.value !== "all" &&
+      isPlayed(item) !== (filter.value === "played")
+    )
+      return false;
+    return ([0, 1] as const).some(side =>
+      sideName(item, side).toLocaleLowerCase("de").includes(text)
+    );
+  });
+});
+
+const rounds = computed(() => {
+  const result: { title: string; items: MatchView[] }[] = [];
+  for (const item of visible.value) {
+    const { phase, round } = item.match;
+    const key =
+      phase === "knockout"
+        ? "match.knockoutPhase"
+        : store.current?.format.kind === "roundRobin"
+          ? "match.onlyRound"
+          : "match.groupPhase";
+    const title = t(key, { n: round });
+    const last = result.at(-1);
+    if (last?.title === title) last.items.push(item);
+    else result.push({ title, items: [item] });
+  }
+  return result;
+});
+</script>

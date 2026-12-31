@@ -1,6 +1,6 @@
 # Konzept TVRnierplaner
 
-Stand: Entwurf 3. Dieses Dokument ist die Arbeitsgrundlage und wird mit jeder Entscheidung angepasst.
+Stand: Entwurf 4, Etappe 1 ist umgesetzt. Dieses Dokument ist die Arbeitsgrundlage und wird mit jeder Entscheidung angepasst.
 
 - **Entschieden** heißt: so abgesprochen.
 - **Vorschlag** heißt: noch nicht abgesprochen, kann sich ändern.
@@ -199,7 +199,7 @@ Das vorhandene Gerüst (Quasar, Vue, TypeScript, Pinia) passt und bleibt.
 
 In einer Probe mit dem vorhandenen Gerüst (Chromium) startete die PWA ohne Server neu, und ein zweites Fenster empfing offline Daten vom ersten.
 
-**Risiko Datenverlust:** Browser dürfen gespeicherte Daten löschen, und der Testbrowser hat dauerhaften Speicher nicht zugesagt. Chrome erlaubt einer Web-App aber, in eine einmal ausgewählte Datei zu schreiben. Vorschlag: Die Leitung wählt beim Anlegen eine Sicherungsdatei, und die App aktualisiert sie nach jeder Eingabe. Das ist noch nicht erprobt und wird in Etappe 1 zuerst geprüft. Klappt es nicht, ist eine Desktop-App (Electron) mit demselben Code die Alternative.
+**Risiko Datenverlust:** Browser dürfen gespeicherte Daten löschen, und der Testbrowser hat dauerhaften Speicher nicht zugesagt. Chrome erlaubt einer Web-App aber, in eine einmal ausgewählte Datei zu schreiben. Vorschlag: Die Leitung wählt beim Anlegen eine Sicherungsdatei, und die App aktualisiert sie nach jeder Eingabe. Das ist erprobt und umgesetzt: Nach einem Neustart des Browsers genügt ein Klick auf "Zulassen", dann schreibt die App weiter. Eine Desktop-App (Electron) ist dafür nicht nötig.
 
 **Datenschutz:** Das Repository ist öffentlich. Teilnehmerdaten bleiben auf dem Gerät und kommen nicht ins Repository, auch nicht als Testdaten.
 
@@ -207,15 +207,14 @@ In einer Probe mit dem vorhandenen Gerüst (Chromium) startete die PWA ohne Serv
 
 Version 1 ist umfangreich. Vorschlag: vier Etappen, jede für sich benutzbar.
 
-1. **Turnierkern:** Turnier und Teilnehmer anlegen, Vorlage Volleyball mit allen drei Spielweisen, jeder gegen jeden, Gruppen + K.-o. mit Platzierungsspielen, reines K.-o., Ergebnisse, Tabellen, Speichern und Sicherungsdatei.
-2. **Planung:** Zeit- und Feldplan mit pfeifenden Teams, mehrere Spieltage, Bearbeiten von Hand, Aushang und Regelblatt. _Ab hier für das erste Turnier brauchbar._
+1. **Turnierkern (umgesetzt):** Turnier und Teilnehmer anlegen, Vorlage Volleyball mit allen drei Spielweisen, jeder gegen jeden, Gruppen + K.-o. mit Platzierungsspielen, reines K.-o., Ergebnisse, Tabellen, Speichern und Sicherungsdatei.
+2. **Planung:** Zeit- und Feldplan mit pfeifenden Teams, mehrere Spieltage, Bearbeiten von Hand, Aushang und Regelblatt, Bereitstellung als offline nutzbare App. _Ab hier für das erste Turnier brauchbar._
 3. **Turniertag:** Verzug, Ausfälle, Beamer.
-4. **Ausbau:** Schweizer System, Vorlagen für weitere Sportarten, Trostrunde.
+4. **Ausbau:** Schweizer System, Vorlagen für weitere Sportarten, Trostrunde, beste Gruppendritte.
 
 Das Schweizer System steht hinten, weil es als einzige Form eine eigene Planungslogik braucht und für das erste Turnier nicht nötig ist.
 
 ## 10. Offene Fragen
 
 1. **Termin:** Sobald er feststeht, richten wir die Etappen danach aus.
-
-Für Etappe 1 ist nichts mehr zu klären.
+2. **Pausen:** Wie viel Pause braucht ein Team mindestens zwischen zwei Spielen, und gibt es eine Mittagspause? Das bestimmt den Zeitplan in Etappe 2.
