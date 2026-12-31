@@ -14,11 +14,8 @@ concurrency:
   group: pages
 
 jobs:
-  veroeffentlichen:
+  bauen:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -34,5 +31,14 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist/pwa
+
+  # Eigener Job, damit er sich nach einem Fehler einzeln wiederholen lässt
+  veroeffentlichen:
+    needs: bauen
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v5
