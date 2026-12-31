@@ -202,16 +202,16 @@ Jede Eingabe lässt sich rückgängig machen. Ändert eine Korrektur die Gruppen
 
 Das vorhandene Gerüst (Quasar, Vue, TypeScript, Pinia) passt und bleibt.
 
-| Thema        | Vorschlag                                                                                                       |
-| ------------ | --------------------------------------------------------------------------------------------------------------- |
-| Auslieferung | Installierbare Web-App (PWA): einmal mit Internet öffnen, danach offline nutzbar. Vorschlag: über GitHub Pages. |
-| Speicherung  | Im Browser (IndexedDB) nach jeder Eingabe. Zusätzlich eine Sicherungsdatei auf dem Laptop.                      |
-| Beamer       | Zweites Browserfenster auf demselben Gerät, Abgleich ohne Server.                                               |
-| Aufbau       | Turnierlogik in `src/domain/` als reines TypeScript ohne Oberfläche, dadurch einzeln testbar.                   |
-| Tests        | Vitest für Auslosung, Tabellen und Zeitplan. Das sind die Stellen, an denen Fehler ein Turnier kosten.          |
-| Sprache      | Deutsch als Standard, Texte über das vorhandene vue-i18n.                                                       |
+| Thema        | Vorschlag                                                                                                           |
+| ------------ | ------------------------------------------------------------------------------------------------------------------- |
+| Auslieferung | Installierbare Web-App (PWA): einmal mit Internet öffnen, danach offline nutzbar. Bereitstellung über GitHub Pages. |
+| Speicherung  | Im Browser (IndexedDB) nach jeder Eingabe. Zusätzlich eine Sicherungsdatei auf dem Laptop.                          |
+| Beamer       | Zweites Browserfenster auf demselben Gerät, Abgleich ohne Server.                                                   |
+| Aufbau       | Turnierlogik in `src/domain/` als reines TypeScript ohne Oberfläche, dadurch einzeln testbar.                       |
+| Tests        | Vitest für Auslosung, Tabellen und Zeitplan. Das sind die Stellen, an denen Fehler ein Turnier kosten.              |
+| Sprache      | Deutsch als Standard, Texte über das vorhandene vue-i18n.                                                           |
 
-Der Offline-Betrieb ist umgesetzt und in Chromium geprüft: Die App startet ohne Server und plant auch ohne. Eine neue Version wartet, bis die Leitung sie übernimmt, damit sich während eines Turniers nichts ändert. Noch offen ist die Veröffentlichung unter einer festen Adresse.
+Der Offline-Betrieb ist umgesetzt und in Chromium geprüft: Die App startet ohne Server und plant auch ohne. Eine neue Version wartet, bis die Leitung sie übernimmt, damit sich während eines Turniers nichts ändert. Veröffentlicht wird sie über GitHub Pages bei jedem Push auf `main`.
 
 **Risiko Datenverlust:** Browser dürfen gespeicherte Daten löschen, und der Testbrowser hat dauerhaften Speicher nicht zugesagt. Chrome erlaubt einer Web-App aber, in eine einmal ausgewählte Datei zu schreiben. Vorschlag: Die Leitung wählt beim Anlegen eine Sicherungsdatei, und die App aktualisiert sie nach jeder Eingabe. Das ist erprobt und umgesetzt: Nach einem Neustart des Browsers genügt ein Klick auf "Zulassen", dann schreibt die App weiter. Eine Desktop-App (Electron) ist dafür nicht nötig.
 
@@ -222,7 +222,7 @@ Der Offline-Betrieb ist umgesetzt und in Chromium geprüft: Die App startet ohne
 Version 1 ist umfangreich. Vorschlag: vier Etappen, jede für sich benutzbar.
 
 1. **Turnierkern (umgesetzt):** Turnier und Teilnehmer anlegen, Vorlage Volleyball mit allen drei Spielweisen, jeder gegen jeden, Gruppen + K.-o. mit Platzierungsspielen, reines K.-o., Ergebnisse, Tabellen, Speichern und Sicherungsdatei.
-2. **Planung (umgesetzt, Veröffentlichung offen):** Zeit- und Feldplan mit pfeifenden Teams, mehrere Spieltage, Bearbeiten von Hand, Aushang und Regelblatt, offline nutzbare App. _Ab hier für das erste Turnier brauchbar._
+2. **Planung (umgesetzt):** Zeit- und Feldplan mit pfeifenden Teams, mehrere Spieltage, Bearbeiten von Hand, Aushang und Regelblatt, offline nutzbare App. _Ab hier für das erste Turnier brauchbar._
 3. **Turniertag:** Verzug, Ausfälle, Beamer.
 4. **Ausbau:** Schweizer System, Vorlagen für weitere Sportarten, Trostrunde, beste Gruppendritte.
 
@@ -232,4 +232,3 @@ Das Schweizer System steht hinten, weil es als einzige Form eine eigene Planungs
 
 1. **Termin:** Sobald er feststeht, richten wir die Etappen danach aus.
 2. **Pausen:** Wie viel Pause braucht ein Team mindestens zwischen zwei Spielen, und gibt es eine Mittagspause? Bis dahin gilt: keine, beides ist einstellbar.
-3. **Veröffentlichung:** Soll die App über GitHub Pages öffentlich erreichbar sein?
