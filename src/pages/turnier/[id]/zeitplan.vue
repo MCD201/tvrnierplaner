@@ -86,7 +86,7 @@
           </div>
         </div>
 
-        <q-card v-for="day in days" :key="day" flat bordered>
+        <q-card v-for="day in days" :key="day" flat bordered class="wide">
           <q-card-section v-if="days.length > 1" class="text-subtitle1">
             {{ dayName(day) }}
           </q-card-section>
@@ -246,8 +246,14 @@ const swap = (matchId: string, otherId: string) =>
 </script>
 
 <style scoped>
+/* Der Plan nutzt die ganze Fensterbreite, nicht nur die Textspalte */
+.wide {
+  width: calc(100vw - 48px);
+  margin-left: calc(50% - 50vw + 24px);
+}
 .scroll {
-  overflow-x: auto;
+  overflow: auto;
+  max-height: calc(100vh - 120px);
 }
 .settings {
   max-width: 720px;

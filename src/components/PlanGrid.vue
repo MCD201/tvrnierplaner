@@ -2,6 +2,7 @@
   <table
     class="plan-grid"
     :class="{ editable, long: !editable && rows.length > 14 }"
+    :style="{ '--courts': courts }"
   >
     <thead>
       <tr>
@@ -276,10 +277,25 @@ th {
   line-height: 1.2;
 }
 .editable {
-  min-width: max-content;
+  min-width: calc(72px + var(--courts) * 150px);
+  border-collapse: separate;
+  border-spacing: 0;
 }
-.editable th:not(.time) {
-  width: 230px;
+/* Felder und Uhrzeiten bleiben beim Scrollen stehen */
+.editable thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #fff;
+}
+.editable .time {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: #fff;
+}
+.editable thead .time {
+  z-index: 3;
 }
 .editable td,
 .editable th {
@@ -291,7 +307,7 @@ th {
   text-align: center;
 }
 .editable .time {
-  width: 5em;
+  width: 72px;
   font-size: 1.15em;
   font-weight: 700;
   text-align: right;
@@ -303,7 +319,7 @@ th {
   --tone: #546e7a;
   height: 100%;
   gap: 2px;
-  padding: 8px 10px;
+  padding: 6px 8px;
   cursor: grab;
   background: #fff;
   border: 1px solid rgb(0 0 0 / 18%);
@@ -358,6 +374,17 @@ th {
   display: flex;
   flex-direction: column;
   font-size: 1.15em;
+}
+/* Lange Namen brechen um, die Linie hält die beiden Teams auseinander */
+.side + .side {
+  border-top: 1px solid rgb(0 0 0 / 12%);
+}
+.side {
+  padding: 1px 0;
+  line-height: 1.25;
+}
+.head .caption {
+  white-space: nowrap;
 }
 .open {
   font-weight: 400;
