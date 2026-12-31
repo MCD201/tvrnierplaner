@@ -15,19 +15,14 @@ export type Resolve = (slot: Slot) => string | null;
  * Verlierer desselben Spiels sind nie gleich, "1. Gruppe A" und ein Team aus
  * Gruppe A dagegen möglicherweise schon.
  */
-export function slotComparer(draw: Draw, resolve: Resolve = () => null) {
+export function slotComparer(draw: Draw, trace: (slot: Slot) => Slot) {
   const order = new Map(draw.matches.map((m, i) => [m.id, i]));
   const byId = new Map(draw.matches.map(m => [m.id, m]));
   const members = new Map(draw.groups.map(g => [g.id, new Set(g.teamIds)]));
 
-  const known = (slot: Slot): Slot => {
-    const teamId = slot.kind === "team" ? null : resolve(slot);
-    return teamId === null ? slot : { kind: "team", teamId };
-  };
-
   const mayBeSame = (first: Slot, second: Slot): boolean => {
-    let a = known(first);
-    let b = known(second);
+    let a = trace(first);
+    let b = trace(second);
     const position = (s: Slot) =>
       s.kind === "winner" || s.kind === "loser" ? order.get(s.matchId)! : -1;
     // a ist danach der Platz, der später im Turnier entsteht

@@ -58,7 +58,7 @@ describe("Sicherung", () => {
   });
 
   it("erkennt Dateien einer neueren App-Version", () => {
-    expect(broken(t => Object.assign(t, { schemaVersion: 3 }))).toBe(
+    expect(broken(t => Object.assign(t, { schemaVersion: 4 }))).toBe(
       "newerVersion"
     );
   });

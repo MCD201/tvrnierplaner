@@ -139,7 +139,9 @@ export function computeTable(
   results: readonly MatchResult[],
   mode: PlayMode,
   rules: TableRules,
-  lots: Record<string, string[]>
+  lots: Record<string, string[]>,
+  /** Ausgefallene Teams stehen immer am Ende */
+  out: ReadonlySet<string> = new Set()
 ): GroupTable {
   const stats = collect(teamIds, results, mode, rules);
   const read =
@@ -158,7 +160,8 @@ export function computeTable(
     return parts;
   };
 
-  let parts: string[][] = [[...teamIds]];
+  const active = teamIds.filter(id => !out.has(id));
+  let parts: string[][] = active.length > 0 ? [active] : [];
   for (const criterion of rules.order) {
     parts = parts.flatMap(part => {
       if (part.length === 1) return [part];
@@ -180,5 +183,8 @@ export function computeTable(
       rows.push({ ...stats.get(teamId)!, rank: lot ? first + i : first });
     });
   }
+  for (const teamId of teamIds)
+    if (out.has(teamId))
+      rows.push({ ...stats.get(teamId)!, rank: rows.length + 1 });
   return { rows, ties, lotted };
 }

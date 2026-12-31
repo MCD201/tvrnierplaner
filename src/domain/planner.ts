@@ -27,6 +27,23 @@ export interface PlannerInput {
   rules: PlanningRules;
   courts: number;
   minutesOf: (match: Match) => number;
+  /** Nur gesetzt, wenn mitten im Turnier neu verteilt wird */
+  resume?: ResumeState;
+}
+
+/** Stand, von dem aus der Rest des Turniers geplant wird */
+export interface ResumeState {
+  /** Vorher beginnt kein neues Spiel */
+  from: number;
+  /** Nutzbare Felder, ab 1 gezählt */
+  courts: ReadonlySet<number>;
+  /** Teams, die noch dabei sind, mit ihren bisherigen Einsätzen */
+  teams: ReadonlyMap<
+    string,
+    { busyUntil: number; playedUntil: number; duties: number }
+  >;
+  /** Laufende Spiele, sie behalten Zeit und Feld */
+  running: readonly { match: Match; entry: PlanEntry }[];
 }
 
 export interface PlannerLimits {
@@ -68,8 +85,9 @@ interface Attempt {
 const isFinal = (m: Match) =>
   m.phase === "knockout" && m.bestPlace === 1 && m.size === 2;
 
-function prepare({ draw, days, rules, courts, minutesOf }: PlannerInput) {
-  const windows = days.flatMap((day, i) =>
+function prepare(input: PlannerInput) {
+  const { draw, days, rules, courts, minutesOf, resume } = input;
+  const allWindows = days.flatMap((day, i) =>
     playingTimes(day).map(range => ({
       from: absolute(i, range.from),
       to: absolute(i, range.to)
@@ -78,9 +96,13 @@ function prepare({ draw, days, rules, courts, minutesOf }: PlannerInput) {
   const lastDay = days.length - 1;
   const closing = absolute(lastDay, days[lastDay]!.to);
   // Reicht die Zeit nicht, läuft der letzte Tag über. Das wird später gemeldet.
-  const last = windows.at(-1);
+  const last = allWindows.at(-1);
   if (last && last.from >= absolute(lastDay, 0)) last.to = Infinity;
-  else windows.push({ from: closing, to: Infinity });
+  else allWindows.push({ from: closing, to: Infinity });
+
+  const windows = allWindows
+    .map(w => ({ ...w, from: Math.max(w.from, resume?.from ?? 0) }))
+    .filter(w => w.to > w.from);
 
   const knockoutDay = Math.min(rules.knockoutDay, lastDay);
   const hasGroups = draw.groups.length > 0;
@@ -104,13 +126,16 @@ function prepare({ draw, days, rules, courts, minutesOf }: PlannerInput) {
     }
   }
   const hasKnockout = draw.matches.some(m => m.phase === "knockout");
-  const teamIds = new Set([
-    ...draw.groups.flatMap(g => g.teamIds),
-    ...draw.matches.flatMap(m =>
-      m.slots.flatMap(s => (s.kind === "team" ? s.teamId : []))
-    )
-  ]);
+  const teamIds = new Set(
+    resume?.teams.keys() ?? [
+      ...draw.groups.flatMap(g => g.teamIds),
+      ...draw.matches.flatMap(m =>
+        m.slots.flatMap(s => (s.kind === "team" ? s.teamId : []))
+      )
+    ]
+  );
   return {
+    resume,
     draw,
     rules,
     courts,
@@ -129,7 +154,9 @@ function attempt(p: ReturnType<typeof prepare>, rng: Rng): Attempt {
   const { draw, rules, minutesOf, windows } = p;
   const entries: PlanEntries = {};
   const open = new Set<Match>(draw.matches);
-  const courtFree = Array.from({ length: p.courts }, () => 0);
+  const courtFree = Array.from({ length: p.courts }, (_, i) =>
+    p.resume && !p.resume.courts.has(i + 1) ? Infinity : 0
+  );
   const tokens = new Map<string, Token>();
   const events = new Set<number>(windows.map(w => w.from));
   events.add(p.knockoutFrom);
@@ -151,7 +178,15 @@ function attempt(p: ReturnType<typeof prepare>, rng: Rng): Attempt {
       streak,
       duties: [...duties]
     });
-  for (const teamId of p.teamIds) add({ kind: "team", teamId }, 0);
+  for (const teamId of p.teamIds) {
+    const state = p.resume?.teams.get(teamId);
+    const count = state?.duties ?? 0;
+    add({ kind: "team", teamId }, 0, state?.playedUntil, 1, [count, count]);
+    if (!state) continue;
+    tokens.get(slotKey({ kind: "team", teamId }))!.busyUntil = state.busyUntil;
+    events.add(state.busyUntil);
+    events.add(state.playedUntil + rules.minRest);
+  }
 
   const groupOpen = new Map<string, number>();
   const teamOpen = new Map<string, number>();
@@ -292,6 +327,17 @@ function attempt(p: ReturnType<typeof prepare>, rng: Rng): Attempt {
     add({ kind: "loser", matchId: m.id }, finish, finish, streak, duties);
     return null;
   };
+
+  for (const { match, entry } of p.resume?.running ?? []) {
+    const referee = entry.referee && tokens.get(slotKey(entry.referee));
+    const group = commit(
+      match,
+      absolute(entry.day, entry.start),
+      entry.court - 1,
+      referee ?? null
+    );
+    if (group) finishGroup(group);
+  }
 
   let now = windows[0]!.from;
   while (open.size > 0) {

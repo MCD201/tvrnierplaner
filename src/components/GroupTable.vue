@@ -54,7 +54,12 @@
           :class="{ qualified: isQualified(row) }"
         >
           <td class="text-right rank">{{ row.rank }}</td>
-          <td class="text-left team">{{ teamName(row.teamId) }}</td>
+          <td class="text-left team"
+            >{{ teamName(row.teamId) }}
+            <span v-if="group.out.has(row.teamId)" class="text-grey-8">
+              ({{ t("withdraw.out") }})
+            </span>
+          </td>
           <td class="text-right text-weight-bold">{{ n(row.points) }}</td>
           <td class="text-right">{{ row.played }}</td>
           <td class="text-right">
@@ -110,6 +115,7 @@ const { teamName } = useLabels();
 const names = (teamIds: string[]) => teamIds.map(teamName).join(", ");
 /** Bei Gleichstand nur, wenn alle Gleichplatzierten weiterkommen */
 const isQualified = (row: TableRow) =>
+  !group.out.has(row.teamId) &&
   group.rows.filter(other => other.rank <= row.rank).length <= qualifiers;
 
 const lotted = computed(() => (group.complete ? group.lotted : []));

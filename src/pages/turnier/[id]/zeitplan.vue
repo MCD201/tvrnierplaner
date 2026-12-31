@@ -48,6 +48,7 @@
       </q-card>
 
       <template v-if="summary">
+        <LivePanel />
         <q-banner v-if="outdated" rounded class="bg-amber-2">
           {{ t("plan.outdated") }}
         </q-banner>
@@ -113,6 +114,7 @@ import { useQuasar } from "quasar";
 import { computed, onBeforeUnmount, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
+import LivePanel from "@/components/LivePanel.vue";
 import NeedsDraw from "@/components/NeedsDraw.vue";
 import PlanDialog from "@/components/PlanDialog.vue";
 import PlanGrid from "@/components/PlanGrid.vue";
@@ -237,12 +239,10 @@ function applyByHand(change: (draft: Tournament) => void) {
 }
 
 const move = (matchId: string, place: Place) =>
-  applyByHand(draft => moveMatch(draft, matchId, place, store.view?.resolve));
+  applyByHand(draft => moveMatch(draft, matchId, place));
 
 const swap = (matchId: string, otherId: string) =>
-  applyByHand(draft =>
-    swapMatches(draft, matchId, otherId, store.view?.resolve)
-  );
+  applyByHand(draft => swapMatches(draft, matchId, otherId));
 </script>
 
 <style scoped>

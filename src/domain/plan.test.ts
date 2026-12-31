@@ -16,7 +16,6 @@ import {
 import { drawn, fixedRng, playAll } from "./testing";
 import { endOf, formatTime, parseTime, playingTimes, startOf } from "./time";
 import type { Format, Tournament } from "./types";
-import { createView } from "./view";
 import { defaultDay, defaultMode } from "./volleyball";
 
 const planned = (
@@ -136,8 +135,7 @@ describe("Automatischer Plan ist immer gültig", () => {
   it("bleibt gültig, wenn die Ergebnisse feststehen", () => {
     const t = planned(16);
     playAll(t);
-    const { resolve } = createView(t);
-    expect(checkPlan(t, resolve)).toEqual([]);
+    expect(checkPlan(t)).toEqual([]);
   });
 
   it("kommt mit zwei Teams ohne Schiedsgericht aus", () => {

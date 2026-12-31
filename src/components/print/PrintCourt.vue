@@ -23,8 +23,14 @@
           {{ placeName(match.slots[0]) }}<br />
           {{ placeName(match.slots[1]) }}
         </td>
-        <td>{{ entry.referee ? placeName(entry.referee) : "" }}</td>
-        <td class="result numbers">{{ scoreOf(match.id) }}</td>
+        <td>
+          {{
+            entry.referee && !noteOf(match.id) ? placeName(entry.referee) : ""
+          }}
+        </td>
+        <td class="result numbers">{{
+          noteOf(match.id) || scoreOf(match.id)
+        }}</td>
       </tr>
     </tbody>
   </table>
@@ -42,7 +48,7 @@ import { useTournamentStore } from "@/stores/tournament";
 const { court } = defineProps<{ court: number }>();
 const { t } = useI18n();
 const store = useTournamentStore();
-const { placeName, matchTitle, setScore, dayName } = useLabels();
+const { placeName, matchTitle, setScore, dayName, statusText } = useLabels();
 
 const days = computed(() => {
   const tournament = store.current;
@@ -52,6 +58,11 @@ const days = computed(() => {
     .map(day => ({ day, items: items.filter(p => p.entry.day === day) }))
     .filter(day => day.items.length > 0);
 });
+
+function noteOf(matchId: string): string {
+  const item = store.view?.matches.find(m => m.match.id === matchId);
+  return item ? statusText(item) : "";
+}
 
 function scoreOf(matchId: string): string {
   const result = store.current?.results[matchId];

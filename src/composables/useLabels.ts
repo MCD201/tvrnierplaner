@@ -24,12 +24,14 @@ export function useLabels() {
   }
 
   const sideName = ({ match, teamIds }: MatchView, side: 0 | 1) =>
-    teamIds[side] ? teamName(teamIds[side]) : slotName(match.slots[side]);
+    teamIds[side] ? teamName(teamIds[side]) : placeName(match.slots[side]);
 
-  /** Das Team auf einem Platz, vorher seine Herkunft: "1. Gruppe A" */
+  /**
+   * Das Team auf einem Platz, vorher seine Herkunft: "1. Gruppe A". Entfällt
+   * ein Spiel, steht hier gleich, wer dadurch weiterkommt.
+   */
   function placeName(slot: Slot): string {
-    const teamId = store.view?.resolve(slot);
-    return teamId ? teamName(teamId) : slotName(slot);
+    return slotName(store.view?.trace(slot) ?? slot);
   }
 
   /** "Samstag, 12.06.2027", kurz "Sa., 12.06.", ohne Datum "Spieltag 1" */
@@ -69,6 +71,16 @@ export function useLabels() {
 
   const setScore = (result: MatchResult) => tally(result.sets).sets.join(":");
 
+  /** Warum ein Spiel kein eigenes Ergebnis hat, sonst "" */
+  const statusText = ({ match, status }: MatchView) =>
+    status === "walkover"
+      ? t("match.walkover")
+      : status !== "void"
+        ? ""
+        : store.current?.results[match.id]
+          ? t("match.ignored")
+          : t("match.void");
+
   const ballScore = (result: MatchResult) =>
     result.sets.map(set => set.join(":")).join(", ");
 
@@ -91,6 +103,7 @@ export function useLabels() {
     entryTime,
     matchTitle,
     setScore,
+    statusText,
     ballScore,
     matchList,
     duration

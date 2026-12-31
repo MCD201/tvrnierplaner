@@ -20,6 +20,15 @@
             :disable="!store.canUndo"
             @click="store.undo"
           />
+          <q-btn
+            v-if="store.current.draw"
+            flat
+            no-caps
+            icon="cast"
+            :label="$q.screen.gt.sm ? t('beamer.open') : ''"
+            :aria-label="t('beamer.open')"
+            @click="openBeamer"
+          />
           <BackupMenu />
         </template>
       </q-toolbar>
@@ -66,7 +75,7 @@
 import { useQuasar } from "quasar";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 
 import BackupBanner from "@/components/BackupBanner.vue";
 import BackupMenu from "@/components/BackupMenu.vue";
@@ -75,6 +84,7 @@ import { useTournamentStore } from "@/stores/tournament";
 const { t } = useI18n();
 const $q = useQuasar();
 const route = useRoute("/turnier/[id]");
+const router = useRouter();
 const store = useTournamentStore();
 /** Danach heißt ein leerer Store: Turnier fehlt oder wurde gelöscht */
 const loaded = ref(false);
@@ -90,6 +100,12 @@ watch(
   { immediate: true }
 );
 onBeforeUnmount(store.close);
+
+/** Eigenes Fenster, das auf den Beamer gezogen wird */
+function openBeamer() {
+  const { href } = router.resolve(`/beamer/${route.params.id}`);
+  window.open(href, "beamer", "popup,width=1280,height=720");
+}
 
 const tabs = computed(() => {
   const base = `/turnier/${route.params.id}`;

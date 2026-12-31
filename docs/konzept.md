@@ -1,6 +1,6 @@
 # Konzept TVRnierplaner
 
-Stand: Entwurf 5, Etappe 1 und 2 sind umgesetzt. Dieses Dokument ist die Arbeitsgrundlage und wird mit jeder Entscheidung angepasst.
+Stand: Entwurf 6, Etappe 1 bis 3 sind umgesetzt. Dieses Dokument ist die Arbeitsgrundlage und wird mit jeder Entscheidung angepasst.
 
 - **Entschieden** heißt: so abgesprochen.
 - **Vorschlag** heißt: noch nicht abgesprochen, kann sich ändern.
@@ -176,6 +176,10 @@ Die App vergleicht geplante und tatsächliche Zeiten und zeigt das neue voraussi
 - **Kürzen:** kürzere Spielzeit oder weniger Sätze für die noch offenen Spiele. Innerhalb einer Gruppe warnt die App, weil die Ergebnisse dann nicht mehr vergleichbar sind.
 - **Neu verteilen:** offene Spiele werden neu geplant, etwa wenn ein Feld ausfällt.
 
+**Woran die App Verzug erkennt:** an der Uhr des Laptops und daran, wann Ergebnisse eingetragen werden. Niemand muss Spiele starten oder stoppen. Der Wert ist deshalb eine Schätzung und im Dialog änderbar. Voraussetzung ist ein Datum am Spieltag, ohne Datum zeigt die App Verzug erst nach dem ersten Ergebnis des Tages.
+
+**Verschieben** trifft das nächste Spiel jedes Felds, alle weiteren weichen nur aus, soweit nötig. Lücken und Pausen fangen Verzug auf. **Kürzen** lässt laufende Spiele und Runden mit eigener Spielweise, etwa das Finale, unverändert. Beim **Neuverteilen** bleiben gespielte und laufende Spiele, wie sie sind, und die Spielnummern gelten weiter.
+
 **Der Plan ändert sich nie von selbst.** Die App zeigt vorher, welche Spiele sich ändern, und erst die Turnierleitung übernimmt es. Jeder Aushang mit Zeiten trägt Nummer und Uhrzeit ("Stand 3, 13:40"), damit alte Ausdrucke erkennbar sind. Eine neue Nummer gibt es nur, wenn sich der Plan geändert hat. Tabellen und Regelblatt nennen den Zeitpunkt des Drucks.
 
 ### Ausfall eines Teams
@@ -187,7 +191,9 @@ Die App vergleicht geplante und tatsächliche Zeiten und zeigt das neue voraussi
 | In der K.-o.-Runde | Der Gegner kommt weiter.                                                                                  |
 | Schweizer System   | Gespielte Ergebnisse bleiben, das Team wird nicht mehr gelost.                                            |
 
-Offene Schiedsrichtereinsätze des Teams werden neu vergeben.
+Offene Schiedsrichtereinsätze des Teams werden neu vergeben. Alle anderen Spiele behalten ihre Zeiten, bis die Leitung den Plan anpasst.
+
+Fällt ein Team in der Gruppe aus, rückt es in beiden Fällen ans Tabellenende. "Verloren" heißt: alle Sätze zu null bis zur eingestellten Satzpunktzahl, auch bei Sätzen auf Zeit. Ein Ausfall lässt sich zurücknehmen.
 
 ### Korrekturen
 
@@ -196,7 +202,7 @@ Jede Eingabe lässt sich rückgängig machen. Ändert eine Korrektur die Gruppen
 ### Anzeige
 
 - **Aushang (A4/A3):** Gesamtplan, Plan pro Feld, Plan pro Team, Tabellen, Turnierbaum, leere Spielberichte.
-- **Beamer:** eigenes Fenster mit laufenden Spielen, nächsten Spielen und Tabellen im Wechsel. Aktualisiert sich bei jeder Eingabe.
+- **Beamer:** eigenes Fenster mit laufenden Spielen, nächsten Spielen, Tabellen, K.-o.-Runde und am Ende dem Endstand, alle 15 Sekunden im Wechsel. Leertaste hält an, Pfeiltasten blättern, F schaltet auf Vollbild. Aktualisiert sich bei jeder Eingabe.
 
 ## 8. Technik
 
@@ -223,7 +229,7 @@ Version 1 ist umfangreich. Vorschlag: vier Etappen, jede für sich benutzbar.
 
 1. **Turnierkern (umgesetzt):** Turnier und Teilnehmer anlegen, Vorlage Volleyball mit allen drei Spielweisen, jeder gegen jeden, Gruppen + K.-o. mit Platzierungsspielen, reines K.-o., Ergebnisse, Tabellen, Speichern und Sicherungsdatei.
 2. **Planung (umgesetzt):** Zeit- und Feldplan mit pfeifenden Teams, mehrere Spieltage, Bearbeiten von Hand, Aushang und Regelblatt, offline nutzbare App. _Ab hier für das erste Turnier brauchbar._
-3. **Turniertag:** Verzug, Ausfälle, Beamer.
+3. **Turniertag (umgesetzt):** Verzug, Ausfälle, Beamer.
 4. **Ausbau:** Schweizer System, Vorlagen für weitere Sportarten, Trostrunde, beste Gruppendritte.
 
 Das Schweizer System steht hinten, weil es als einzige Form eine eigene Planungslogik braucht und für das erste Turnier nicht nötig ist.

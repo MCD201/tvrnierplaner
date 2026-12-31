@@ -34,7 +34,11 @@ export function enter(t: Tournament, matchId: string, sets: SetScore[]): void {
   const match = createView(t).matches.find(m => m.match.id === matchId);
   const [a, b] = match?.teamIds ?? [null, null];
   if (!a || !b) throw new Error(`${matchId} has no teams yet`);
-  t.results[matchId] = { sets, teamIds: [a, b] } satisfies MatchResult;
+  t.results[matchId] = {
+    sets,
+    teamIds: [a, b],
+    enteredAt: null
+  } satisfies MatchResult;
 }
 
 const strength = (teamId: string) => Number(teamId.slice(1));

@@ -3,6 +3,7 @@ import {
   CRITERIA,
   KO_STAGES,
   SCHEMA_VERSION,
+  WITHDRAWALS,
   type Draw,
   type Match,
   type PlayMode,
@@ -211,11 +212,24 @@ function isTournament(v: Obj): boolean {
   const matchIds = new Set(draw?.matches.map(m => m.id));
 
   if (!isObj(results) || !isObj(lots)) return false;
+  const { matchModes, withdrawals } = v;
+  if (
+    !isObj(matchModes) ||
+    !Object.entries(matchModes).every(
+      ([id, mode]) => matchIds.has(id) && isMode(mode)
+    ) ||
+    !isObj(withdrawals) ||
+    !Object.entries(withdrawals).every(
+      ([id, kind]) => teamIds.has(id) && isOneOf(kind, WITHDRAWALS)
+    )
+  )
+    return false;
   const resultsOk = Object.entries(results).every(
     ([id, r]) =>
       matchIds.has(id) &&
       isObj(r) &&
       isPair(r.teamIds, x => isStr(x) && teamIds.has(x)) &&
+      (r.enteredAt === null || isStr(r.enteredAt)) &&
       Array.isArray(r.sets) &&
       r.sets.every(set => isPair(set, n => isCount(n)))
   );

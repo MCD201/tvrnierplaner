@@ -305,6 +305,8 @@ async function drawLots() {
     draft.draw = createDraw(draft.teams, draft.format, Math.random);
     draft.plan = null;
     draft.results = {};
+    draft.matchModes = {};
+    draft.withdrawals = {};
     draft.lots = {};
   });
 }
@@ -324,6 +326,8 @@ async function discard() {
     draft.draw = null;
     draft.plan = null;
     draft.results = {};
+    draft.matchModes = {};
+    draft.withdrawals = {};
     draft.lots = {};
   });
 }

@@ -11,6 +11,7 @@
       }}
     </q-banner>
 
+    <LivePanel />
     <div class="row items-center q-gutter-sm">
       <q-btn-toggle
         v-model="filter"
@@ -34,10 +35,10 @@
       </q-input>
       <q-space />
       <span class="text-grey-8 numbers">
-        {{ t("matches.progress", { played, total: matches.length }) }}
+        {{ t("matches.progress", { played, total }) }}
       </span>
     </div>
-    <q-linear-progress :value="played / matches.length" rounded />
+    <q-linear-progress :value="total ? played / total : 1" rounded />
 
     <div v-if="rounds.length === 0" class="text-center text-grey-8 q-pa-xl">
       {{
@@ -71,6 +72,7 @@
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
+import LivePanel from "@/components/LivePanel.vue";
 import MatchRow from "@/components/MatchRow.vue";
 import NeedsDraw from "@/components/NeedsDraw.vue";
 import ResultDialog from "@/components/ResultDialog.vue";
@@ -105,9 +107,16 @@ const matches = computed(() => {
   return all.toSorted((a, b) => position(a) - position(b));
 });
 const conflicts = computed(() => store.view?.conflicts ?? []);
-const isPlayed = (item: MatchView) =>
-  store.current?.results[item.match.id] !== undefined;
-const played = computed(() => matches.value.filter(isPlayed).length);
+/** Auch entfallene Spiele sind erledigt */
+const isPlayed = (item: MatchView) => item.status !== "open";
+const total = computed(
+  () =>
+    matches.value.filter(m => m.status === "open" || m.status === "played")
+      .length
+);
+const played = computed(
+  () => matches.value.filter(m => m.status === "played").length
+);
 
 const visible = computed(() => {
   const text = search.value?.trim().toLocaleLowerCase("de") ?? "";

@@ -122,16 +122,14 @@ function move(draft: Tournament) {
   const now = draft.plan!.entries[matchId!]!;
   const { day, start, court } = place.value!;
   if (now.day !== day || now.start !== start || now.court !== court)
-    moveMatch(draft, matchId!, { day, start, court }, store.view?.resolve);
+    moveMatch(draft, matchId!, { day, start, court });
 }
 
 const moved = computed(() =>
   entry.value && place.value ? store.preview(move) : null
 );
 const options = computed(() =>
-  moved.value && matchId
-    ? refereeOptions(moved.value, matchId, store.view?.resolve)
-    : []
+  moved.value && matchId ? refereeOptions(moved.value, matchId) : []
 );
 const suggested = computed(
   () => (matchId && moved.value?.plan?.entries[matchId]?.referee) || null

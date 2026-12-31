@@ -1,9 +1,9 @@
 import type { Rng } from "./draw";
 import { createPlanEntries, type PlannerLimits } from "./planner";
-import { prerequisites, slotComparer, slotKey, type Resolve } from "./slots";
+import { prerequisites, slotComparer, slotKey } from "./slots";
 import { absolute, endOf, playingTimes, startOf } from "./time";
 import type { Match, Notice, Plan, PlanEntry, Slot, Tournament } from "./types";
-import { matchMode } from "./view";
+import { cancelledMatches, createView, matchMode } from "./view";
 
 export type ProblemKind =
   /** Zwei Spiele zugleich auf einem Feld */
@@ -17,6 +17,8 @@ export type ProblemKind =
   | "inBreak"
   | "unknownCourt"
   | "noReferee"
+  /** Das eingeteilte Team ist ausgefallen */
+  | "withdrawnReferee"
   | "missing";
 
 export interface PlanProblem {
@@ -75,6 +77,7 @@ export function generatePlan(
   );
   t.plan = { entries, edited: false };
   plannedMatches(t).forEach(({ match }, i) => (match.number = i + 1));
+  replaceReferees(t);
 }
 
 /** Schneller Überschlag, ohne das Turnier zu verändern */
@@ -86,16 +89,18 @@ export function estimatePlan(t: Tournament): PlanSummary | null {
 }
 
 /** Prüft jeden Plan unabhängig davon, ob er automatisch oder von Hand entstand */
-export function checkPlan(t: Tournament, resolve?: Resolve): PlanProblem[] {
+export function checkPlan(t: Tournament): PlanProblem[] {
   if (!t.draw || !t.plan) return [];
   const { entries } = t.plan;
   const { matches } = t.draw;
-  const mayBeSame = slotComparer(t.draw, resolve);
   const problems: PlanProblem[] = [];
-  const planned = plannedMatches(t);
+  const view = createView(t);
+  const mayBeSame = slotComparer(t.draw, view.trace);
+  const cancelled = cancelledMatches(view, t);
+  const planned = plannedMatches(t).filter(p => !cancelled.has(p.match.id));
 
   for (const match of matches)
-    if (!entries[match.id])
+    if (!entries[match.id] && !cancelled.has(match.id))
       problems.push({ kind: "missing", matchId: match.id });
 
   for (const { match, entry } of planned) {
@@ -110,15 +115,20 @@ export function checkPlan(t: Tournament, resolve?: Resolve): PlanProblem[] {
       problems.push({ kind: "unknownCourt", matchId });
     if (!entry.referee && needsReferee(t))
       problems.push({ kind: "noReferee", matchId });
+    if (entry.referee && !t.results[matchId]) {
+      const teamId = view.resolve(entry.referee);
+      if (teamId && t.withdrawals[teamId])
+        problems.push({ kind: "withdrawnReferee", matchId });
+    }
 
     const before = new Set(
       [...match.slots, ...(entry.referee ? [entry.referee] : [])].flatMap(
-        slot => prerequisites(slot, matches)
+        slot => prerequisites(view.trace(slot), matches)
       )
     );
     for (const otherId of before) {
       const other = entries[otherId];
-      if (other && endOf(other) > startOf(entry)) {
+      if (other && !cancelled.has(otherId) && endOf(other) > startOf(entry)) {
         problems.push({ kind: "tooEarly", matchId, otherId });
         break;
       }
@@ -128,7 +138,10 @@ export function checkPlan(t: Tournament, resolve?: Resolve): PlanProblem[] {
   }
 
   planned.forEach((a, i) => {
+    // Mit dem Ergebnis ist ein Spiel vorbei, auch vor seiner Zeit im Plan
+    if (t.results[a.match.id]) return;
     for (const b of planned.slice(i + 1)) {
+      if (t.results[b.match.id]) continue;
       const gap = startOf(b.entry) - endOf(a.entry);
       // Danach folgen nur noch spätere Spiele. Kürzere davor sind möglich,
       // deshalb zählt der Beginn und nicht das Ende.
@@ -165,20 +178,28 @@ export interface RefereeOption {
 /** Wer zur Zeit dieses Spiels frei ist und pfeifen kann, seltene zuerst */
 export function refereeOptions(
   t: Tournament,
-  matchId: string,
-  resolve?: Resolve
+  matchId: string
 ): RefereeOption[] {
   const entry = t.plan?.entries[matchId];
   if (!t.draw || !entry) return [];
   const { matches, groups } = t.draw;
   const { entries } = t.plan!;
-  const mayBeSame = slotComparer(t.draw, resolve);
+  const view = createView(t);
+  const { trace } = view;
+  const traceKey = (slot: Slot) => slotKey(trace(slot));
+  const mayBeSame = slotComparer(t.draw, trace);
   const start = startOf(entry);
   const end = endOf(entry);
   const hasKnockout = matches.some(m => m.phase === "knockout");
+  /** Weder gespielt noch entfallen */
+  const open = new Set(
+    view.matches.flatMap(m => (m.status === "open" ? m.match.id : []))
+  );
 
-  const endedBefore = (ids: string[]) =>
-    ids.every(id => entries[id] && endOf(entries[id]) <= start);
+  const isKnownBefore = (slot: Slot) =>
+    prerequisites(trace(slot), matches).every(
+      id => !open.has(id) || (entries[id] && endOf(entries[id]) <= start)
+    );
   const candidates: Slot[] = t.teams.map(team => ({
     kind: "team",
     teamId: team.id
@@ -201,50 +222,75 @@ export function refereeOptions(
   for (const m of matches)
     if (
       m.phase === "knockout" &&
+      open.has(m.id) &&
       entries[m.id] &&
       startOf(entries[m.id]!) < end
     )
-      for (const s of m.slots) movedOn.add(slotKey(s));
+      for (const s of m.slots) movedOn.add(traceKey(s));
   if (hasKnockout)
     for (const g of groups) {
-      const slot: Slot = { kind: "rank", groupId: g.id, rank: 1 };
-      if (endedBefore(prerequisites(slot, matches)))
+      // Ist die Gruppe schon gespielt, stehen die Teams selbst fest
+      if (view.groups.find(v => v.groupId === g.id)?.complete) continue;
+      if (isKnownBefore({ kind: "rank", groupId: g.id, rank: 1 }))
         for (const teamId of g.teamIds)
           movedOn.add(slotKey({ kind: "team", teamId }));
     }
 
   const busy = matches.flatMap(m => {
     const other = entries[m.id];
+    if (!open.has(m.id) && m.id !== matchId) return [];
     if (!other || startOf(other) >= end || endOf(other) <= start) return [];
     const referee = m.id === matchId ? null : other.referee;
     return referee ? [...m.slots, referee] : m.slots;
   });
   const counts = new Map<string, number>();
   for (const [id, other] of Object.entries(entries))
-    if (id !== matchId && other.referee) {
-      const key = slotKey(other.referee);
+    if (
+      id !== matchId &&
+      other.referee &&
+      (open.has(id) || t.results[id] !== undefined)
+    ) {
+      const key = traceKey(other.referee);
       counts.set(key, (counts.get(key) ?? 0) + 1);
     }
 
-  return candidates
-    .filter(
-      slot =>
-        !movedOn.has(slotKey(slot)) &&
-        endedBefore(prerequisites(slot, matches)) &&
+  // Mehrere Plätze können dasselbe Team meinen. Der bisher eingeteilte hat
+  // Vorrang, sonst der späteste.
+  const unique = new Map<string, Slot>();
+  for (const slot of candidates) unique.set(traceKey(slot), slot);
+  if (entry.referee) {
+    const key = traceKey(entry.referee);
+    if (unique.has(key)) unique.set(key, entry.referee);
+  }
+
+  return [...unique]
+    .filter(([key, slot]) => {
+      const teamId = view.resolve(slot);
+      return (
+        !movedOn.has(key) &&
+        !(teamId && t.withdrawals[teamId]) &&
+        isKnownBefore(slot) &&
         !busy.some(other => mayBeSame(other, slot))
-    )
-    .map(slot => ({ slot, count: counts.get(slotKey(slot)) ?? 0 }))
+      );
+    })
+    .map(([key, slot]) => ({ slot, count: counts.get(key) ?? 0 }))
     .toSorted((a, b) => a.count - b.count);
 }
 
 /** Behält das Schiedsgericht, wenn es noch passt, sonst rückt ein freies nach */
-function repairReferee(t: Tournament, matchId: string, resolve?: Resolve) {
+function repairReferee(t: Tournament, matchId: string) {
   if (!needsReferee(t)) return;
   const entry = t.plan!.entries[matchId]!;
-  const options = refereeOptions(t, matchId, resolve);
+  const options = refereeOptions(t, matchId);
   const key = entry.referee && slotKey(entry.referee);
   if (options.some(option => slotKey(option.slot) === key)) return;
   entry.referee = options[0]?.slot ?? null;
+}
+
+/** Vergibt offene Einsätze neu, deren Team ausgefallen ist */
+export function replaceReferees(t: Tournament): void {
+  for (const { kind, matchId } of checkPlan(t))
+    if (kind === "withdrawnReferee") repairReferee(t, matchId);
 }
 
 export interface Place {
@@ -253,14 +299,9 @@ export interface Place {
   court: number;
 }
 
-export function moveMatch(
-  t: Tournament,
-  matchId: string,
-  place: Place,
-  resolve?: Resolve
-): void {
+export function moveMatch(t: Tournament, matchId: string, place: Place): void {
   Object.assign(t.plan!.entries[matchId]!, place);
-  repairReferee(t, matchId, resolve);
+  repairReferee(t, matchId);
   t.plan!.edited = true;
 }
 
@@ -268,16 +309,15 @@ export function moveMatch(
 export function swapMatches(
   t: Tournament,
   first: string,
-  second: string,
-  resolve?: Resolve
+  second: string
 ): void {
   const { entries } = t.plan!;
   const a = entries[first]!;
   const b = entries[second]!;
   entries[first] = { ...b, minutes: a.minutes };
   entries[second] = { ...a, minutes: b.minutes };
-  repairReferee(t, first, resolve);
-  repairReferee(t, second, resolve);
+  repairReferee(t, first);
+  repairReferee(t, second);
   t.plan!.edited = true;
 }
 
@@ -326,7 +366,8 @@ export function nextNotice(t: Tournament, now: string): Notice {
     JSON.stringify([
       t.days,
       t.teams.map(team => [team.id, team.name]),
-      plannedMatches(t).map(({ match, entry }) => [match, entry])
+      plannedMatches(t).map(({ match, entry }) => [match, entry]),
+      ...(Object.keys(t.withdrawals).length > 0 ? [t.withdrawals] : [])
     ])
   );
   return content === t.notice.content
@@ -402,7 +443,8 @@ export interface PlanSummary {
 }
 
 export function summarizePlan(t: Tournament): PlanSummary | null {
-  const planned = plannedMatches(t);
+  const cancelled = cancelledMatches(createView(t), t);
+  const planned = plannedMatches(t).filter(p => !cancelled.has(p.match.id));
   const first = planned[0];
   if (!first || !t.draw) return null;
   const last = planned.reduce((a, b) =>

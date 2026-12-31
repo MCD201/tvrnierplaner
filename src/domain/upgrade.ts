@@ -28,9 +28,32 @@ function fromVersion1(old: Obj): Obj {
   };
 }
 
+/** Version 2 kannte weder Ausfälle noch gekürzte Spiele */
+function fromVersion2(old: Obj): Obj {
+  const { results } = old;
+  return {
+    ...old,
+    schemaVersion: 3,
+    matchModes: {},
+    withdrawals: {},
+    results:
+      typeof results === "object" && results !== null
+        ? Object.fromEntries(
+            Object.entries(results).map(([id, result]) => [
+              id,
+              typeof result === "object" && result !== null
+                ? { enteredAt: null, ...result }
+                : result
+            ])
+          )
+        : results
+  };
+}
+
 /** Hebt Daten einer älteren App-Version auf den heutigen Stand */
 export function upgrade(data: Obj): Obj {
-  return data.schemaVersion === 1 ? fromVersion1(data) : data;
+  const version2 = data.schemaVersion === 1 ? fromVersion1(data) : data;
+  return version2.schemaVersion === 2 ? fromVersion2(version2) : version2;
 }
 
 /** Für Daten aus dem Browser, die die App selbst gespeichert hat */

@@ -2,7 +2,7 @@
 
 Turnierplaner für mehrere Sportarten, zuerst für Volleyball. Was die App können soll, steht im [Konzept](docs/konzept.md).
 
-Umgesetzt sind Etappe 1 und 2: Teams, Auslosung, Zeitplan mit pfeifenden Teams, Ergebnisse, Tabellen, K.-o.-Runde, Endstand, Aushang mit Spielberichten und Regelblatt, Sicherungsdatei und Offline-Betrieb. Verzug, Ausfälle und Beamer folgen in Etappe 3.
+Umgesetzt sind Etappe 1 bis 3: Teams, Auslosung, Zeitplan mit pfeifenden Teams, Ergebnisse, Tabellen, K.-o.-Runde, Endstand, Aushang mit Spielberichten und Regelblatt, Sicherungsdatei, Offline-Betrieb, Umplanen bei Verzug und Feldausfall, Ausfall von Teams und eine Anzeige für den Beamer. Das Schweizer System und weitere Sportarten folgen in Etappe 4.
 
 ## Einrichten und starten
 
@@ -36,10 +36,12 @@ npm run lint:check
 
 - `src/domain/`: Turnierlogik ohne Oberfläche, mit Tests. Gespeichert werden nur Eingaben und Auslosung, alles andere berechnet `view.ts`.
 - `src/domain/planner.ts`: erstellt den Zeitplan. `plan.ts` prüft jeden Plan unabhängig davon und ändert ihn von Hand.
+- `src/domain/live.ts`: Turniertag. Schätzt den Verzug, verschiebt, kürzt und verteilt offene Spiele neu, trägt Ausfälle ein.
 - `src/domain/upgrade.ts`: hebt gespeicherte Turniere und Sicherungen auf das aktuelle Datenformat. Bei jeder Änderung an `types.ts` mitziehen, die gespeicherte Daten betrifft.
 - `src/stores/tournament.ts`: das offene Turnier, Speichern und Rückgängig
 - `src/services/`: Speicherung im Browser und Sicherungsdatei
 - `src/pages/`: Seiten, der Dateiname bestimmt die Adresse
+- `src/pages/beamer/`: Anzeige für den Beamer, liest nur und folgt dem Hauptfenster
 - `src/components/print/`: Druckansichten für den Aushang
 - `src-pwa/`: Offline-Betrieb und Angaben zur Installation
 - `src/i18n/de-DE/`: alle Texte der Oberfläche

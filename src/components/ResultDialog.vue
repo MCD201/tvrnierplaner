@@ -220,7 +220,8 @@ async function save() {
   const saved = await guardedChange(draft => {
     draft.results[matchId] = {
       sets: sets.map(([x, y]) => [x, y]),
-      teamIds: [a, b]
+      teamIds: [a, b],
+      enteredAt: draft.results[matchId]?.enteredAt ?? new Date().toISOString()
     };
   });
   if (saved) emit("close");

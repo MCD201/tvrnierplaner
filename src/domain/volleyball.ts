@@ -89,6 +89,8 @@ export function createTournament(
     groupMode: defaultMode("timed"),
     knockoutMode: defaultMode("timed"),
     stageModes: {},
+    matchModes: {},
+    withdrawals: {},
     tableRules: defaultTableRules(),
     draw: null,
     plan: null,

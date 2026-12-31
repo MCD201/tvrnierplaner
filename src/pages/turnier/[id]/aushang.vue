@@ -259,8 +259,8 @@ const phaseOptions = computed(() =>
 const reports = computed(() =>
   (store.view?.matches ?? [])
     .filter(
-      ({ match }) =>
-        !tournament.value?.results[match.id] &&
+      ({ match, status }) =>
+        status === "open" &&
         (phase.value === "all" || match.phase === phase.value)
     )
     .toSorted((a, b) => a.match.number - b.match.number)

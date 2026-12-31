@@ -80,7 +80,25 @@
                 @update:model-value="seed => setSeed(team.id, seed)"
               />
             </q-item-section>
-            <q-item-section v-if="!locked" side>
+            <q-item-section v-if="locked" side>
+              <q-btn
+                v-if="tournament.withdrawals[team.id]"
+                flat
+                no-caps
+                color="primary"
+                :label="t('withdraw.reinstate')"
+                @click="takeBack(team.id)"
+              />
+              <q-btn
+                v-else
+                flat
+                no-caps
+                color="negative"
+                :label="t('withdraw.action')"
+                @click="leaving = team.id"
+              />
+            </q-item-section>
+            <q-item-section v-else side>
               <q-btn
                 flat
                 round
@@ -121,6 +139,7 @@
       </q-card>
     </div>
 
+    <WithdrawDialog :team-id="leaving" @close="leaving = null" />
     <q-dialog v-model="pasting">
       <q-card style="width: 480px">
         <q-card-section class="text-h6">{{
@@ -159,7 +178,10 @@ import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
 import NumberInput from "@/components/NumberInput.vue";
+import WithdrawDialog from "@/components/WithdrawDialog.vue";
+import { useGuardedChange } from "@/composables/useGuardedChange";
 import { checkTeams, MAX_TEAMS } from "@/domain/draw";
+import { reinstate } from "@/domain/live";
 import { useTournamentStore } from "@/stores/tournament";
 
 const { t } = useI18n();
@@ -169,6 +191,11 @@ const locked = computed(() => !!tournament.value?.draw);
 const teams = computed(() => tournament.value?.teams ?? []);
 const issues = computed(() => checkTeams(teams.value));
 const full = computed(() => teams.value.length >= MAX_TEAMS);
+
+/** Team, dessen Ausfall gerade eingetragen wird */
+const leaving = ref<string | null>(null);
+const guardedChange = useGuardedChange();
+const takeBack = (id: string) => guardedChange(draft => reinstate(draft, id));
 
 const addInput = ref<QInput>();
 const newName = ref("");

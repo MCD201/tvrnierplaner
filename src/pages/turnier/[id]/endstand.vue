@@ -16,6 +16,12 @@
         <q-item-section>
           <q-item-label v-if="placing.teamId" class="text-subtitle1">
             {{ teamName(placing.teamId) }}
+            <span
+              v-if="store.current?.withdrawals[placing.teamId]"
+              class="text-grey-7"
+            >
+              ({{ t("withdraw.out") }})
+            </span>
           </q-item-label>
           <q-item-label v-else class="text-grey-7">
             {{ t("ranking.pending") }} ({{ slotName(placing.slot) }})

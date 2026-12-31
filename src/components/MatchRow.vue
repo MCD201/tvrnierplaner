@@ -21,7 +21,7 @@
           {{ t("match.number", { n: item.match.number }) }} ·
         </template>
         {{ matchTitle(item.match) }}
-        <template v-if="entry?.referee">
+        <template v-if="entry?.referee && !note">
           · {{ t("plan.referee", { team: placeName(entry.referee) }) }}
         </template>
         <q-badge v-if="item.conflict" color="warning" text-color="black">
@@ -39,6 +39,7 @@
       </div>
     </q-item-section>
     <q-item-section side class="text-right">
+      <span v-if="note" class="text-grey-8">{{ note }}</span>
       <template v-if="result">
         <div class="text-h6 text-black numbers">{{ setScore(result) }}</div>
         <div class="text-caption numbers">{{ ballScore(result) }}</div>
@@ -64,13 +65,17 @@ const { item } = defineProps<{ item: MatchView }>();
 const emit = defineEmits<{ select: [] }>();
 const { t } = useI18n();
 const store = useTournamentStore();
-const { sideName, placeName, matchTitle, setScore, ballScore } = useLabels();
+const { sideName, placeName, matchTitle, setScore, ballScore, statusText } =
+  useLabels();
 
-const ready = computed(() => item.teamIds.every(id => id !== null));
+const note = computed(() => statusText(item));
+const ready = computed(
+  () => !note.value && item.teamIds.every(id => id !== null)
+);
 const entry = computed(() => store.current?.plan?.entries[item.match.id]);
 const result = computed(() => store.current?.results[item.match.id]);
 const winner = computed(() =>
-  result.value ? winnerSide(result.value.sets) : null
+  result.value ? winnerSide(result.value.sets) : item.walkoverWinner
 );
 </script>
 

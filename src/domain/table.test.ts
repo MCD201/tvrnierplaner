@@ -7,7 +7,8 @@ import { defaultMode, defaultTableRules } from "./volleyball";
 const rules = defaultTableRules();
 const result = (a: string, b: string, ...sets: SetScore[]): MatchResult => ({
   teamIds: [a, b],
-  sets
+  sets,
+  enteredAt: null
 });
 const table = (
   teams: string[],

@@ -1,5 +1,6 @@
 import { plannedMatches } from "./plan";
 import { slotKey, type Resolve } from "./slots";
+import { cancelledMatches, createView } from "./view";
 import type { Match, PlanEntry, Slot, TimeRange, Tournament } from "./types";
 
 export interface Planned {
@@ -84,7 +85,9 @@ function appearances(
   t: Tournament,
   isMine: (slot: Slot) => boolean
 ): Appearance[] {
+  const cancelled = cancelledMatches(createView(t), t);
   return plannedMatches(t).flatMap(({ match, entry }): Appearance[] => {
+    if (cancelled.has(match.id)) return [];
     const side = match.slots.findIndex(isMine);
     if (side >= 0)
       return [{ match, entry, role: "play", side: side === 0 ? 0 : 1 }];

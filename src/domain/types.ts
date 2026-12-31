@@ -5,7 +5,7 @@
  * späterer Spiele und Platzierungen werden immer daraus berechnet (view.ts).
  */
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export interface Team {
   id: string;
@@ -126,7 +126,18 @@ export interface MatchResult {
   sets: SetScore[];
   /** Wer tatsächlich gespielt hat. Bleibt auch bei Korrekturen davor bestehen. */
   teamIds: [string, string];
+  /** Zeitpunkt der ersten Eingabe, daraus wird der Verzug geschätzt */
+  enteredAt: string | null;
 }
+
+/**
+ * Was mit den Spielen eines ausgefallenen Teams geschieht.
+ * void: alle Gruppenspiele zählen nicht, lost: nur die offenen gehen verloren,
+ * knockout: Die Gruppe war schon beendet, ihre Tabelle bleibt unverändert.
+ * In der K.-o.-Runde kommt immer der Gegner weiter.
+ */
+export const WITHDRAWALS = ["void", "lost", "knockout"] as const;
+export type Withdrawal = (typeof WITHDRAWALS)[number];
 
 export interface Draw {
   groups: Group[];
@@ -195,6 +206,10 @@ export interface Tournament {
   knockoutMode: PlayMode;
   /** Abweichende Spielweise für einzelne Runden der Hauptrunde */
   stageModes: Partial<Record<KoStage, PlayMode>>;
+  /** Am Turniertag gekürzte Spiele, Schlüssel ist die Spiel-ID */
+  matchModes: Record<string, PlayMode>;
+  /** Ausgefallene Teams */
+  withdrawals: Record<string, Withdrawal>;
   tableRules: TableRules;
   /** null: noch nicht ausgelost */
   draw: Draw | null;

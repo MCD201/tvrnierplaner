@@ -47,6 +47,13 @@ declare module 'vue-router/auto-routes' {
       { path: ParamValue<false> },
       | never
     >,
+    '/beamer/[id]': RouteRecordInfo<
+      '/beamer/[id]',
+      '/beamer/:id',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
     '/turnier/[id]': RouteRecordInfo<
       '/turnier/[id]',
       '/turnier/:id',
@@ -145,6 +152,14 @@ declare module 'vue-router/auto-routes' {
         | never
       pathParamNames:
         | 'path'
+    }
+    'src/pages/beamer/[id].vue': {
+      routes:
+        | '/beamer/[id]'
+      views:
+        | never
+      pathParamNames:
+        | 'id'
     }
     'src/pages/turnier/[id].vue': {
       routes:

@@ -8,10 +8,11 @@
     <span class="caption">
       {{ t("match.number", { n: item.match.number }) }}
       <template v-if="showTitle">· {{ matchTitle(item.match) }}</template>
-      <template v-if="entry">
+      <template v-if="entry && !note">
         · {{ entryTime(entry) }} ·
         {{ t("plan.court", { n: entry.court }) }}
       </template>
+      <template v-if="note">· {{ note }}</template>
     </span>
     <span
       v-for="side in [0, 1] as const"
@@ -41,14 +42,17 @@ const { item } = defineProps<{ item: MatchView; showTitle?: boolean }>();
 const emit = defineEmits<{ select: [] }>();
 const { t } = useI18n();
 const store = useTournamentStore();
-const { sideName, matchTitle, entryTime } = useLabels();
+const { sideName, matchTitle, entryTime, statusText } = useLabels();
 
-const ready = computed(() => item.teamIds.every(id => id !== null));
+const note = computed(() => statusText(item));
+const ready = computed(
+  () => !note.value && item.teamIds.every(id => id !== null)
+);
 const entry = computed(() => store.current?.plan?.entries[item.match.id]);
 const result = computed(() => store.current?.results[item.match.id]);
 const sets = computed(() => result.value && tally(result.value.sets).sets);
 const winner = computed(() =>
-  result.value ? winnerSide(result.value.sets) : null
+  result.value ? winnerSide(result.value.sets) : item.walkoverWinner
 );
 </script>
 

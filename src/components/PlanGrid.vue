@@ -44,6 +44,7 @@
                   toneOf(match),
                   {
                     flagged: flagged?.has(match.id),
+                    cancelled: !!noteOf(match.id),
                     faded: team && !concerns(match.id, entry.referee)
                   }
                 ]"
@@ -77,7 +78,13 @@
                       </span>
                     </span>
                   </span>
-                  <span v-if="entry.referee" class="referee">
+                  <span v-if="noteOf(match.id)" class="referee">
+                    {{ noteOf(match.id) }}
+                  </span>
+                  <span
+                    v-if="entry.referee && !noteOf(match.id)"
+                    class="referee"
+                  >
                     <q-icon name="sports" class="q-mr-xs" />
                     <span :class="{ mine: isReferee(entry.referee) }">
                       {{
@@ -100,7 +107,13 @@
                     <span class="versus">{{ t("match.versus") }}</span>
                     {{ sideName(views.get(match.id)!, 1) }}
                   </span>
-                  <span v-if="entry.referee" class="caption">
+                  <span v-if="noteOf(match.id)" class="caption">
+                    {{ noteOf(match.id) }}
+                  </span>
+                  <span
+                    v-if="entry.referee && !noteOf(match.id)"
+                    class="caption"
+                  >
                     {{ t("plan.referee", { team: placeName(entry.referee) }) }}
                   </span>
                 </template>
@@ -141,7 +154,7 @@ const emit = defineEmits<{
 }>();
 const { t } = useI18n();
 const store = useTournamentStore();
-const { sideName, placeName, matchTitle, setScore } = useLabels();
+const { sideName, placeName, matchTitle, setScore, statusText } = useLabels();
 
 const rows = computed(() =>
   store.current ? planGrid(store.current, day, editable) : []
@@ -173,6 +186,11 @@ const isReferee = (slot: Slot | null) =>
   !!team && !!slot && store.view?.resolve(slot) === team;
 const concerns = (matchId: string, referee: Slot | null) =>
   isMine(matchId, 0) || isMine(matchId, 1) || isReferee(referee);
+
+const noteOf = (matchId: string) => {
+  const item = views.value.get(matchId);
+  return item ? statusText(item) : "";
+};
 
 function scoreOf(matchId: string) {
   const result = store.current?.results[matchId];
@@ -389,6 +407,9 @@ th {
 .open {
   font-weight: 400;
   color: rgb(0 0 0 / 75%);
+}
+.cancelled .names {
+  text-decoration: line-through;
 }
 .referee {
   color: rgb(0 0 0 / 70%);

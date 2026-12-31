@@ -194,6 +194,75 @@ export default {
     courtsLimited:
       "{n} Felder sind mit {teams} Teams nicht gleichzeitig nutzbar, weil jedes Spiel mit dem Schiedsgericht drei Teams bindet."
   },
+  live: {
+    idle: "Hier erscheint am Spieltag der Verzug.",
+    onTime: "Im Zeitplan.",
+    delay: "Etwa {n} Minuten Verzug ({courts})",
+    forecast: "Ende laut Plan {planned}, voraussichtlich {expected}",
+    adjust: "Zeitplan anpassen",
+    measures: {
+      shift: "Verschieben",
+      shiftHint:
+        "Offene Spiele rücken nach hinten, Felder und Reihenfolge bleiben. Lücken und Pausen fangen Verzug auf.",
+      shorten: "Kürzen",
+      shortenHint:
+        "Offene Spiele werden kürzer und rücken auf. Laufende Spiele und Runden mit eigener Spielweise bleiben unverändert.",
+      spread: "Neu verteilen",
+      spreadHint:
+        "Alle offenen Spiele werden neu geplant, zum Beispiel wenn ein Feld ausfällt. Gespielte und laufende Spiele bleiben. Ein abgewähltes Feld wird bis zum Turnierende nicht mehr genutzt."
+    },
+    delayLabel: "Verzug in Minuten",
+    scope: "Betroffenes Feld",
+    allCourts: "Alle Felder",
+    openCount: "(1 offenes Spiel) | ({n} offene Spiele)",
+    nothingToShorten: "Es gibt keine Spiele mehr, die sich kürzen lassen.",
+    unfair:
+      "In der Vorrunde sind schon Spiele in voller Länge gespielt. Ergebnisse innerhalb einer Gruppe sind dann nicht mehr vergleichbar, bei weniger Sätzen gibt es auch weniger Punkte.",
+    from: "Neue Spiele frühestens ab",
+    propose: "Vorschlag erstellen",
+    failures: {
+      needsLot:
+        "In einer Gruppe steht noch ein Losentscheid aus. Bitte zuerst unter „Tabellen“ eintragen.",
+      impossible: "Mit diesen Angaben lässt sich kein Zeitplan erstellen."
+    },
+    oldEnd: "Bisheriges Ende",
+    newEnd: "Neues Ende",
+    changed: "Geänderte Spiele",
+    overtime: "Das Turnier endet dann {duration} nach dem spätesten Ende.",
+    dropped: "entfällt",
+    apply: "Übernehmen"
+  },
+  withdraw: {
+    action: "Team fällt aus",
+    title: "{team} fällt aus",
+    beforeStart:
+      "Es ist noch nichts gespielt. Rückt ein anderes Team nach, ändere einfach den Namen. Soll das Team ganz verschwinden, verwirf die Auslosung und lose neu aus.",
+    kinds: {
+      void: "Alle Gruppenspiele des Teams zählen nicht, auch die schon gespielten.",
+      lost: "Gespielte Ergebnisse bleiben, offene Spiele gelten als zu null verloren.",
+      knockout:
+        "Alle bisherigen Ergebnisse bleiben. In jedem offenen Spiel des Teams kommt der Gegner kampflos weiter."
+    },
+    last: "Das Team rückt ans Ende seiner Gruppentabelle. In der K.-o.-Runde kommt sein Gegner kampflos weiter.",
+    referees:
+      "Offene Einsätze als Schiedsgericht übernehmen freie Teams. Alle anderen Spiele behalten ihre Zeiten.",
+    confirm: "Ausfall eintragen",
+    out: "ausgefallen",
+    reinstate: "Ausfall zurücknehmen"
+  },
+  beamer: {
+    open: "Beamer",
+    now: "Jetzt",
+    next: "Als Nächstes",
+    latest: "Zuletzt gespielt",
+    pause: "Anhalten",
+    resume: "Weiter wechseln",
+    nextPage: "Nächste Seite",
+    fullscreen: "Vollbild",
+    waiting: "Das Turnier beginnt bald.",
+    free: "frei",
+    done: "Alle Spiele sind gespielt."
+  },
   draw: {
     start: "Auslosen",
     again: "Neu auslosen",
@@ -218,6 +287,9 @@ export default {
     onlyRound: "Runde {n}",
     knockoutPhase: "K.-o.-Phase, Runde {n}",
     versus: "gegen",
+    walkover: "kampflos",
+    void: "entfällt",
+    ignored: "zählt nicht",
     stages: {
       final: "Finale",
       third: "Spiel um Platz 3",
@@ -292,6 +364,7 @@ export default {
       inBreak: "Spiel {n}: Liegt in einer Pause.",
       unknownCourt: "Spiel {n}: Das Feld gibt es nicht.",
       noReferee: "Spiel {n}: Hat kein Schiedsgericht.",
+      withdrawnReferee: "Spiel {n}: Das Schiedsgericht ist ausgefallen.",
       missing: "Spiel {n}: Hat keinen Termin."
     },
     time: "Zeit",

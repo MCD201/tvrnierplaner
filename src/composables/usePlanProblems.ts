@@ -21,8 +21,7 @@ export function usePlanProblems() {
     });
   }
 
-  const check = (tournament: Tournament) =>
-    checkPlan(tournament, store.view?.resolve);
+  const check = checkPlan;
 
   /** Was an `next` nicht passt und bisher in Ordnung war */
   function newProblems(next: Tournament): PlanProblem[] {
