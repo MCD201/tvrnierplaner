@@ -1,5 +1,7 @@
 # TVRnierplaner (tvrnierplaner)
 
+Turnierplaner für mehrere Sportarten. Was die App können soll, steht im [Konzept](docs/konzept.md).
+
 ## Install the dependencies
 
 ```bash
