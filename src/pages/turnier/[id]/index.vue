@@ -140,35 +140,12 @@
     </div>
 
     <WithdrawDialog :team-id="leaving" @close="leaving = null" />
-    <q-dialog v-model="pasting">
-      <q-card style="width: 480px">
-        <q-card-section class="text-h6">{{
-          t("teams.pasteTitle")
-        }}</q-card-section>
-        <q-card-section class="q-pt-none">
-          <q-input
-            v-model="pasted"
-            type="textarea"
-            autofocus
-            outlined
-            input-style="min-height: 240px"
-            :label="t('teams.heading')"
-            :hint="t('teams.pasteHint')"
-          />
-        </q-card-section>
-        <q-card-actions align="right">
-          <q-btn v-close-popup flat no-caps :label="t('app.cancel')" />
-          <q-btn
-            unelevated
-            no-caps
-            color="primary"
-            :disable="pastedNames.length === 0"
-            :label="t('teams.pasteAction', pastedNames.length)"
-            @click="addPasted"
-          />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
+    <PasteNamesDialog
+      v-model="pasting"
+      :known="teams.map(team => team.name)"
+      :limit="MAX_TEAMS"
+      @add="addTeams"
+    />
   </div>
 </template>
 
@@ -178,6 +155,7 @@ import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
 import NumberInput from "@/components/NumberInput.vue";
+import PasteNamesDialog from "@/components/PasteNamesDialog.vue";
 import WithdrawDialog from "@/components/WithdrawDialog.vue";
 import { useGuardedChange } from "@/composables/useGuardedChange";
 import { checkTeams, MAX_TEAMS } from "@/domain/draw";
@@ -200,21 +178,6 @@ const takeBack = (id: string) => guardedChange(draft => reinstate(draft, id));
 const addInput = ref<QInput>();
 const newName = ref("");
 const pasting = ref(false);
-const pasted = ref("");
-
-const normalize = (name: string) => name.trim().toLocaleLowerCase("de");
-
-const pastedNames = computed(() => {
-  const known = new Set(teams.value.map(team => normalize(team.name)));
-  const names: string[] = [];
-  for (const line of pasted.value.split("\n")) {
-    const name = line.trim().slice(0, 60);
-    if (!name || known.has(normalize(name))) continue;
-    known.add(normalize(name));
-    names.push(name);
-  }
-  return names.slice(0, MAX_TEAMS - teams.value.length);
-});
 
 function addTeams(names: string[]) {
   store.change(draft => {
@@ -228,12 +191,6 @@ function addTyped() {
   addTeams([name]);
   newName.value = "";
   addInput.value?.focus();
-}
-
-function addPasted() {
-  addTeams(pastedNames.value);
-  pasted.value = "";
-  pasting.value = false;
 }
 
 function renameTournament(value: string) {

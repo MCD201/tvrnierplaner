@@ -1,6 +1,7 @@
 import { MAX_TEAMS } from "./draw";
+import { parseLeague } from "./league/backup";
+import type { League } from "./league/types";
 import {
-  CRITERIA,
   KO_STAGES,
   PLACEMENTS,
   SCHEMA_VERSION,
@@ -8,59 +9,43 @@ import {
   WITHDRAWALS,
   type Draw,
   type Match,
-  type PlayMode,
   type Slot,
   type Tournament
 } from "./types";
 import { upgrade } from "./upgrade";
+import {
+  BackupError,
+  isCount,
+  isDate,
+  isLots,
+  isMode,
+  isObj,
+  isOneOf,
+  isPair,
+  isResult,
+  isStr,
+  isTableRules,
+  type Obj
+} from "./validate";
 
 /** Kennung, an der eine Sicherungsdatei erkannt wird */
 const FILE_TYPE = "tvrnierplaner";
 
-export type BackupProblem = "notABackup" | "newerVersion" | "damaged";
+export { BackupError } from "./validate";
 
-export class BackupError extends Error {
-  constructor(readonly problem: BackupProblem) {
-    super(problem);
-    this.name = "BackupError";
-  }
-}
+const toFile = (content: Obj) =>
+  `${JSON.stringify({ type: FILE_TYPE, ...content }, null, 2)}\n`;
 
-export function serializeBackup(tournament: Tournament): string {
-  return `${JSON.stringify({ type: FILE_TYPE, tournament }, null, 2)}\n`;
-}
-
-type Obj = Record<string, unknown>;
-
-const isObj = (v: unknown): v is Obj =>
-  typeof v === "object" && v !== null && !Array.isArray(v);
-const isStr = (v: unknown): v is string => typeof v === "string";
-const isCount = (v: unknown, min = 0): v is number =>
-  Number.isInteger(v) && (v as number) >= min;
-const isPair = (v: unknown, item: (x: unknown) => boolean) =>
-  Array.isArray(v) && v.length === 2 && v.every(item);
-const isOneOf = (v: unknown, options: readonly unknown[]) =>
-  options.includes(v);
-
-function isMode(v: unknown): v is PlayMode {
-  return (
-    isObj(v) &&
-    isOneOf(v.kind, ["timed", "fixed", "bestOf", "goals"]) &&
-    typeof v.draws === "boolean" &&
-    isCount(v.sets, 1) &&
-    isCount(v.setMinutes, 1) &&
-    isCount(v.setTarget, 1) &&
-    isCount(v.deciderTarget, 1) &&
-    isCount(v.minutes, 1)
-  );
-}
+export const serializeBackup = (tournament: Tournament): string =>
+  toFile({ tournament });
+export const serializeLeague = (league: League): string => toFile({ league });
 
 const isRange = (v: unknown): v is Obj =>
   isObj(v) && isCount(v.from) && isCount(v.to) && v.to > v.from;
 
 const isDay = (v: unknown) =>
   isRange(v) &&
-  (v.date === null || (isStr(v.date) && /^\d{4}-\d\d-\d\d$/.test(v.date))) &&
+  (v.date === null || isDate(v.date)) &&
   Array.isArray(v.breaks) &&
   v.breaks.every(isRange);
 
@@ -208,28 +193,13 @@ function isTournament(v: Obj): boolean {
   )
     return false;
 
-  if (
-    !isObj(tableRules) ||
-    !(
-      [
-        "setWin",
-        "setDraw",
-        "winClear",
-        "winNarrow",
-        "lossNarrow",
-        "lossClear"
-      ] as const
-    ).every(key => Number.isFinite(tableRules[key])) ||
-    !Array.isArray(tableRules.order) ||
-    !tableRules.order.every(c => isOneOf(c, CRITERIA))
-  )
-    return false;
+  if (!isTableRules(tableRules)) return false;
 
   if (draw !== null && !isDraw(draw, teamIds)) return false;
   if (v.plan !== null && !(draw && isPlan(v.plan, draw, teamIds))) return false;
   const matchIds = new Set(draw?.matches.map(m => m.id));
 
-  if (!isObj(results) || !isObj(lots)) return false;
+  if (!isObj(results)) return false;
   const { matchModes, withdrawals, pairings } = v;
   if (
     !isObj(pairings) ||
@@ -250,36 +220,44 @@ function isTournament(v: Obj): boolean {
   )
     return false;
   const resultsOk = Object.entries(results).every(
-    ([id, r]) =>
-      matchIds.has(id) &&
-      isObj(r) &&
-      isPair(r.teamIds, x => isStr(x) && teamIds.has(x)) &&
-      (r.enteredAt === null || isStr(r.enteredAt)) &&
-      Array.isArray(r.sets) &&
-      r.sets.every(set => isPair(set, n => isCount(n)))
+    ([id, r]) => matchIds.has(id) && isResult(r, teamIds)
   );
-  const lotsOk = Object.values(lots).every(
-    lot => Array.isArray(lot) && lot.every(id => isStr(id) && teamIds.has(id))
-  );
-  return resultsOk && lotsOk;
+  return resultsOk && isLots(lots, teamIds);
 }
 
+function readTournament(data: Obj): Tournament {
+  const { schemaVersion } = data;
+  if (isCount(schemaVersion) && schemaVersion > SCHEMA_VERSION)
+    throw new BackupError("newerVersion");
+  const tournament = upgrade(data);
+  if (tournament.schemaVersion !== SCHEMA_VERSION || !isTournament(tournament))
+    throw new BackupError("damaged");
+  return tournament as unknown as Tournament;
+}
+
+export type Backup =
+  | { kind: "tournament"; data: Tournament }
+  | { kind: "league"; data: League };
+
 /** Liest eine Sicherungsdatei und lehnt alles ab, was die App nicht versteht */
-export function parseBackup(text: string): Tournament {
+export function parseAnyBackup(text: string): Backup {
   let data: unknown;
   try {
     data = JSON.parse(text);
   } catch {
     throw new BackupError("notABackup");
   }
-  if (!isObj(data) || data.type !== FILE_TYPE || !isObj(data.tournament))
+  if (!isObj(data) || data.type !== FILE_TYPE)
     throw new BackupError("notABackup");
+  if (isObj(data.tournament))
+    return { kind: "tournament", data: readTournament(data.tournament) };
+  if (isObj(data.league))
+    return { kind: "league", data: parseLeague(data.league) };
+  throw new BackupError("notABackup");
+}
 
-  const { schemaVersion } = data.tournament;
-  if (isCount(schemaVersion) && schemaVersion > SCHEMA_VERSION)
-    throw new BackupError("newerVersion");
-  const tournament = upgrade(data.tournament);
-  if (tournament.schemaVersion !== SCHEMA_VERSION || !isTournament(tournament))
-    throw new BackupError("damaged");
-  return tournament as unknown as Tournament;
+export function parseBackup(text: string): Tournament {
+  const backup = parseAnyBackup(text);
+  if (backup.kind !== "tournament") throw new BackupError("notABackup");
+  return backup.data;
 }

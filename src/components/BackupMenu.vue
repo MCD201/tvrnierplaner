@@ -48,12 +48,12 @@ import { useQuasar } from "quasar";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { useCompetition } from "@/composables/useCompetition";
 import { useBackup } from "@/composables/useBackup";
-import { useTournamentStore } from "@/stores/tournament";
 
 const { t } = useI18n();
 const $q = useQuasar();
-const store = useTournamentStore();
+const { store } = useCompetition();
 const backup = useBackup();
 
 const icon = computed(

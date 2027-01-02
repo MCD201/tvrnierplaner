@@ -12,12 +12,11 @@
       toggle-color="primary"
       color="white"
       text-color="primary"
-      @update:model-value="
-        kind => emit('update:modelValue', defaultMode(sport, kind))
-      "
+      @update:model-value="kind => emit('update:modelValue', modeOf(kind))"
     />
     <div class="row q-col-gutter-sm q-mt-xs">
       <NumberInput
+        v-if="!isTeamMatch"
         class="col-6 col-sm-3"
         dense
         :model-value="modelValue.sets"
@@ -34,7 +33,7 @@
         @update:model-value="sets => update({ sets })"
       />
       <NumberInput
-        v-if="modelValue.kind === 'timed' || isGoals"
+        v-if="(modelValue.kind === 'timed' || isGoals) && !isTeamMatch"
         class="col-6 col-sm-3"
         dense
         :model-value="modelValue.setMinutes"
@@ -71,7 +70,7 @@
         :model-value="modelValue.minutes"
         :min="5"
         :max="240"
-        :label="t('format.minutes')"
+        :label="league ? t('league.rules.minutes') : t('format.minutes')"
         @update:model-value="minutes => update({ minutes })"
       />
     </div>
@@ -95,7 +94,7 @@
     />
     <div v-if="setsTooLong" class="text-caption text-negative q-mt-xs">
       {{
-        t(isGoals ? "format.periodsTooLong" : "format.setsTooLong", {
+        t(tooLongText, {
           sets: modelValue.sets,
           setMinutes: modelValue.setMinutes,
           minutes: modelValue.minutes
@@ -116,24 +115,40 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import NumberInput from "@/components/NumberInput.vue";
-import type { PlayMode, Sport } from "@/domain/types";
+import { leagueMode, leagueModeKinds } from "@/domain/league/presets";
+import type { PlayMode, PlayModeKind, Sport } from "@/domain/types";
 import { defaultMode, modeKinds } from "@/domain/sports";
 
-const { modelValue, sport, knockout } = defineProps<{
+const { modelValue, sport, knockout, league } = defineProps<{
   sport: Sport;
   modelValue: PlayMode;
   /** In der K.-o.-Runde muss es einen Sieger geben */
   knockout?: boolean;
   /** Takt und Satzdauer bleiben auch dann änderbar */
   disable?: boolean;
+  /** Ganze Ligaspiele statt kurzer Turnierspiele */
+  league?: boolean;
 }>();
 const emit = defineEmits<{ "update:modelValue": [mode: PlayMode] }>();
 const { t } = useI18n();
 
 const kinds = computed(() =>
-  modeKinds(sport).map(value => ({ value, label: t(`format.modes.${value}`) }))
+  (league ? leagueModeKinds(sport) : modeKinds(sport)).map(value => ({
+    value,
+    label: t(
+      league && value === "goals"
+        ? "league.rules.teamMatch"
+        : `format.modes.${value}`
+    )
+  }))
 );
+const modeOf = (kind: PlayModeKind) =>
+  league ? leagueMode(sport, kind) : defaultMode(sport, kind);
 const isGoals = computed(() => modelValue.kind === "goals");
+/** Mannschaftskampf mit mehreren Einzeln, hat keine Spielabschnitte */
+const isTeamMatch = computed(
+  () => league && isGoals.value && kinds.value.length > 1
+);
 
 const hasDecider = computed(() =>
   modelValue.kind === "bestOf"
@@ -146,6 +161,11 @@ const setsTooLong = computed(
     (modelValue.kind === "timed" || isGoals.value) &&
     modelValue.sets * modelValue.setMinutes > modelValue.minutes
 );
+
+const tooLongText = computed(() => {
+  if (league) return "league.rules.tooLong";
+  return isGoals.value ? "format.periodsTooLong" : "format.setsTooLong";
+});
 
 const update = (change: Partial<PlayMode>) =>
   emit("update:modelValue", { ...modelValue, ...change });

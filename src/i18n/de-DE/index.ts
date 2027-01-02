@@ -1,7 +1,10 @@
+import league from "./league";
+
 export default {
+  league,
   app: {
     title: "TVRnierplaner",
-    back: "Alle Turniere",
+    back: "Zur Übersicht",
     undo: "Rückgängig",
     cancel: "Abbrechen",
     delete: "Löschen",
@@ -15,8 +18,8 @@ export default {
       "Die letzte Eingabe konnte nicht im Browser gespeichert werden. Bitte lade jetzt eine Sicherung herunter und prüfe den freien Speicherplatz."
   },
   list: {
-    heading: "Turniere",
-    empty: "Noch kein Turnier angelegt.",
+    heading: "Turniere und Ligen",
+    empty: "Noch kein Turnier und keine Liga angelegt.",
     create: "Neues Turnier",
     name: "Name des Turniers",
     import: "Sicherung laden",
@@ -27,7 +30,7 @@ export default {
     deleteTitle: "Turnier löschen?",
     deleteText:
       "„{name}“ wird mit allen Ergebnissen aus dem Browser gelöscht. Das lässt sich nicht rückgängig machen. Eine Sicherungsdatei bleibt erhalten.",
-    replaceTitle: "Turnier ersetzen?",
+    replaceTitle: "Vorhandenen Stand ersetzen?",
     replaceText:
       "„{name}“ gibt es schon, Stand {current}. Die Datei hat den Stand {file}. Soll die Datei den vorhandenen Stand ersetzen?",
     replace: "Ersetzen",
@@ -49,11 +52,11 @@ export default {
     chooseOther: "Andere Datei wählen",
     resume: "Sicherung fortsetzen",
     download: "Sicherung herunterladen",
-    fileType: "Turniersicherung",
+    fileType: "Sicherung des TVRnierplaners",
     noneText:
-      "Die Ergebnisse liegen nur in diesem Browser. Wähle eine Datei auf dem Laptop oder einem USB-Stick, die nach jeder Eingabe aktualisiert wird.",
+      "Die Eingaben liegen nur in diesem Browser. Wähle eine Datei auf dem Laptop oder einem USB-Stick, die nach jeder Eingabe aktualisiert wird.",
     noneTextDownload:
-      "Die Ergebnisse liegen nur in diesem Browser. Lade regelmäßig eine Sicherung herunter. In Chrome geht das automatisch.",
+      "Die Eingaben liegen nur in diesem Browser. Lade regelmäßig eine Sicherung herunter. In Chrome geht das automatisch.",
     pausedText:
       "Nach einem Neustart braucht Chrome einmal deine Zustimmung, um weiter in „{file}“ zu schreiben.",
     failedText:
@@ -169,7 +172,7 @@ export default {
     },
     rulesHeading: "Tabellenregeln",
     rulesHint:
-      "Vorschlag für ein eigenes Turnier, nicht mit einer Verbandsordnung abgeglichen.",
+      "Vorschlag der App, nicht mit einer Verbandsordnung abgeglichen.",
     pointsPerSet: "Punkte je Satz",
     pointsPerMatch: "Punkte je Spiel",
     setWin: "Satz gewonnen",
@@ -235,7 +238,7 @@ export default {
       otherGoals: "Andere Sportart mit Toren",
       otherSets: "Andere Sportart mit Sätzen"
     },
-    units: { balls: "Bälle", goals: "Tore", baskets: "Körbe" },
+    units: { balls: "Bälle", goals: "Tore", baskets: "Körbe", games: "Einzel" },
     criteria: {
       balls: {
         ballDiff: "Balldifferenz",
@@ -251,6 +254,11 @@ export default {
         ballDiff: "Korbdifferenz",
         ballRatio: "Korbquotient",
         ballsWon: "Erzielte Körbe"
+      },
+      games: {
+        ballDiff: "Differenz der Einzel",
+        ballRatio: "Quotient der Einzel",
+        ballsWon: "Gewonnene Einzel"
       }
     }
   },

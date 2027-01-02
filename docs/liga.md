@@ -1,6 +1,6 @@
 # Konzept Ligabetrieb
 
-Stand: Entwurf 1, noch nichts davon umgesetzt. Ergänzt das [Konzept für Turniere](konzept.md).
+Stand: Entwurf 2, Etappe 1 ist umgesetzt. Ergänzt das [Konzept für Turniere](konzept.md).
 
 - **Entschieden** heißt: so abgesprochen.
 - **Vorschlag** heißt: noch nicht abgesprochen, kann sich ändern.
@@ -60,6 +60,24 @@ So viele Wochen braucht eine Saison mindestens:
 
 Bei ungerader Zahl ist pro Woche ein Team spielfrei, die Saison dauert so lange wie mit einem Team mehr.
 
+Vor dem Planen zeigt die App, wie viele Wochen nötig und vorhanden sind und ob eine Halle zu wenig Platz für alle Heimspiele hat. Von Hand geänderte Termine prüft sie nach denselben Regeln, lässt sie aber zu. Neu erstellen lässt sich der Plan nur, solange es keine Ergebnisse gibt.
+
+### Startwerte je Sportart
+
+Alle Werte sind Vorschläge und änderbar. Die Hallenzeit reicht vom Spielbeginn bis zum nächsten möglichen Spiel auf demselben Feld.
+
+| Sportart        | Spielweise                          | Hallenzeit          |
+| --------------- | ----------------------------------- | ------------------- |
+| Volleyball      | 3 Gewinnsätze                       | 150 Minuten         |
+| Beachvolleyball | 2 Gewinnsätze                       | 60 Minuten          |
+| Fußball         | 2 x 45 Minuten                      | 120 Minuten         |
+| Handball        | 2 x 30 Minuten                      | 90 Minuten          |
+| Basketball      | 4 x 10 Minuten                      | 120 Minuten         |
+| Badminton       | Mannschaftskampf oder 2 Gewinnsätze | 180 oder 60 Minuten |
+| Tischtennis     | Mannschaftskampf oder 3 Gewinnsätze | 180 oder 60 Minuten |
+
+Beim Mannschaftskampf trägt man nur das Gesamtergebnis ein, zum Beispiel 9:5.
+
 ## 4. Während der Saison
 
 **Vorschlag**
@@ -103,7 +121,7 @@ Weil eine Saison Monate dauert, wird die Sicherungsdatei wichtiger als beim Turn
 
 Jede ist für sich benutzbar.
 
-1. **Liga planen und führen:** Anlegen, Hallen, Teams, Heimzeiten, Sperrtermine, Terminplan, Ergebnisse, Tabelle, Druck. _Ab hier für eine Saison brauchbar._
+1. **Liga planen und führen (umgesetzt):** Anlegen, Hallen, Teams, Heimzeiten, Sperrtermine, Terminplan, Ergebnisse, Tabelle, Druck. _Ab hier für eine Saison brauchbar._
 2. **Saisonbetrieb:** Verlegen mit Terminvorschlägen, kampflose Wertung, Punktabzug, Rückzug, Heim- und Auswärtstabelle, Kalenderdatei.
 3. **Play-offs:** Ein Spiel, Hin- und Rückspiel, Serie.
 

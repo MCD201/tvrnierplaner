@@ -55,19 +55,19 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { useCompetition } from "@/composables/useCompetition";
 import { useBackup } from "@/composables/useBackup";
-import { useTournamentStore } from "@/stores/tournament";
 
-/** Erinnert ab der Auslosung an die Sicherungsdatei */
+/** Erinnert an die Sicherungsdatei */
 const { t } = useI18n();
-const store = useTournamentStore();
+const { store, isStarted } = useCompetition();
 const backup = useBackup();
 
 const message = computed(() => {
   const file = store.backupName;
   if (store.backupStatus === "paused") return t("backup.pausedText", { file });
   if (store.backupStatus === "failed") return t("backup.failedText", { file });
-  if (store.backupStatus === "active" || !store.current?.draw) return "";
+  if (store.backupStatus === "active" || !isStarted.value) return "";
   return backup.automatic ? t("backup.noneText") : t("backup.noneTextDownload");
 });
 </script>

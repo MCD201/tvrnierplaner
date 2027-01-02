@@ -1,8 +1,10 @@
 # TVRnierplaner (tvrnierplaner)
 
-Turnierplaner für mehrere Sportarten, zuerst für Volleyball. Was die App können soll, steht im [Konzept](docs/konzept.md).
+Turnierplaner für mehrere Sportarten, zuerst für Volleyball. Was die App können soll, steht im [Konzept](docs/konzept.md), der Ligabetrieb hat ein [eigenes](docs/liga.md).
 
 Umgesetzt sind alle vier Etappen des Konzepts: Teams, Auslosung, Zeitplan mit pfeifenden Teams, Ergebnisse, Tabellen, K.-o.-Runde, Endstand, Aushang mit Spielberichten und Regelblatt, Sicherungsdatei, Offline-Betrieb, Umplanen bei Verzug und Feldausfall, Ausfall von Teams und eine Anzeige für den Beamer. Dazu kommen das Schweizer System, eine Trostrunde, beste Gruppendritte und Vorlagen für neun Sportarten.
+
+Vom Ligabetrieb ist Etappe 1 umgesetzt: Saison, Hallen, Teams mit Heimzeiten und Sperrterminen, Terminplan, Ergebnisse, Tabelle und Druck.
 
 ## Einrichten und starten
 
@@ -39,7 +41,8 @@ npm run lint:check
 - `src/domain/swiss.ts`: Auslosung der Runden im Schweizer System
 - `src/domain/live.ts`: Turniertag. Schätzt den Verzug, verschiebt, kürzt und verteilt offene Spiele neu, trägt Ausfälle ein.
 - `src/domain/upgrade.ts`: hebt gespeicherte Turniere und Sicherungen auf das aktuelle Datenformat. Bei jeder Änderung an `types.ts` mitziehen, die gespeicherte Daten betrifft.
-- `src/stores/tournament.ts`: das offene Turnier, Speichern und Rückgängig
+- `src/domain/league/`: Ligabetrieb mit eigenem Datenmodell. `planner.ts` erstellt den Terminplan, `check.ts` prüft ihn unabhängig davon.
+- `src/stores/document.ts`: Speichern, Sicherung und Rückgängig, gemeinsam für `tournament.ts` und `league.ts`
 - `src/services/`: Speicherung im Browser und Sicherungsdatei
 - `src/pages/`: Seiten, der Dateiname bestimmt die Adresse
 - `src/pages/beamer/`: Anzeige für den Beamer, liest nur und folgt dem Hauptfenster

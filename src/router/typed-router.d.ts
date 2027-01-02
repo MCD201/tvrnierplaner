@@ -54,6 +54,60 @@ declare module 'vue-router/auto-routes' {
       { id: ParamValue<false> },
       | never
     >,
+    '/liga/[id]': RouteRecordInfo<
+      '/liga/[id]',
+      '/liga/:id',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | '/liga/[id]/'
+      | '/liga/[id]/druck'
+      | '/liga/[id]/regeln'
+      | '/liga/[id]/spiele'
+      | '/liga/[id]/tabelle'
+      | '/liga/[id]/terminplan'
+    >,
+    '/liga/[id]/': RouteRecordInfo<
+      '/liga/[id]/',
+      '/liga/:id',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
+    '/liga/[id]/druck': RouteRecordInfo<
+      '/liga/[id]/druck',
+      '/liga/:id/druck',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
+    '/liga/[id]/regeln': RouteRecordInfo<
+      '/liga/[id]/regeln',
+      '/liga/:id/regeln',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
+    '/liga/[id]/spiele': RouteRecordInfo<
+      '/liga/[id]/spiele',
+      '/liga/:id/spiele',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
+    '/liga/[id]/tabelle': RouteRecordInfo<
+      '/liga/[id]/tabelle',
+      '/liga/:id/tabelle',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
+    '/liga/[id]/terminplan': RouteRecordInfo<
+      '/liga/[id]/terminplan',
+      '/liga/:id/terminplan',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
     '/turnier/[id]': RouteRecordInfo<
       '/turnier/[id]',
       '/turnier/:id',
@@ -160,6 +214,68 @@ declare module 'vue-router/auto-routes' {
         | never
       pathParamNames:
         | 'id'
+    }
+    'src/pages/liga/[id].vue': {
+      routes:
+        | '/liga/[id]'
+        | '/liga/[id]/'
+        | '/liga/[id]/druck'
+        | '/liga/[id]/regeln'
+        | '/liga/[id]/spiele'
+        | '/liga/[id]/tabelle'
+        | '/liga/[id]/terminplan'
+      views:
+        | 'default'
+      pathParamNames:
+        | 'id'
+    }
+    'src/pages/liga/[id]/index.vue': {
+      routes:
+        | '/liga/[id]/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/liga/[id]/druck.vue': {
+      routes:
+        | '/liga/[id]/druck'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/liga/[id]/regeln.vue': {
+      routes:
+        | '/liga/[id]/regeln'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/liga/[id]/spiele.vue': {
+      routes:
+        | '/liga/[id]/spiele'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/liga/[id]/tabelle.vue': {
+      routes:
+        | '/liga/[id]/tabelle'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/liga/[id]/terminplan.vue': {
+      routes:
+        | '/liga/[id]/terminplan'
+      views:
+        | never
+      pathParamNames:
+        | never
     }
     'src/pages/turnier/[id].vue': {
       routes:

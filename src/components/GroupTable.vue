@@ -107,7 +107,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { useLabels } from "@/composables/useLabels";
+import { useCompetition } from "@/composables/useCompetition";
 import { useSport } from "@/composables/useSport";
 import type { TableRow } from "@/domain/table";
 import type { GroupView } from "@/domain/view";
@@ -125,7 +125,7 @@ const {
 }>();
 const emit = defineEmits<{ lot: [teamIds: string[]] }>();
 const { t, n } = useI18n();
-const { teamName } = useLabels();
+const { teamName } = useCompetition();
 const { isGoals, isSwiss, unitName } = useSport();
 
 const names = (teamIds: string[]) => teamIds.map(teamName).join(", ");

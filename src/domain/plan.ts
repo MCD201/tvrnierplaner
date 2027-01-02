@@ -1,3 +1,4 @@
+import { checksum } from "./checksum";
 import type { Rng } from "./draw";
 import { createPlanEntries, type PlannerLimits } from "./planner";
 import { bestSlots, prerequisites, slotComparer, slotKey } from "./slots";
@@ -364,14 +365,6 @@ export function swapPlanTeams(plan: Plan, first: string, second: string): Plan {
       ])
     )
   };
-}
-
-/** Kurze Prüfsumme (FNV-1a), nur zum Vergleichen */
-function checksum(text: string): string {
-  let hash = 0x811c9dc5;
-  for (let i = 0; i < text.length; i++)
-    hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193);
-  return (hash >>> 0).toString(16);
 }
 
 /**

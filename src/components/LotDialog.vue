@@ -49,7 +49,7 @@
           no-caps
           color="primary"
           :label="t('tables.lotSave')"
-          @click="save"
+          @click="emit('save', [...order])"
         />
       </q-card-actions>
     </q-card>
@@ -60,16 +60,13 @@
 import { ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { useGuardedChange } from "@/composables/useGuardedChange";
-import { useLabels } from "@/composables/useLabels";
+import { useCompetition } from "@/composables/useCompetition";
 import { shuffle } from "@/domain/draw";
-import { lotKey } from "@/domain/table";
 
 const { teamIds } = defineProps<{ teamIds: string[] | null }>();
-const emit = defineEmits<{ close: [] }>();
+const emit = defineEmits<{ close: []; save: [lot: string[]] }>();
 const { t } = useI18n();
-const { teamName } = useLabels();
-const guardedChange = useGuardedChange();
+const { teamName } = useCompetition();
 
 const order = ref<string[]>([]);
 watch(
@@ -84,13 +81,5 @@ function move(from: number, to: number) {
   const next = [...order.value];
   next.splice(to, 0, ...next.splice(from, 1));
   order.value = next;
-}
-
-async function save() {
-  const lot = [...order.value];
-  const saved = await guardedChange(draft => {
-    draft.lots[lotKey(lot)] = lot;
-  });
-  if (saved) emit("close");
 }
 </script>

@@ -1,0 +1,213 @@
+<template>
+  <NeedsLeaguePlan v-if="!league?.fixtures || !store.table" />
+  <div v-else class="stack">
+    <q-card flat bordered class="print-hide">
+      <q-card-section class="stack">
+        <q-option-group v-model="kind" inline :options="kinds" />
+        <div class="row items-center q-gutter-md">
+          <q-btn-toggle
+            v-model="paper"
+            no-caps
+            unelevated
+            toggle-color="primary"
+            color="white"
+            text-color="primary"
+            :aria-label="t('prints.paper')"
+            :options="papers"
+          />
+          <TeamFilter v-if="kind === 'teams'" v-model="teamId" class="filter" />
+          <q-space />
+          <q-btn
+            unelevated
+            no-caps
+            color="primary"
+            icon="print"
+            :label="t('prints.print')"
+            @click="sheets?.print()"
+          />
+        </div>
+        <div class="text-caption text-grey-8">
+          {{ t("league.prints.pdfHint") }}
+        </div>
+        <q-banner v-if="hasProblems" rounded dense class="bg-amber-2">
+          {{ t("prints.problems") }}
+        </q-banner>
+      </q-card-section>
+    </q-card>
+
+    <PrintPaper
+      ref="sheets"
+      :paper="paper"
+      :footer="stamp"
+      @before-print="takeStamp"
+    >
+      <PrintSheet v-if="kind === 'plan'" :title="documentName" :stamp="stamp">
+        <section v-for="round in rounds" :key="round.number" class="block">
+          <h3>{{ t("league.schedule.round", { n: round.number }) }}</h3>
+          <PrintFixtures :fixtures="round.fixtures" />
+          <p v-if="round.idle">
+            {{ t("league.schedule.idle", { teams: round.idle }) }}
+          </p>
+        </section>
+      </PrintSheet>
+      <template v-else-if="kind === 'teams'">
+        <PrintSheet
+          v-for="team in teams"
+          :key="team.id"
+          :title="team.name"
+          :stamp="stamp"
+        >
+          <PrintFixtures :fixtures="fixturesOf(team.id)" :team-id="team.id" />
+        </PrintSheet>
+      </template>
+      <template v-else-if="kind === 'venues'">
+        <PrintSheet
+          v-for="{ venue, fixtures } in venues"
+          :key="venue.id"
+          :title="venue.name"
+          :stamp="stamp"
+        >
+          <p v-if="venue.address">{{ venue.address }}</p>
+          <PrintFixtures :fixtures="fixtures" hide-venue />
+        </PrintSheet>
+      </template>
+      <PrintSheet v-else :title="documentName" :stamp="printed">
+        <div class="tables">
+          <GroupTable
+            :group="store.table"
+            :title="documentName"
+            :qualifiers="0"
+          />
+        </div>
+        <section v-if="latest.length > 0" class="block">
+          <h3>{{ t("league.prints.latest") }}</h3>
+          <PrintFixtures :fixtures="latest" />
+        </section>
+        <section v-if="next.length > 0" class="block">
+          <h3>{{ t("league.prints.next") }}</h3>
+          <PrintFixtures :fixtures="next" />
+        </section>
+      </PrintSheet>
+    </PrintPaper>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, ref } from "vue";
+import { useI18n } from "vue-i18n";
+
+import GroupTable from "@/components/GroupTable.vue";
+import NeedsLeaguePlan from "@/components/league/NeedsLeaguePlan.vue";
+import PrintFixtures from "@/components/league/PrintFixtures.vue";
+import TeamFilter from "@/components/league/TeamFilter.vue";
+import PrintPaper from "@/components/print/PrintPaper.vue";
+import PrintSheet from "@/components/print/PrintSheet.vue";
+import { useLeagueLabels } from "@/composables/useLeagueLabels";
+import { leagueProblems, venueOf } from "@/domain/league/check";
+import { byDate, idleTeams, nextLeagueNotice } from "@/domain/league/view";
+import { useLeagueStore } from "@/stores/league";
+
+const { t, d } = useI18n();
+const store = useLeagueStore();
+const { teamList } = useLeagueLabels();
+const league = computed(() => store.current);
+
+const KINDS = ["plan", "teams", "venues", "table"] as const;
+const kind = ref<(typeof KINDS)[number]>("plan");
+const kinds = KINDS.map(value => ({
+  value,
+  label: t(`league.prints.${value}`)
+}));
+const documentName = computed(() => t(`league.prints.${kind.value}`));
+const paper = ref<"A4" | "A3">("A4");
+const papers = (["A4", "A3"] as const).map(value => ({ value, label: value }));
+const teamId = ref<string | null>(null);
+const sheets = ref<InstanceType<typeof PrintPaper>>();
+const now = ref(new Date().toISOString());
+
+const all = computed(() =>
+  league.value ? byDate(league.value, league.value.fixtures ?? []) : []
+);
+const rounds = computed(() =>
+  [...new Set(all.value.map(f => f.round))]
+    .toSorted((a, b) => a - b)
+    .map(number => ({
+      number,
+      fixtures: all.value.filter(f => f.round === number),
+      idle: teamList(idleTeams(league.value!, number))
+    }))
+);
+const teams = computed(() =>
+  (league.value?.teams ?? [])
+    .filter(team => !teamId.value || team.id === teamId.value)
+    .toSorted((a, b) => a.name.localeCompare(b.name, "de", { numeric: true }))
+);
+const fixturesOf = (id: string) =>
+  all.value.filter(f => f.home === id || f.away === id);
+const venues = computed(() =>
+  (league.value?.venues ?? [])
+    .map(venue => ({
+      venue,
+      fixtures: all.value.filter(
+        f => venueOf(league.value!, f)?.id === venue.id
+      )
+    }))
+    .filter(({ fixtures }) => fixtures.length > 0)
+);
+
+/** So viele Spiele, wie ein Spieltag hat */
+const perRound = computed(() =>
+  Math.floor((league.value?.teams.length ?? 0) / 2)
+);
+const isPlayed = (id: string) => !!league.value?.results[id];
+const latest = computed(() =>
+  perRound.value
+    ? all.value.filter(f => isPlayed(f.id)).slice(-perRound.value)
+    : []
+);
+const next = computed(() =>
+  all.value.filter(f => !isPlayed(f.id)).slice(0, perRound.value)
+);
+
+const hasProblems = computed(
+  () =>
+    !!league.value &&
+    kind.value !== "table" &&
+    leagueProblems(league.value).length > 0
+);
+
+const date = (iso: string) =>
+  d(new Date(iso), { dateStyle: "short", timeStyle: "short" });
+const printed = computed(() => t("prints.printed", { date: date(now.value) }));
+const stamp = computed(() => {
+  if (kind.value === "table" || !league.value) return printed.value;
+  const { revision, printedAt } = nextLeagueNotice(league.value, now.value);
+  return t("prints.revision", { n: revision, date: date(printedAt) });
+});
+
+/** Erst beim Drucken wird die angezeigte Nummer vergeben */
+function takeStamp() {
+  now.value = new Date().toISOString();
+  if (league.value && kind.value !== "table")
+    store.setNotice(nextLeagueNotice(league.value, now.value));
+}
+</script>
+
+<style scoped>
+.filter {
+  width: 240px;
+}
+.block {
+  break-inside: avoid;
+  margin-bottom: 1.2em;
+}
+h3 {
+  margin: 0 0 0.3em;
+  font-size: 1.2em;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.tables {
+  margin-bottom: 1.5em;
+}
+</style>

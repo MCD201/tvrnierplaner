@@ -45,7 +45,7 @@
             icon="print"
             :disable="!available"
             :label="t('prints.print')"
-            @click="print"
+            @click="sheets?.print()"
           />
         </div>
         <q-banner v-if="hasProblems" rounded dense class="bg-amber-2">
@@ -67,7 +67,14 @@
       </q-card-section>
     </q-card>
 
-    <div v-else class="paper" :class="[paper, orientation]">
+    <PrintPaper
+      v-else
+      ref="sheets"
+      :paper="paper"
+      :landscape="isLandscape"
+      :footer="usesPlan ? stamp : printed"
+      @before-print="takeStamp"
+    >
       <template v-if="kind === 'plan'">
         <PrintSheet
           v-for="day in days"
@@ -121,12 +128,12 @@
       <PrintSheet v-else :title="documentName" :stamp="printed">
         <PrintRules :tournament="tournament" />
       </PrintSheet>
-    </div>
+    </PrintPaper>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, watchEffect } from "vue";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
 import BracketTree from "@/components/BracketTree.vue";
@@ -134,6 +141,7 @@ import GroupTables from "@/components/GroupTables.vue";
 import NeedsDraw from "@/components/NeedsDraw.vue";
 import PlanGrid from "@/components/PlanGrid.vue";
 import PrintCourt from "@/components/print/PrintCourt.vue";
+import PrintPaper from "@/components/print/PrintPaper.vue";
 import PrintReport from "@/components/print/PrintReport.vue";
 import PrintRules from "@/components/print/PrintRules.vue";
 import PrintSheet from "@/components/print/PrintSheet.vue";
@@ -162,6 +170,7 @@ const kind = ref<Kind>("plan");
 const paper = ref<"A4" | "A3">("A4");
 const teamId = ref("");
 const phase = ref<"all" | "group" | "knockout">("all");
+const sheets = ref<InstanceType<typeof PrintPaper>>();
 const now = ref(new Date().toISOString());
 
 const tournament = computed(() => store.current);
@@ -258,13 +267,11 @@ const isLargeBracket = computed(() =>
     m => m.phase === "knockout" && m.bestPlace === 1 && m.size >= 32
   )
 );
-const orientation = computed(() => {
-  const wide =
-    kind.value === "bracket"
-      ? !isLargeBracket.value
-      : kind.value === "plan" && courts.value.length > 4;
-  return wide ? "landscape" : "portrait";
-});
+const isLandscape = computed(() =>
+  kind.value === "bracket"
+    ? !isLargeBracket.value
+    : kind.value === "plan" && courts.value.length > 4
+);
 
 const date = (iso: string) =>
   d(new Date(iso), { dateStyle: "short", timeStyle: "short" });
@@ -281,85 +288,11 @@ function takeStamp() {
   if (tournament.value && usesPlan.value)
     store.setNotice(nextNotice(tournament.value, now.value));
 }
-
-async function print() {
-  takeStamp();
-  await nextTick();
-  window.print();
-}
-// Für Strg+P
-window.addEventListener("beforeprint", takeStamp);
-
-// Papierformat, Ränder und Seitenzahl kennt nur @page
-const pageStyle = document.createElement("style");
-document.head.append(pageStyle);
-watchEffect(() => {
-  const footer = usesPlan.value ? stamp.value : printed.value;
-  pageStyle.textContent = `@page {
-  size: ${paper.value} ${orientation.value};
-  margin: 10mm 10mm 14mm;
-  @bottom-left { content: "${footer}"; font: 9pt Roboto, sans-serif; }
-  @bottom-right {
-    content: "${t("prints.page")} " counter(page) " / " counter(pages);
-    font: 9pt Roboto, sans-serif;
-  }
-}`;
-});
-
-onBeforeUnmount(() => {
-  window.removeEventListener("beforeprint", takeStamp);
-  pageStyle.remove();
-});
 </script>
 
 <style scoped>
 .filter {
   min-width: 220px;
-}
-.paper {
-  width: 100%;
-  font-size: 10pt;
-  line-height: 1.35;
-  color: black;
-}
-.paper.A3 {
-  font-size: 14pt;
-}
-.paper :deep(.q-btn) {
-  display: none;
-}
-.paper :deep(.list) {
-  width: 100%;
-  border-collapse: collapse;
-}
-.paper :deep(.list td),
-.paper :deep(.list th) {
-  padding: 0.35em 0.5em;
-  border-bottom: 1px solid rgb(0 0 0 / 30%);
-  text-align: left;
-  vertical-align: top;
-}
-.paper :deep(.list tr) {
-  break-inside: avoid;
-}
-.tables :deep(.q-card) {
-  break-inside: avoid;
-}
-.tables :deep(table),
-.tables :deep(th),
-.tables :deep(td) {
-  font-size: 1em;
-}
-.tables :deep(.q-card__section) {
-  padding: 0.5em 1em;
-}
-.tables :deep(th),
-.tables :deep(td) {
-  height: auto;
-  padding-block: 0.3em;
-}
-.tables :deep(h2) {
-  font-size: 1.4em;
 }
 .bracket :deep(.tree) {
   min-width: 0;
@@ -382,36 +315,5 @@ onBeforeUnmount(() => {
 }
 .bracket.large {
   font-size: 0.8em;
-}
-@media screen {
-  .paper {
-    overflow-x: auto;
-  }
-  .paper :deep(.sheet),
-  .paper :deep(.report) {
-    box-sizing: content-box;
-    margin: 0 auto 16px;
-    padding: 10mm;
-    background: white;
-    border: 1px solid rgb(0 0 0 / 16%);
-  }
-  .portrait :deep(.sheet),
-  .portrait :deep(.report) {
-    width: 190mm;
-  }
-  .landscape :deep(.sheet) {
-    width: 277mm;
-  }
-  /* Auf dem Bildschirm verkleinert, damit A3 neben A4 gleich breit bleibt */
-  .A3 {
-    zoom: 0.707;
-  }
-  .A3.portrait :deep(.sheet),
-  .A3.portrait :deep(.report) {
-    width: 277mm;
-  }
-  .A3.landscape :deep(.sheet) {
-    width: 400mm;
-  }
 }
 </style>

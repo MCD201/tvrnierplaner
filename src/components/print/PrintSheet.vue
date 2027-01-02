@@ -2,7 +2,7 @@
   <section class="sheet">
     <header>
       <div>
-        <div class="tournament">{{ store.current?.name }}</div>
+        <div class="tournament">{{ name }}</div>
         <h2>{{ title }}</h2>
       </div>
       <div class="stamp numbers">{{ stamp }}</div>
@@ -12,11 +12,11 @@
 </template>
 
 <script setup lang="ts">
-import { useTournamentStore } from "@/stores/tournament";
+import { useCompetition } from "@/composables/useCompetition";
 
 /** Ein Aushang, beginnt beim Drucken auf einer neuen Seite */
 defineProps<{ title: string; stamp: string }>();
-const store = useTournamentStore();
+const { name } = useCompetition();
 </script>
 
 <style scoped>

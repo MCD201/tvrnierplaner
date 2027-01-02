@@ -1,18 +1,17 @@
 import { useQuasar } from "quasar";
 import { useI18n } from "vue-i18n";
 
-import { serializeBackup } from "@/domain/backup";
+import { useCompetition } from "@/composables/useCompetition";
 import {
   backupFileName,
   canWriteFiles,
   downloadFile
 } from "@/services/backup-file";
-import { useTournamentStore } from "@/stores/tournament";
 
 export function useBackup() {
   const $q = useQuasar();
   const { t } = useI18n();
-  const store = useTournamentStore();
+  const { store, name } = useCompetition();
   const automatic = canWriteFiles();
 
   async function attempt(action: () => Promise<void>) {
@@ -23,14 +22,8 @@ export function useBackup() {
     }
   }
 
-  function download() {
-    const tournament = store.current;
-    if (tournament)
-      downloadFile(
-        backupFileName(tournament.name),
-        serializeBackup(tournament)
-      );
-  }
+  const download = () =>
+    downloadFile(backupFileName(name.value), store.fileText());
 
   return {
     /** Ob der Browser die Datei nach jeder Eingabe selbst schreiben kann */
