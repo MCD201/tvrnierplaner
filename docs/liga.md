@@ -1,0 +1,113 @@
+# Konzept Ligabetrieb
+
+Stand: Entwurf 1, noch nichts davon umgesetzt. Ergänzt das [Konzept für Turniere](konzept.md).
+
+- **Entschieden** heißt: so abgesprochen.
+- **Vorschlag** heißt: noch nicht abgesprochen, kann sich ändern.
+
+## 1. Entschieden
+
+| Thema          | Entscheidung                                                                                                      |
+| -------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Spielbetrieb   | Jedes Spiel einzeln, mit Heimteam und Auswärtsteam                                                                |
+| Termine        | Die App plant alle Spiele mit Datum und Uhrzeit                                                                   |
+| Heimspiele     | Jedes Team hat eine oder mehrere feste Zeiten pro Woche, dazu Sperrtermine                                        |
+| Hallen         | Teams können sich eine Halle teilen. Die App verhindert Überschneidungen.                                         |
+| Umfang         | Eine Liga pro Saison, danach wahlweise Play-offs                                                                  |
+| Play-offs      | Ein Spiel, Hin- und Rückspiel oder Serie, alles wählbar                                                           |
+| Nutzung        | Nur die Ligaleitung arbeitet mit der App, auf einem Gerät. Teams bekommen Plan und Tabelle gedruckt oder als PDF. |
+| Schiedsgericht | Läuft außerhalb der App                                                                                           |
+
+**Nicht enthalten:** mehrere Staffeln, Auf- und Abstieg, Spielerlisten, Ergebnismeldung durch Teams, Live-Ansicht im Internet.
+
+## 2. Ablauf aus Sicht der Ligaleitung
+
+1. **Anlegen:** Name, Sportart, erster und letzter Tag der Saison, mit oder ohne Rückrunde.
+2. **Hallen und Teams:** Hallen mit Zahl der Felder erfassen, je Team Halle, Heimzeiten und Sperrtermine.
+3. **Terminplan erstellen:** Die App zeigt vorher, ob die Wochen reichen, und danach, was nicht passt.
+4. **Saison:** Ergebnisse eintragen, Spiele verlegen, Tabelle drucken oder als PDF weitergeben.
+5. **Play-offs:** Nach dem letzten Spiel setzt die App die Teams nach Tabellenplatz ein.
+
+## 3. Terminplan
+
+**Vorschlag.** Ein Spieltag ist eine Kalenderwoche, kein einzelnes Datum. Jedes Spiel liegt auf einer Heimzeit des Heimteams in dieser Woche.
+
+Das gilt immer:
+
+- Ein Spiel liegt auf einer Heimzeit des Heimteams und im Zeitraum der Saison.
+- Kein Spiel liegt auf einem Sperrtermin der Liga, der Halle oder eines der beiden Teams.
+- In einer Halle laufen nie mehr Spiele gleichzeitig, als Felder frei sind.
+- Ein Team spielt höchstens einmal pro Tag.
+
+Das versucht die App so gut wie möglich:
+
+- höchstens ein Spiel pro Team und Woche
+- Heim- und Auswärtsspiele im Wechsel
+- Teams mit gemeinsamer Halle haben in verschiedenen Wochen Heimspiel
+- die Rückrunde beginnt erst nach der Hinrunde
+- freie Wochen verteilen sich über die Saison und dienen als Reserve zum Nachholen
+
+Findet die App für ein Spiel keinen erlaubten Termin, bleibt es offen und steht mit Grund in einer Liste. Sie bricht keine Regel stillschweigend.
+
+So viele Wochen braucht eine Saison mindestens:
+
+| Teams | Nur Hinrunde | Mit Rückrunde |
+| ----- | ------------ | ------------- |
+| 6     | 5            | 10            |
+| 8     | 7            | 14            |
+| 10    | 9            | 18            |
+| 12    | 11           | 22            |
+
+Bei ungerader Zahl ist pro Woche ein Team spielfrei, die Saison dauert so lange wie mit einem Team mehr.
+
+## 4. Während der Saison
+
+**Vorschlag**
+
+- **Verlegen:** Die App schlägt freie Termine vor, die für beide Teams und die Halle passen. Das alte Datum bleibt sichtbar. Alle anderen Spiele behalten ihren Termin.
+- **Nicht angetreten:** Das Spiel wird kampflos gewertet, mit dem Ergebnis aus der Vorlage der Sportart.
+- **Punktabzug:** je Team möglich, mit Begründung unter der Tabelle.
+- **Rückzug eines Teams:** Hat das Team weniger als die Hälfte seiner Spiele bestritten, zählen alle nicht. Sonst bleiben die gespielten, und die offenen werden kampflos gewertet. Die App schlägt das vor, die Leitung entscheidet.
+- **Tabelle:** wie im Turnier nach den Regeln der Sportart, zusätzlich Heim- und Auswärtstabelle und der Stand nach jedem Spieltag.
+
+## 5. Play-offs
+
+**Vorschlag**
+
+- Teilnehmer sind die ersten 2, 4 oder 8 der Tabelle. Der Erste trifft auf den Letzten des Feldes, der Zweite auf den Vorletzten.
+- Die Austragung ist je Runde wählbar, zum Beispiel Halbfinale mit Hin- und Rückspiel und Finale als Serie.
+
+| Austragung             | Heimrecht                                                         | Entscheidung                                                                                                                                     |
+| ---------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Ein Spiel              | besser platziertes Team                                           | Sieg                                                                                                                                             |
+| Hin- und Rückspiel     | Rückspiel beim besser platzierten Team                            | Torsportarten: Summe der Tore. Satzsportarten: Tabellenpunkte beider Spiele. Bei Gleichstand eine Entscheidung im Rückspiel, keine Auswärtstore. |
+| Serie (2 oder 3 Siege) | im Wechsel, erstes und letztes Spiel beim besser platzierten Team | Wer zuerst die nötigen Siege hat. Nicht mehr nötige Spiele entfallen.                                                                            |
+
+Für die Play-offs hält die App am Saisonende Wochen frei. Die genauen Termine entstehen, sobald die Paarungen feststehen.
+
+## 6. Weitergeben
+
+**Vorschlag:** Gesamtspielplan, Plan pro Team, Plan pro Halle, Tabelle mit den letzten Ergebnissen, jeweils als Druck oder PDF. Dazu eine Kalenderdatei pro Team, die sich in die üblichen Kalender auf Handy und Computer einlesen lässt.
+
+## 7. Technik
+
+**Vorschlag:** Eine Liga ist ein eigenes Dokument neben dem Turnier. Der Spielbetrieb unterscheidet sich zu stark, um beides in einem Datenmodell zu führen: Datum statt Spieltag und Feld, Heimrecht, Hallen, kein Schiedsgericht, kein Verzug.
+
+- **Gemeinsam:** Sportarten und Vorlagen, Ergebniseingabe, Tabellenberechnung, Sicherungsdatei, Druck, Rückgängig.
+- **Neu:** Spielpaarungen mit Heimrecht, Terminplaner, Verlegung, Play-off-Duelle.
+- Bestehende Turniere bleiben unverändert. Auf der Startseite wählt man zwischen „Neues Turnier“ und „Neue Liga“.
+
+Weil eine Saison Monate dauert, wird die Sicherungsdatei wichtiger als beim Turnier. Die App erinnert daran, wenn die letzte Sicherung fehlt oder alt ist.
+
+## 8. Etappen
+
+Jede ist für sich benutzbar.
+
+1. **Liga planen und führen:** Anlegen, Hallen, Teams, Heimzeiten, Sperrtermine, Terminplan, Ergebnisse, Tabelle, Druck. _Ab hier für eine Saison brauchbar._
+2. **Saisonbetrieb:** Verlegen mit Terminvorschlägen, kampflose Wertung, Punktabzug, Rückzug, Heim- und Auswärtstabelle, Kalenderdatei.
+3. **Play-offs:** Ein Spiel, Hin- und Rückspiel, Serie.
+
+## 9. Offene Fragen
+
+1. **Erste Liga:** Welche Sportart, wie viele Teams, wann beginnt und endet die Saison? Bis dahin dient Volleyball mit 8 Teams und Rückrunde als Beispiel.
+2. **Spielordnung:** Gibt es für die Liga feste Regeln, etwa zu Rückzug oder Verlegung? Bis dahin gelten die Vorschläge oben.

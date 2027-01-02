@@ -2,6 +2,8 @@
 
 Stand: Entwurf 7, alle vier Etappen sind umgesetzt. Dieses Dokument ist die Arbeitsgrundlage und wird mit jeder Entscheidung angepasst.
 
+Der Ligabetrieb hat ein [eigenes Konzept](liga.md).
+
 - **Entschieden** heißt: so abgesprochen.
 - **Vorschlag** heißt: noch nicht abgesprochen, kann sich ändern.
 
