@@ -217,6 +217,86 @@ export default {
     until: "Stand",
     now: "Aktuell"
   },
+  stats: {
+    heading: "Statistiken",
+    scope:
+      "Aktueller Stand der Hauptrunde, ohne Play-offs. Kampflose Spiele zählen nur bei Siegen und Punkten.",
+    form: {
+      heading: "Form und Serien",
+      caption: "Die letzten Spiele und die längsten Siegesserien",
+      last: "Letzte 5 Spiele",
+      current: "Aktuelle Serie",
+      longest: "Längste Siegesserie",
+      short: { win: "S", draw: "U", loss: "N" },
+      run: {
+        win: "1 Sieg | {count} Siege",
+        draw: "1 Unentschieden | {count} Unentschieden",
+        loss: "1 Niederlage | {count} Niederlagen"
+      },
+      note: "Nach Datum geordnet, das jüngste Spiel steht rechts."
+    },
+    sides: {
+      heading: "Heim und auswärts",
+      caption: "Siegquote und Punkte je Spiel im Vergleich",
+      winRate: "Siegquote",
+      points: "Punkte je Spiel",
+      league:
+        "In der ganzen Liga gewinnt das Heimteam {home} der gespielten Spiele, das Gastteam {away}.",
+      note: "Punktabzüge sind nicht eingerechnet."
+    },
+    attack: {
+      heading: "Angriff und Abwehr",
+      caption: "Durchschnitt erzielt und zugelassen, mit Rangfolge",
+      scored: "Erzielt",
+      conceded: "Zugelassen",
+      diff: "Differenz",
+      perGame: "{unit} je Spiel, ohne Verlängerung und Entscheidung.",
+      perSet: "{unit} je Satz."
+    },
+    strength: {
+      heading: "Stärke und Restprogramm",
+      caption: "Geschätzte Stärke und wie schwer die restlichen Gegner sind",
+      rating: "Stärke",
+      open: "Offene Spiele",
+      openHome: "davon heim",
+      opponents: "Stärke der Gegner",
+      note: "Stärke: geschätzte Chance, gegen ein mittelstarkes Team zu gewinnen, ohne Heimvorteil. Ein Unentschieden zählt halb. Die letzte Spalte ist der Durchschnitt der restlichen Gegner, ein hoher Wert bedeutet ein schweres Restprogramm."
+    },
+    course: {
+      heading: "Verlauf der Plätze",
+      caption: "Tabellenplatz nach jedem Spieltag",
+      place: "Platz {n}",
+      after: "nach Spieltag {n}",
+      asTable: "Als Tabelle zeigen",
+      label: "{team}, Plätze nach jedem Spieltag: {places}",
+      note: "Ein Klick auf einen Namen oder eine Linie hebt das Team hervor. Nachgeholte Spiele zählen zu ihrem ursprünglichen Spieltag, Punktabzüge von Anfang an.",
+      printNote:
+        "Oben ist Platz 1, von links nach rechts folgen die Spieltage. Grau sind die übrigen Teams."
+    },
+    cross: {
+      heading: "Kreuztabelle",
+      caption: "Alle Ergebnisse auf einen Blick",
+      corner: "Heim / Gast",
+      note: "Zeile: Heimteam, Spalte: Gastteam, Nummern nach Tabellenplatz. Heimsiege sind fett. Ein * steht für kampflos."
+    },
+    records: {
+      heading: "Rekorde",
+      caption: "Höchster Sieg, knappster Sieg und mehr",
+      highest: "Höchster Sieg",
+      closest: "Knappster Sieg",
+      most: "Meiste {unit} in einem Spiel: {total}",
+      more: "und ein weiteres Spiel | und {count} weitere Spiele"
+    },
+    spread: {
+      heading: "Verteilung der Ergebnisse",
+      caption: "Wie oft welches Ergebnis vorkam",
+      home: "Heimsieg",
+      draw: "Unentschieden",
+      away: "Auswärtssieg",
+      forfeits:
+        "Ein kampfloses Spiel ist nicht mitgezählt. | {count} kampflose Spiele sind nicht mitgezählt."
+    }
+  },
   chances: {
     column: "Play-offs",
     title: "Wahrscheinlichkeit, in die Play-offs zu kommen",
@@ -292,6 +372,7 @@ export default {
     withChances: "Mit Wahrscheinlichkeit für die Play-offs",
     withSides: "Mit Heim- und Auswärtstabelle",
     plan: "Spielplan",
+    stats: "Statistik",
     playoffs: "Play-offs",
     teams: "Plan pro Team",
     venues: "Plan pro Halle",

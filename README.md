@@ -4,7 +4,7 @@ Turnierplaner für mehrere Sportarten, zuerst für Volleyball. Was die App könn
 
 Umgesetzt sind alle vier Etappen des Konzepts: Teams, Auslosung, Zeitplan mit pfeifenden Teams, Ergebnisse, Tabellen, K.-o.-Runde, Endstand, Aushang mit Spielberichten und Regelblatt, Sicherungsdatei, Offline-Betrieb, Umplanen bei Verzug und Feldausfall, Ausfall von Teams und eine Anzeige für den Beamer. Dazu kommen das Schweizer System, eine Trostrunde, beste Gruppendritte und Vorlagen für neun Sportarten.
 
-Der Ligabetrieb ist umgesetzt: Saison, Hallen, Teams mit Heimzeiten und Sperrterminen, Terminplan, Ergebnisse, Tabelle und Druck, dazu Verlegungen mit Terminvorschlägen, kampflose Wertung, Punktabzug, Rückzug, Kalenderdateien und Play-offs.
+Der Ligabetrieb ist umgesetzt: Saison, Hallen, Teams mit Heimzeiten und Sperrterminen, Terminplan, Ergebnisse, Tabelle und Druck, dazu Verlegungen mit Terminvorschlägen, kampflose Wertung, Punktabzug, Rückzug, Kalenderdateien, Play-offs und Statistiken.
 
 ## Einrichten und starten
 

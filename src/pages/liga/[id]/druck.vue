@@ -37,6 +37,13 @@
             @click="sheets?.print()"
           />
         </div>
+        <q-option-group
+          v-if="kind === 'stats'"
+          v-model="sections"
+          type="checkbox"
+          inline
+          :options="sectionOptions"
+        />
         <div class="text-caption text-grey-8">
           {{ t("league.prints.pdfHint") }}
         </div>
@@ -123,6 +130,21 @@
           </div>
         </section>
       </PrintSheet>
+      <PrintSheet
+        v-else-if="kind === 'stats'"
+        :title="documentName"
+        :stamp="printed"
+      >
+        <p>{{ t("league.stats.scope") }}</p>
+        <section
+          v-for="section in printedSections"
+          :key="section"
+          class="block"
+        >
+          <h3>{{ t(`league.stats.${section}.heading`) }}</h3>
+          <LeagueStat :section="section" :league="league" print />
+        </section>
+      </PrintSheet>
       <PrintSheet v-else :title="documentName" :stamp="printed">
         <div class="tables">
           <GroupTable
@@ -162,6 +184,7 @@ import GroupTable from "@/components/GroupTable.vue";
 import CalendarCard from "@/components/league/CalendarCard.vue";
 import NeedsLeaguePlan from "@/components/league/NeedsLeaguePlan.vue";
 import PrintFixtures from "@/components/league/PrintFixtures.vue";
+import LeagueStat from "@/components/league/stats/LeagueStat.vue";
 import TeamFilter from "@/components/league/TeamFilter.vue";
 import PrintPaper from "@/components/print/PrintPaper.vue";
 import PrintSheet from "@/components/print/PrintSheet.vue";
@@ -171,6 +194,11 @@ import { hasChances } from "@/domain/league/chances";
 import { leagueProblems, venueOf } from "@/domain/league/check";
 import type { Fixture } from "@/domain/league/types";
 import { allFixtures, playoffRounds } from "@/domain/league/playoffs";
+import {
+  hasStats,
+  STAT_SECTIONS,
+  type StatSection
+} from "@/domain/league/stats";
 import { statusOf } from "@/domain/league/status";
 import {
   byDate,
@@ -194,15 +222,35 @@ const {
 } = useLeagueLabels();
 const league = computed(() => store.current);
 
-const KINDS = ["plan", "teams", "venues", "table", "playoffs"] as const;
+const KINDS = [
+  "plan",
+  "teams",
+  "venues",
+  "table",
+  "playoffs",
+  "stats"
+] as const;
 const kind = ref<(typeof KINDS)[number]>("plan");
 const playoffs = computed(() =>
   league.value ? playoffRounds(league.value) : []
 );
 const kinds = computed(() =>
-  KINDS.filter(value => value !== "playoffs" || playoffs.value.length > 0).map(
-    value => ({ value, label: t(`league.prints.${value}`) })
-  )
+  KINDS.filter(value => {
+    if (value === "playoffs") return playoffs.value.length > 0;
+    return value !== "stats" || (!!league.value && hasStats(league.value));
+  }).map(value => ({ value, label: t(`league.prints.${value}`) }))
+);
+const sections = ref<StatSection[]>([...STAT_SECTIONS]);
+const sectionOptions = STAT_SECTIONS.map(value => ({
+  value,
+  label: t(`league.stats.${value}.heading`)
+}));
+const printedSections = computed(() =>
+  STAT_SECTIONS.filter(section => sections.value.includes(section))
+);
+/** Zeigt Ergebnisse statt Termine und braucht deshalb keine Nummer */
+const isStand = computed(
+  () => kind.value === "table" || kind.value === "stats"
 );
 const documentName = computed(() => t(`league.prints.${kind.value}`));
 const paper = ref<"A4" | "A3">("A4");
@@ -265,16 +313,14 @@ const next = computed(() =>
 
 const hasProblems = computed(
   () =>
-    !!league.value &&
-    kind.value !== "table" &&
-    leagueProblems(league.value).length > 0
+    !!league.value && !isStand.value && leagueProblems(league.value).length > 0
 );
 
 const date = (iso: string) =>
   d(new Date(iso), { dateStyle: "short", timeStyle: "short" });
 const printed = computed(() => t("prints.printed", { date: date(now.value) }));
 const stamp = computed(() => {
-  if (kind.value === "table" || !league.value) return printed.value;
+  if (isStand.value || !league.value) return printed.value;
   const { revision, printedAt } = nextLeagueNotice(league.value, now.value);
   return t("prints.revision", { n: revision, date: date(printedAt) });
 });
@@ -282,7 +328,7 @@ const stamp = computed(() => {
 /** Erst beim Drucken wird die angezeigte Nummer vergeben */
 function takeStamp() {
   now.value = new Date().toISOString();
-  if (league.value && kind.value !== "table")
+  if (league.value && !isStand.value)
     store.setNotice(nextLeagueNotice(league.value, now.value));
 }
 </script>

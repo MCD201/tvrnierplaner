@@ -42,6 +42,7 @@
       :chance-text="chances ? chanceText : undefined"
       @lot="teamIds => (tie = teamIds)"
     />
+    <LeagueStats v-if="hasStats(store.current)" :league="store.current" />
     <LotDialog :team-ids="tie" @close="tie = null" @save="saveLot" />
     <PenaltyDialog v-model="penalizing" />
   </div>
@@ -54,9 +55,11 @@ import { useI18n } from "vue-i18n";
 import GroupTable from "@/components/GroupTable.vue";
 import NeedsLeaguePlan from "@/components/league/NeedsLeaguePlan.vue";
 import PenaltyDialog from "@/components/league/PenaltyDialog.vue";
+import LeagueStats from "@/components/league/stats/LeagueStats.vue";
 import LotDialog from "@/components/LotDialog.vue";
 import { useChances } from "@/composables/useChances";
 import { useLeagueLabels } from "@/composables/useLeagueLabels";
+import { hasStats } from "@/domain/league/stats";
 import { statusOf } from "@/domain/league/status";
 import { leagueTable } from "@/domain/league/view";
 import { lotKey } from "@/domain/table";

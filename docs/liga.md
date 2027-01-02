@@ -113,6 +113,23 @@ Sind Play-offs eingeschaltet, zeigt die Tabelle ab dem ersten Ergebnis, wie wahr
 - **0 % und 100 %** stehen nur da, wenn es nach Punkten feststeht. Die Prüfung ist vorsichtig und erkennt manche Entscheidung erst etwas später.
 - **Grenzen:** Ausfälle, Formschwankungen oder neue Spieler kennt die App nicht.
 
+### Statistiken unter der Tabelle
+
+Ab dem ersten gespielten Spiel gibt es aufklappbare Statistiken, im Druck als eigene Druckart mit wählbaren Bereichen. Sie gelten immer für den aktuellen Stand der Hauptrunde, ohne Play-offs.
+
+| Bereich                   | Inhalt                                                                          |
+| ------------------------- | ------------------------------------------------------------------------------- |
+| Form und Serien           | Letzte 5 Spiele nach Datum, aktuelle Serie, längste Siegesserie                 |
+| Heim und auswärts         | Siegquote und Punkte je Spiel, dazu der Anteil der Heimsiege in der Liga        |
+| Angriff und Abwehr        | Tore je Spiel, bei Satzsportarten Bälle je Satz, mit Rangfolge                  |
+| Stärke und Restprogramm   | Chance gegen ein mittelstarkes Team, offene Spiele, mittlere Stärke der Gegner  |
+| Verlauf der Plätze        | Platz nach jedem Spieltag als Diagramm oder Tabelle, ein Team ist hervorgehoben |
+| Kreuztabelle              | Alle Ergebnisse, Heimteams in den Zeilen                                        |
+| Rekorde                   | Höchster und knappster Sieg, meiste Tore oder Bälle                             |
+| Verteilung der Ergebnisse | Heimsiege, Auswärtssiege, Unentschieden und Satzergebnisse                      |
+
+Kampflose Spiele zählen bei Siegen, Serien und Punkten wie in der Tabelle. Bei Toren, Bällen, Stärke, Rekorden und Verteilung zählen sie nicht, denn dort würden erfundene Ergebnisse das Bild verfälschen.
+
 ## 6. Weitergeben
 
 **Vorschlag:** Gesamtspielplan, Plan pro Team, Plan pro Halle, Tabelle mit den letzten Ergebnissen, jeweils als Druck oder PDF. Dazu eine Kalenderdatei pro Team, die sich in die üblichen Kalender auf Handy und Computer einlesen lässt. Sie ist ein fester Stand: Nach einer Verlegung braucht es eine neue Datei.

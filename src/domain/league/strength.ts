@@ -16,6 +16,11 @@ import type { Fixture, League } from "./types";
  * Unsicherheit. Jedes Ergebnis verschiebt die Schätzung und macht sie sicherer.
  */
 export interface Strength {
+  /**
+   * Chance gegen ein mittelstarkes Team auf neutralem Platz, 0 bis 1. Ein
+   * Unentschieden zählt halb.
+   */
+  rating: (teamId: string) => number;
   /** Zieht eine mögliche Stärke je Team, passend zur Unsicherheit */
   draw(rng: Rng): {
     /** Anteil der Treffer, die das Heimteam erzielt */
@@ -147,7 +152,19 @@ export function estimateStrength(l: League): Strength {
     if (Math.max(...change.map(Math.abs)) < 1e-8) break;
   }
 
+  const active = l.teams.filter(team => !l.withdrawals[team.id]);
+  const middle = average(active.map(team => value[index.get(team.id)!]!));
+  /** Auf n Gewinnsätze gespielt ist dasselbe wie die Mehrheit aus 2n - 1 */
+  const parts =
+    l.mode.kind === "bestOf"
+      ? 2 * l.mode.sets - 1
+      : isGoals
+        ? Math.max(1, Math.round(typical))
+        : l.mode.sets;
+
   return {
+    rating: teamId =>
+      majority(parts, logistic(value[index.get(teamId)!]! - middle)),
     draw(rng) {
       const noise = backward(
         lower,
@@ -173,5 +190,19 @@ export function estimateStrength(l: League): Strength {
   };
 }
 
+/** Wahrscheinlichkeit, mehr als die Hälfte zu gewinnen, genau die Hälfte zählt halb */
+function majority(parts: number, share: number): number {
+  let sum = 0;
+  let logCount = 0;
+  for (let won = 0; won <= parts; won++) {
+    if (won > 0) logCount += Math.log((parts - won + 1) / won);
+    const chance = Math.exp(
+      logCount + won * Math.log(share) + (parts - won) * Math.log(1 - share)
+    );
+    sum += chance * (won * 2 > parts ? 1 : won * 2 === parts ? 0.5 : 0);
+  }
+  return sum;
+}
+
 const average = (values: number[]) =>
-  values.reduce((a, b) => a + b, 0) / values.length;
+  values.reduce((a, b) => a + b, 0) / Math.max(1, values.length);
