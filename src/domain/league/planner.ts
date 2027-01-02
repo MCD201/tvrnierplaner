@@ -1,6 +1,7 @@
 import { shuffle, type Rng } from "../draw";
 import { dayNumber, isBlocked, isoDate, weekdayOf, weekOf } from "./dates";
 import { pairings, roundCount } from "./fixtures";
+import { regularEnd } from "./playoffs";
 import type { Appointment, Fixture, League } from "./types";
 
 /**
@@ -46,7 +47,7 @@ interface Game {
 
 function homeSlots(l: League): Slot[][] {
   const first = dayNumber(l.from!);
-  const last = dayNumber(l.to!);
+  const last = dayNumber(regularEnd(l)!);
   const firstWeek = weekOf(first);
   return l.teams.map(team => {
     const venue = l.venues.find(v => v.id === team.venueId);

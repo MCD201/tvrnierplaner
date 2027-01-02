@@ -33,6 +33,14 @@ export default defineRouter((/* { store, ssrContext } */) => {
     history: createHistory(import.meta.env.QUASAR_VUE_ROUTER_BASE)
   });
 
+  // Felder übernehmen beim Verlassen, und Quasar meldet das erst einen Moment
+  // später. Ohne Warten ginge eine Eingabe direkt vor dem Seitenwechsel verloren.
+  Router.beforeEach(async () => {
+    const field = globalThis.document?.activeElement;
+    if (field?.matches("input, textarea")) (field as HTMLElement).blur();
+    await new Promise(resolve => setTimeout(resolve));
+  });
+
   // enable HMR for it
   if (import.meta.hot) {
     handleHotUpdate(Router);

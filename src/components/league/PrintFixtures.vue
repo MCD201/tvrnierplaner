@@ -31,6 +31,11 @@
             {{ teamName(fixture.home) }} {{ t("match.versus") }}
             {{ teamName(fixture.away) }}
           </template>
+          <div v-if="fixture.playoff" class="small">
+            {{
+              [roundName(fixture), gameName(fixture)].filter(Boolean).join(", ")
+            }}
+          </div>
           <div v-if="movedNote(fixture)" class="small">
             {{ movedNote(fixture) }}
           </div>
@@ -59,6 +64,8 @@ const {
   longDate,
   timeName,
   venueName,
+  roundName,
+  gameName,
   scoreOf,
   noteOf,
   movedNote,

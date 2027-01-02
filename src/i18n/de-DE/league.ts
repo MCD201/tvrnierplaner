@@ -15,6 +15,7 @@ export default {
     schedule: "Terminplan",
     matches: "Spiele",
     table: "Tabelle",
+    playoffs: "Play-offs",
     prints: "Druck"
   },
   season: {
@@ -87,6 +88,8 @@ export default {
     tooFewTeams: "Es braucht mindestens zwei Teams.",
     noSeason: "Erster und letzter Tag der Saison fehlen.",
     badSeason: "Der letzte Tag der Saison liegt vor dem ersten.",
+    noRoom:
+      "Die Play-offs brauchen mehr Wochen, als die Saison hat. Verlängere die Saison oder ändere die Play-offs.",
     longSeason: "Die Saison ist länger als 400 Tage. Stimmt die Jahreszahl?",
     sameName: "Name doppelt vergeben: {teams}",
     noVenue: "Halle fehlt: {teams}",
@@ -132,6 +135,8 @@ export default {
     of: "Spiel {n}, {home} gegen {away}: {text}",
     noDate:
       "Kein Termin gefunden. Von {total} Heimzeiten sind {blocked} gesperrt und {taken} belegt.",
+    noPlayoffDate:
+      "Kein Termin gefunden. Verlängere die Saison auf der Seite „Liga und Teams“ oder trage den Termin von Hand ein.",
     noDateFree: "Hat noch keinen Termin.",
     outsideSeason: "Liegt außerhalb der Saison.",
     leagueBlocked: "Liegt in einer spielfreien Zeit der Liga.",
@@ -139,6 +144,8 @@ export default {
     homeBlocked: "Das Heimteam ist gesperrt.",
     awayBlocked: "Das Auswärtsteam ist gesperrt.",
     sameDay: "Eines der Teams spielt an diesem Tag schon.",
+    wrongOrder:
+      "Liegt vor einem früheren oder nach einem späteren Play-off-Spiel.",
     venueFull: "Die Halle ist zu dieser Zeit belegt."
   },
   appointment: {
@@ -192,7 +199,7 @@ export default {
     },
     suggested: "(Vorschlag)",
     effect:
-      "Das Team steht danach am Ende der Tabelle. Seine offenen Termine werden frei.",
+      "Das Team steht danach am Ende der Tabelle. Seine offenen Termine werden frei. In den Play-offs kommt sein Gegner weiter.",
     confirm: "Rückzug eintragen",
     reinstate: "Rückzug aufheben",
     out: "zurückgezogen"
@@ -210,6 +217,62 @@ export default {
     until: "Stand",
     now: "Aktuell"
   },
+  playoffs: {
+    enable: "Nach der Hauptrunde Play-offs spielen",
+    size: "Teilnehmer",
+    teams: "{n} Teams",
+    rounds: ["Finale", "Halbfinale", "Viertelfinale"],
+    winnerOf: ["", "Sieger Halbfinale {n}", "Sieger Viertelfinale {n}"],
+    formats: {
+      single: "Ein Spiel",
+      twoLegs: "Hin- und Rückspiel",
+      bestOf3: "Serie, 2 Siege nötig",
+      bestOf5: "Serie, 3 Siege nötig"
+    },
+    homeHint:
+      "Das besser platzierte Team hat Heimrecht: im einzelnen Spiel, im Rückspiel und im ersten und letzten Spiel einer Serie.",
+    weeks: "die letzte Woche | die letzten {n} Wochen",
+    reserved:
+      "Der Terminplan hält dafür {weeks} der Saison frei, vom {from} bis {to}.",
+    overlap:
+      "In dieser Zeit liegen schon Spiele der Hauptrunde. Verlängere die Saison auf der Seite „Liga und Teams“, oder erstelle den Terminplan neu, solange es keine Ergebnisse gibt.",
+    pairs: "Erste Runde",
+    noResults:
+      "Die Paarungen ergeben sich aus der Tabelle. Dafür fehlen noch Ergebnisse.",
+    preview:
+      "Nach heutigem Stand, ein Spiel der Hauptrunde ist noch offen. | Nach heutigem Stand, {n} Spiele der Hauptrunde sind noch offen.",
+    ready: "Die Hauptrunde ist gespielt, die Teilnehmer stehen fest.",
+    openTie:
+      "Unter den Teilnehmern steht es noch gleich, ein Spiel der Hauptrunde ist offen. | Unter den Teilnehmern steht es noch gleich, {n} Spiele der Hauptrunde sind offen.",
+    tie: "Unter den Teilnehmern steht es gleich. Trage zuerst auf der Seite „Tabelle“ das Los ein.",
+    tooFewTeams: "Für diese Größe sind nicht genug Teams in der Liga.",
+    start: "Play-offs starten",
+    startTitle: "Play-offs jetzt starten?",
+    startOpen:
+      "Ein Spiel der Hauptrunde ist noch offen. Die Teilnehmer werden nach der heutigen Tabelle festgelegt. | {n} Spiele der Hauptrunde sind noch offen. Die Teilnehmer werden nach der heutigen Tabelle festgelegt.",
+    changed:
+      "Nach der heutigen Tabelle wären andere Teams oder Plätze dabei als beim Start der Play-offs. Die Paarungen bleiben, bis du die Play-offs zurücksetzt und neu startest.",
+    champion: "{team} gewinnt die Play-offs",
+    leg: { first: "Hinspiel", second: "Rückspiel" },
+    game: "{n}. Spiel",
+    ifNeeded: "{game}, falls nötig",
+    enter: "Ergebnis",
+    unit: { wins: "Siege", total: "gesamt", points: "Tabellenpunkte" },
+    tied: "Nach Hin- und Rückspiel steht es gleich. Es braucht eine Entscheidung im Rückspiel.",
+    decided: "Entscheidung im Rückspiel: {score} für {team}",
+    enterDecider: "Entscheidung eintragen",
+    changeDecider: "Ändern",
+    deciderTitle: "Entscheidung im Rückspiel",
+    deciderHint:
+      "Zum Beispiel Verlängerung, Siebenmeterschießen oder ein zusätzlicher Satz. Das Ergebnis des Rückspiels bleibt unverändert.",
+    deciderTied: "Die Entscheidung darf nicht gleich ausgehen.",
+    reset: "Play-offs zurücksetzen",
+    resetTitle: "Play-offs zurücksetzen?",
+    resetText:
+      "Alle Paarungen, Termine und Ergebnisse der Play-offs werden entfernt. Mit „Rückgängig“ kommen sie zurück.",
+    refused:
+      "Nicht gespeichert: Dadurch würden in der nächsten Runde andere Teams antreten, dort gibt es aber schon Ergebnisse. Lösche zuerst diese."
+  },
   calendar: {
     heading: "Kalenderdatei",
     hint: "Die Spiele zum Einlesen in den Kalender auf Handy oder Computer. Nach einer Verlegung eine neue Datei weitergeben. Spiele ohne Termin fehlen darin.",
@@ -220,6 +283,7 @@ export default {
   prints: {
     withSides: "Mit Heim- und Auswärtstabelle",
     plan: "Spielplan",
+    playoffs: "Play-offs",
     teams: "Plan pro Team",
     venues: "Plan pro Halle",
     table: "Tabelle",

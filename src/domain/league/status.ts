@@ -21,7 +21,11 @@ export type FixtureStatus =
 
 export function statusOf(l: League, fixture: Fixture): FixtureStatus {
   const { id, home, away } = fixture;
-  const gone = [l.withdrawals[home], l.withdrawals[away]];
+  if (fixture.playoff?.cancelled) return { kind: "void", result: null };
+  // In den Play-offs entscheidet ein Rückzug das ganze Duell, siehe playoffs.ts
+  const gone = fixture.playoff
+    ? []
+    : [l.withdrawals[home], l.withdrawals[away]];
   if (gone.includes("void")) return { kind: "void", result: null };
   const forfeit = (winner: string, byWithdrawal: boolean): FixtureStatus => ({
     kind: "forfeit",

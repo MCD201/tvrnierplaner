@@ -61,6 +61,7 @@ declare module 'vue-router/auto-routes' {
       { id: ParamValue<false> },
       | '/liga/[id]/'
       | '/liga/[id]/druck'
+      | '/liga/[id]/playoffs'
       | '/liga/[id]/regeln'
       | '/liga/[id]/spiele'
       | '/liga/[id]/tabelle'
@@ -76,6 +77,13 @@ declare module 'vue-router/auto-routes' {
     '/liga/[id]/druck': RouteRecordInfo<
       '/liga/[id]/druck',
       '/liga/:id/druck',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
+    '/liga/[id]/playoffs': RouteRecordInfo<
+      '/liga/[id]/playoffs',
+      '/liga/:id/playoffs',
       { id: ParamValue<true> },
       { id: ParamValue<false> },
       | never
@@ -220,6 +228,7 @@ declare module 'vue-router/auto-routes' {
         | '/liga/[id]'
         | '/liga/[id]/'
         | '/liga/[id]/druck'
+        | '/liga/[id]/playoffs'
         | '/liga/[id]/regeln'
         | '/liga/[id]/spiele'
         | '/liga/[id]/tabelle'
@@ -240,6 +249,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/liga/[id]/druck.vue': {
       routes:
         | '/liga/[id]/druck'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/liga/[id]/playoffs.vue': {
+      routes:
+        | '/liga/[id]/playoffs'
       views:
         | never
       pathParamNames:

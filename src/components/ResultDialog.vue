@@ -1,5 +1,7 @@
 <template>
+  <!-- Ohne no-refocus öffnet das Loslassen der Entertaste das Spiel gleich wieder -->
   <q-dialog
+    no-refocus
     :model-value="matchId !== null"
     transition-duration="120"
     @update:model-value="emit('close')"

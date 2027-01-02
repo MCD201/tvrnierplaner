@@ -1,6 +1,6 @@
 # Konzept Ligabetrieb
 
-Stand: Entwurf 3, Etappen 1 und 2 sind umgesetzt. Ergänzt das [Konzept für Turniere](konzept.md).
+Stand: Entwurf 4, alle drei Etappen sind umgesetzt. Ergänzt das [Konzept für Turniere](konzept.md).
 
 - **Entschieden** heißt: so abgesprochen.
 - **Vorschlag** heißt: noch nicht abgesprochen, kann sich ändern.
@@ -88,10 +88,8 @@ Beim Mannschaftskampf trägt man nur das Gesamtergebnis ein, zum Beispiel 9:5.
 
 ## 5. Play-offs
 
-**Vorschlag**
-
-- Teilnehmer sind die ersten 2, 4 oder 8 der Tabelle. Der Erste trifft auf den Letzten des Feldes, der Zweite auf den Vorletzten.
-- Die Austragung ist je Runde wählbar, zum Beispiel Halbfinale mit Hin- und Rückspiel und Finale als Serie.
+- Teilnehmer sind die ersten 2, 4 oder 8 der Tabelle. Der Erste trifft auf den Letzten des Feldes, der Zweite auf den Vorletzten. Zurückgezogene Teams rücken nicht mit ein.
+- Die Austragung ist je Runde wählbar, zum Beispiel Halbfinale mit Hin- und Rückspiel und Finale als Serie. Ein Spiel um Platz 3 gibt es nicht.
 
 | Austragung             | Heimrecht                                                         | Entscheidung                                                                                                                                     |
 | ---------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -99,7 +97,11 @@ Beim Mannschaftskampf trägt man nur das Gesamtergebnis ein, zum Beispiel 9:5.
 | Hin- und Rückspiel     | Rückspiel beim besser platzierten Team                            | Torsportarten: Summe der Tore. Satzsportarten: Tabellenpunkte beider Spiele. Bei Gleichstand eine Entscheidung im Rückspiel, keine Auswärtstore. |
 | Serie (2 oder 3 Siege) | im Wechsel, erstes und letztes Spiel beim besser platzierten Team | Wer zuerst die nötigen Siege hat. Nicht mehr nötige Spiele entfallen.                                                                            |
 
-Für die Play-offs hält die App am Saisonende Wochen frei. Die genauen Termine entstehen, sobald die Paarungen feststehen.
+Wer vor dem Terminplan Play-offs einschaltet, bekommt dafür am Saisonende Wochen frei gehalten, eine je möglichem Spiel. Die genauen Termine entstehen, sobald eine Paarung feststeht: der nächste freie Heimtermin nach der vorigen Runde, möglichst mit zwei freien Tagen. Spiele, die nur vielleicht nötig sind, bekommen ebenfalls einen Termin und entfallen, wenn das Duell vorher entschieden ist.
+
+- **Beginn:** Die Leitung startet die Play-offs. Die Setzliste steht danach fest. Ändert sich die Tabelle noch, weist die App darauf hin.
+- **Korrekturen:** Ein Ergebnis lässt sich ändern, solange dadurch keine gespielte nächste Runde ungültig wird.
+- **Rückzug:** Der Gegner kommt weiter, schon entschiedene Duelle bleiben.
 
 ## 6. Weitergeben
 
@@ -121,7 +123,7 @@ Jede ist für sich benutzbar.
 
 1. **Liga planen und führen (umgesetzt):** Anlegen, Hallen, Teams, Heimzeiten, Sperrtermine, Terminplan, Ergebnisse, Tabelle, Druck. _Ab hier für eine Saison brauchbar._
 2. **Saisonbetrieb (umgesetzt):** Verlegen mit Terminvorschlägen, kampflose Wertung, Punktabzug, Rückzug, Heim- und Auswärtstabelle, Kalenderdatei.
-3. **Play-offs:** Ein Spiel, Hin- und Rückspiel, Serie.
+3. **Play-offs (umgesetzt):** Ein Spiel, Hin- und Rückspiel, Serie.
 
 ## 9. Offene Fragen
 

@@ -163,7 +163,7 @@ import { useLeagueStore } from "@/stores/league";
 const { t, n } = useI18n();
 const store = useLeagueStore();
 const confirm = useConfirm();
-const { teamName, teamList, longDate, problemText } = useLeagueLabels();
+const { teamList, longDate, problemLine } = useLeagueLabels();
 
 const league = computed(() => store.current);
 const working = ref(false);
@@ -198,22 +198,12 @@ const facts = computed(() => {
   ] as const;
 });
 
+/** Spiele der Play-offs prüft die eigene Seite */
 const found = computed(() =>
-  league.value ? leagueProblems(league.value) : []
+  league.value ? leagueProblems({ ...league.value, playoffs: null }) : []
 );
 const flagged = computed(() => new Set(found.value.map(p => p.fixtureId)));
-const problems = computed(() => {
-  const byId = new Map(league.value?.fixtures?.map(f => [f.id, f]));
-  return found.value.map(problem => {
-    const { number, home, away } = byId.get(problem.fixtureId)!;
-    return t("league.problem.of", {
-      n: number,
-      home: teamName(home),
-      away: teamName(away),
-      text: problemText(problem)
-    });
-  });
-});
+const problems = computed(() => found.value.map(problemLine));
 
 const visible = computed(() =>
   (league.value?.fixtures ?? []).filter(

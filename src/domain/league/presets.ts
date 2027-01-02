@@ -97,6 +97,7 @@ export function createLeague(
     forfeits: {},
     penalties: [],
     withdrawals: {},
+    playoffs: null,
     lots: {},
     notice: emptyNotice(),
     createdAt: now,

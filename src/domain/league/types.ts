@@ -2,6 +2,7 @@ import type {
   MatchResult,
   Notice,
   PlayMode,
+  SetScore,
   Sport,
   TableRules
 } from "../types";
@@ -11,7 +12,7 @@ import type {
  * der Terminplan. Tabelle und Hinweise werden immer daraus berechnet.
  */
 
-export const LEAGUE_VERSION = 2;
+export const LEAGUE_VERSION = 3;
 export const MAX_LEAGUE_TEAMS = 24;
 
 /** Erster und letzter Tag, beide eingeschlossen, als JJJJ-MM-TT */
@@ -51,6 +52,35 @@ export interface Fixture {
   round: number;
   home: string;
   away: string;
+  /** Nur bei Spielen der Play-offs, die werden berechnet und nicht gespeichert */
+  playoff?: {
+    duelId: string;
+    /** Spiel innerhalb des Duells, ab 1 gezählt */
+    game: number;
+    format: PlayoffFormat;
+    /** Findet nur statt, wenn die Serie so lange dauert */
+    conditional: boolean;
+    /** Das Duell ist vorher entschieden */
+    cancelled: boolean;
+  };
+}
+
+export const PLAYOFF_FORMATS = [
+  "single",
+  "twoLegs",
+  "bestOf3",
+  "bestOf5"
+] as const;
+export type PlayoffFormat = (typeof PLAYOFF_FORMATS)[number];
+
+export interface Playoffs {
+  size: 2 | 4 | 8;
+  /** Austragung je Runde, das Finale zuletzt */
+  formats: PlayoffFormat[];
+  /** Teilnehmer nach Tabellenplatz, null vor dem Beginn */
+  seeds: string[] | null;
+  /** Entscheidung nach Gleichstand aus Hin- und Rückspiel, je Duell */
+  deciders: Record<string, SetScore>;
 }
 
 export interface Appointment {
@@ -102,6 +132,8 @@ export interface League {
   penalties: Penalty[];
   /** Schlüssel ist die ID des zurückgezogenen Teams */
   withdrawals: Record<string, Withdrawal>;
+  /** null: ohne Play-offs */
+  playoffs: Playoffs | null;
   /** Losentscheide wie im Turnier */
   lots: Record<string, string[]>;
   notice: Notice;

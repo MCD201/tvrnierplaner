@@ -1,5 +1,7 @@
 <template>
+  <!-- Ohne no-refocus öffnet das Loslassen der Entertaste das Spiel gleich wieder -->
   <q-dialog
+    no-refocus
     :model-value="fixture !== null"
     transition-duration="120"
     @update:model-value="emit('close')"
@@ -9,10 +11,10 @@
       style="width: 680px; max-width: 95vw"
     >
       <ScoreForm
-        :title="`${t('match.number', { n: fixture.number })} · ${t('league.schedule.round', { n: fixture.round })}`"
+        :title="`${t('match.number', { n: fixture.number })} · ${roundName(fixture)}`"
         :names="[teamName(fixture.home), teamName(fixture.away)]"
         :mode="store.current.mode"
-        :must-decide="needsDecider(store.current.mode)"
+        :must-decide="mustDecide(store.current, fixture)"
         :stored="store.current.results[fixture.id]?.sets ?? []"
         @save="save"
         @remove="remove"
@@ -64,7 +66,7 @@ import ScoreForm from "@/components/ScoreForm.vue";
 import { useLeagueLabels } from "@/composables/useLeagueLabels";
 import { statusOf } from "@/domain/league/status";
 import type { Fixture } from "@/domain/league/types";
-import { needsDecider } from "@/domain/league/view";
+import { mustDecide } from "@/domain/league/playoffs";
 import type { SetScore } from "@/domain/types";
 import { useLeagueStore } from "@/stores/league";
 
@@ -72,7 +74,7 @@ const { fixture } = defineProps<{ fixture: Fixture | null }>();
 const emit = defineEmits<{ close: [] }>();
 const { t } = useI18n();
 const store = useLeagueStore();
-const { teamName, scoreOf } = useLeagueLabels();
+const { teamName, scoreOf, roundName } = useLeagueLabels();
 
 const status = computed(
   () => store.current && fixture && statusOf(store.current, fixture)

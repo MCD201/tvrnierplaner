@@ -78,6 +78,45 @@
           <PrintFixtures :fixtures="fixtures" hide-venue />
         </PrintSheet>
       </template>
+      <PrintSheet
+        v-else-if="kind === 'playoffs'"
+        :title="documentName"
+        :stamp="stamp"
+      >
+        <section v-for="(duels, r) in playoffs" :key="r">
+          <h3>{{ playoffRoundName(playoffs.length - 1 - r) }}</h3>
+          <div v-for="duel in duels" :key="duel.id" class="block">
+            <p class="duel">
+              <span
+                v-for="(id, side) in duel.teams"
+                :key="side"
+                :class="{
+                  winner: id && duel.winner === id,
+                  second: side === 1
+                }"
+                >{{
+                  id
+                    ? `${seedOf(id)}. ${teamName(id)}`
+                    : feederName(duel, side as 0 | 1)
+                }}</span
+              >
+              <template v-if="duelScore(duel)">
+                · {{ duelScore(duel) }} {{ duelScoreUnit(duel) }}
+              </template>
+              <template v-if="league.playoffs?.deciders[duel.id]">
+                ·
+                {{
+                  t("league.playoffs.decided", {
+                    score: league.playoffs.deciders[duel.id]!.join(":"),
+                    team: teamName(duel.winner!)
+                  })
+                }}
+              </template>
+            </p>
+            <PrintFixtures :fixtures="duel.games" />
+          </div>
+        </section>
+      </PrintSheet>
       <PrintSheet v-else :title="documentName" :stamp="printed">
         <div class="tables">
           <GroupTable
@@ -122,6 +161,7 @@ import PrintSheet from "@/components/print/PrintSheet.vue";
 import { useLeagueLabels } from "@/composables/useLeagueLabels";
 import { leagueProblems, venueOf } from "@/domain/league/check";
 import type { Fixture } from "@/domain/league/types";
+import { allFixtures, playoffRounds } from "@/domain/league/playoffs";
 import { statusOf } from "@/domain/league/status";
 import {
   byDate,
@@ -133,15 +173,28 @@ import { useLeagueStore } from "@/stores/league";
 
 const { t, d } = useI18n();
 const store = useLeagueStore();
-const { teamList, penaltyNote } = useLeagueLabels();
+const {
+  teamList,
+  teamName,
+  penaltyNote,
+  playoffRoundName,
+  feederName,
+  seedOf,
+  duelScore,
+  duelScoreUnit
+} = useLeagueLabels();
 const league = computed(() => store.current);
 
-const KINDS = ["plan", "teams", "venues", "table"] as const;
+const KINDS = ["plan", "teams", "venues", "table", "playoffs"] as const;
 const kind = ref<(typeof KINDS)[number]>("plan");
-const kinds = KINDS.map(value => ({
-  value,
-  label: t(`league.prints.${value}`)
-}));
+const playoffs = computed(() =>
+  league.value ? playoffRounds(league.value) : []
+);
+const kinds = computed(() =>
+  KINDS.filter(value => value !== "playoffs" || playoffs.value.length > 0).map(
+    value => ({ value, label: t(`league.prints.${value}`) })
+  )
+);
 const documentName = computed(() => t(`league.prints.${kind.value}`));
 const paper = ref<"A4" | "A3">("A4");
 const papers = (["A4", "A3"] as const).map(value => ({ value, label: value }));
@@ -154,10 +207,10 @@ const sheets = ref<InstanceType<typeof PrintPaper>>();
 const now = ref(new Date().toISOString());
 
 const all = computed(() =>
-  league.value ? byDate(league.value, league.value.fixtures ?? []) : []
+  league.value ? byDate(league.value, allFixtures(league.value)) : []
 );
 const rounds = computed(() =>
-  [...new Set(all.value.map(f => f.round))]
+  [...new Set((league.value?.fixtures ?? []).map(f => f.round))]
     .toSorted((a, b) => a - b)
     .map(number => ({
       number,
@@ -234,6 +287,16 @@ h3 {
   font-size: 1.2em;
   font-weight: 700;
   line-height: 1.3;
+}
+.duel {
+  margin: 0 0 0.2em;
+}
+.second::before {
+  content: " – ";
+  font-weight: 400;
+}
+.winner {
+  font-weight: 700;
 }
 .tables {
   margin-bottom: 1.5em;

@@ -92,6 +92,10 @@ watch(
   { immediate: true }
 );
 onBeforeUnmount(store.close);
+watch(
+  () => store.refused,
+  () => $q.notify({ type: "warning", message: t("league.playoffs.refused") })
+);
 
 const tabs = computed(() => {
   const base = `/liga/${route.params.id}`;
@@ -101,6 +105,7 @@ const tabs = computed(() => {
     { name: "schedule", to: `${base}/terminplan` },
     { name: "matches", to: `${base}/spiele` },
     { name: "table", to: `${base}/tabelle` },
+    { name: "playoffs", to: `${base}/playoffs` },
     { name: "prints", to: `${base}/druck` }
   ];
 });

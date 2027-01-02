@@ -9,7 +9,7 @@
         <q-card-section>
           <div class="text-caption text-grey-8">
             {{ t("match.number", { n: fixture.number }) }} ·
-            {{ t("league.schedule.round", { n: fixture.round }) }} ·
+            {{ roundName(fixture) }} ·
             {{ venueName(fixture) }}
           </div>
           <div class="text-h6">
@@ -130,6 +130,7 @@ import DateInput from "@/components/DateInput.vue";
 import TimeInput from "@/components/TimeInput.vue";
 import { useLeagueLabels } from "@/composables/useLeagueLabels";
 import { isHomeTime, leagueProblems } from "@/domain/league/check";
+import { localDate } from "@/domain/league/dates";
 import { isRunning } from "@/domain/league/status";
 import { suggestDates, type DateSuggestion } from "@/domain/league/suggest";
 import type { Appointment, Fixture, League } from "@/domain/league/types";
@@ -142,6 +143,7 @@ const store = useLeagueStore();
 const {
   teamName,
   teamList,
+  roundName,
   venueName,
   appointmentOf,
   momentName,
@@ -193,10 +195,8 @@ function apply(league: League) {
 }
 
 const suggestions = computed(() => {
-  const now = new Date();
-  const today = new Date(now.getTime() - now.getTimezoneOffset() * 60_000);
   return fixture && store.current
-    ? suggestDates(store.current, fixture, today.toISOString().slice(0, 10))
+    ? suggestDates(store.current, fixture, localDate(new Date()))
     : [];
 });
 const drawbacks = ({ sameWeek, shortRest }: DateSuggestion) =>

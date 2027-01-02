@@ -1,4 +1,5 @@
 import { venueOf } from "./check";
+import { allFixtures } from "./playoffs";
 import { needsDate } from "./status";
 import type { League } from "./types";
 
@@ -39,9 +40,10 @@ export function leagueCalendar(
   const teamName = (id: string) => l.teams.find(t => t.id === id)!.name;
   const sequence = Math.floor((now.getTime() - Date.UTC(2020, 0)) / 1000);
   const title = teamId ? `${teamName(teamId)}, ${l.name}` : l.name;
-  const events = (l.fixtures ?? []).flatMap(fixture => {
+  const events = allFixtures(l).flatMap(fixture => {
     const { id, home, away } = fixture;
     const at = l.appointments[id];
+    const isOptional = fixture.playoff?.conditional && !l.results[id];
     if (!at || (teamId && home !== teamId && away !== teamId)) return [];
     // Uhrzeiten gelten am Ort des Browsers und stehen als Weltzeit in der Datei
     const start = new Date(`${at.date}T00:00`);
@@ -59,7 +61,7 @@ export function leagueCalendar(
       `SUMMARY:${escape(`${teamName(home)} – ${teamName(away)}`)}`,
       ...(location ? [`LOCATION:${escape(location)}`] : []),
       `DESCRIPTION:${escape(l.name)}`,
-      `STATUS:${needsDate(l, fixture) ? "CONFIRMED" : "CANCELLED"}`,
+      `STATUS:${needsDate(l, fixture) ? (isOptional ? "TENTATIVE" : "CONFIRMED") : "CANCELLED"}`,
       "END:VEVENT"
     ];
   });

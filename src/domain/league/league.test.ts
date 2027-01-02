@@ -291,7 +291,7 @@ describe("Tabelle und Sicherung", () => {
         return error instanceof BackupError ? error.problem : error;
       }
     };
-    expect(problem(l => (l.schemaVersion = 3 as 2))).toBe("newerVersion");
+    expect(problem(l => (l.schemaVersion = 4 as 3))).toBe("newerVersion");
     expect(problem(l => (l.withdrawals.x = "void"))).toBe("damaged");
     expect(
       problem(l => {
@@ -455,7 +455,8 @@ describe("Saisonbetrieb", () => {
 
   it("übernimmt Ligen der ersten Version", () => {
     const l = plan(league(4), 100);
-    const { moved, forfeits, penalties, withdrawals, ...old } = l;
+    const { moved, forfeits, penalties, withdrawals, playoffs, ...old } = l;
+    expect(playoffs).toBeNull();
     const file = JSON.parse(serializeLeague(l));
     file.league = { ...old, schemaVersion: 1 };
     expect(parseAnyBackup(JSON.stringify(file)).data).toEqual(l);

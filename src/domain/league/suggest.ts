@@ -1,5 +1,6 @@
 import { needsRest, problemsOf } from "./check";
 import { dayNumber, isoDate, weekdayOf, weekOf } from "./dates";
+import { allFixtures, firstPlayoffDay, regularEnd } from "./playoffs";
 import { needsDate } from "./status";
 import type { Appointment, Fixture, League } from "./types";
 
@@ -30,7 +31,7 @@ export function suggestDates(
   const near = dayNumber(wanted?.date ?? earliest);
   const teams = [fixture.home, fixture.away];
   const busy = teams.map(id =>
-    (l.fixtures ?? []).flatMap(f => {
+    allFixtures(l).flatMap(f => {
       const at = l.appointments[f.id];
       const isOwn = f.home === id || f.away === id;
       return f.id !== fixture.id && isOwn && at && needsDate(l, f)
@@ -42,8 +43,10 @@ export function suggestDates(
     teams.filter((_, i) => busy[i]!.some(applies));
 
   const found: (DateSuggestion & { cost: number })[] = [];
-  const first = dayNumber(earliest > l.from ? earliest : l.from);
-  for (let day = first; day <= dayNumber(l.to); day++) {
+  const from = fixture.playoff ? firstPlayoffDay(l, earliest) : earliest;
+  const first = dayNumber(from > l.from ? from : l.from);
+  const last = dayNumber((fixture.playoff ? null : regularEnd(l)) ?? l.to);
+  for (let day = first; day <= last; day++) {
     const starts = home.homeTimes
       .filter(t => t.weekday === weekdayOf(day))
       .map(t => t.start);

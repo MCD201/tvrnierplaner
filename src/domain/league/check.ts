@@ -1,11 +1,12 @@
 import { dayNumber, isBlocked, isoDate, weekdayOf, weekOf } from "./dates";
 import { fitsVenue, forecast } from "./planner";
+import { allFixtures, regularEnd } from "./playoffs";
 import { needsDate, statusOf } from "./status";
 import type { Appointment, Fixture, League, Venue } from "./types";
 
 /** Was fehlt, bevor ein Terminplan erstellt werden kann */
 export type LeagueIssue =
-  | { kind: "tooFewTeams" | "noSeason" | "badSeason" | "longSeason" }
+  | { kind: "tooFewTeams" | "noSeason" | "badSeason" | "longSeason" | "noRoom" }
   | { kind: "sameName" | "noVenue" | "noHomeTime"; teamIds: string[] };
 
 /** Länger als ein gutes Jahr ist ein Tippfehler in der Jahreszahl */
@@ -18,6 +19,7 @@ export function leagueIssues(l: League): LeagueIssue[] {
   else if (l.to < l.from) issues.push({ kind: "badSeason" });
   else if (dayNumber(l.to) - dayNumber(l.from) > MAX_DAYS)
     issues.push({ kind: "longSeason" });
+  else if (regularEnd(l)! < l.from) issues.push({ kind: "noRoom" });
   const key = (name: string) => name.trim().toLocaleLowerCase("de");
   const names = l.teams.map(team => key(team.name));
   const report = (
@@ -44,6 +46,7 @@ export const PROBLEMS = [
   "homeBlocked",
   "awayBlocked",
   "sameDay",
+  "wrongOrder",
   "venueFull"
 ] as const;
 export type ProblemKind = (typeof PROBLEMS)[number];
@@ -73,7 +76,9 @@ export function problemsOf(
   if (isBlocked(date, team(fixture.home).blocked)) problems.push("homeBlocked");
   if (isBlocked(date, team(fixture.away).blocked)) problems.push("awayBlocked");
 
-  const sameDate = (l.fixtures ?? []).filter(
+  const { playoff } = fixture;
+  const all = allFixtures(l);
+  const sameDate = all.filter(
     f =>
       f.id !== fixture.id &&
       l.appointments[f.id]?.date === date &&
@@ -82,6 +87,19 @@ export function problemsOf(
   const own = [fixture.home, fixture.away];
   if (sameDate.some(f => own.includes(f.home) || own.includes(f.away)))
     problems.push("sameDay");
+  // Spiele eines Duells und die Runden eines Teams folgen aufeinander
+  const isWrong = (other: Fixture) => {
+    const at = l.appointments[other.id]?.date;
+    if (!at || at === date || !playoff || !other.playoff) return false;
+    const isSameDuel = other.playoff.duelId === playoff.duelId;
+    const isOwn = own.includes(other.home) || own.includes(other.away);
+    if (!isOwn || !needsDate(l, other)) return false;
+    const isEarlier = isSameDuel
+      ? other.playoff.game < playoff.game
+      : other.round < fixture.round;
+    return isEarlier ? at > date : at < date;
+  };
+  if (all.some(isWrong)) problems.push("wrongOrder");
   const starts = sameDate
     .filter(f => venue && venueOf(l, f)?.id === venue.id)
     .map(f => l.appointments[f.id]!.start)
@@ -93,7 +111,7 @@ export function problemsOf(
 
 /** Erledigte Spiele werden nicht mehr bemängelt */
 export function leagueProblems(l: League): LeagueProblem[] {
-  return (l.fixtures ?? []).flatMap(fixture => {
+  return allFixtures(l).flatMap(fixture => {
     if (statusOf(l, fixture).kind !== "open") return [];
     const appointment = l.appointments[fixture.id];
     const kinds: ProblemKind[] = appointment
@@ -131,7 +149,8 @@ export function searchDates(l: League, fixture: Fixture): DateSearch {
   const search: DateSearch = { total: 0, blocked: 0, taken: 0 };
   const home = l.teams.find(t => t.id === fixture.home);
   if (!l.from || !l.to || !home) return search;
-  for (let day = dayNumber(l.from); day <= dayNumber(l.to); day++)
+  const last = dayNumber((fixture.playoff ? null : regularEnd(l)) ?? l.to);
+  for (let day = dayNumber(l.from); day <= last; day++)
     for (const { weekday, start } of home.homeTimes) {
       if (weekday !== weekdayOf(day)) continue;
       search.total++;

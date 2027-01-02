@@ -1,6 +1,7 @@
 import { checksum } from "../checksum";
 import { computeTable, type GroupTable } from "../table";
-import type { MatchResult, Notice, PlayMode } from "../types";
+import type { MatchResult, Notice } from "../types";
+import { playoffGames } from "./playoffs";
 import { progressOf, statusOf } from "./status";
 import type { Fixture, League } from "./types";
 
@@ -10,10 +11,6 @@ export interface LeagueTable extends GroupTable {
   complete: boolean;
   out: ReadonlySet<string>;
 }
-
-/** Ohne Unentschieden braucht ein Torergebnis bei Gleichstand eine Entscheidung */
-export const needsDecider = (mode: PlayMode): boolean =>
-  mode.kind === "goals" && !mode.draws;
 
 export interface TableScope {
   /** Nur Heim- oder nur Auswärtsspiele */
@@ -97,7 +94,11 @@ export function nextLeagueNotice(l: League, now: string): Notice {
       l.venues.map(({ id, name, address }) => [id, name, address]),
       (l.fixtures ?? []).map(f => [f, l.appointments[f.id] ?? null]),
       // Nur wenn es welche gibt, damit ältere Ausdrucke gültig bleiben
-      ...[l.moved, l.withdrawals].filter(x => Object.keys(x).length > 0)
+      ...[
+        l.moved,
+        l.withdrawals,
+        playoffGames(l).map(f => [f, l.appointments[f.id] ?? null])
+      ].filter(x => Object.keys(x).length > 0)
     ])
   );
   return content === l.notice.content

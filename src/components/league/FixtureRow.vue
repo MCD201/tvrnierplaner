@@ -17,6 +17,9 @@
       <q-item-label caption>
         {{ t("match.number", { n: fixture.number }) }} ·
         {{ venueName(fixture) }}
+        <template v-if="gameName(fixture)">
+          · {{ gameName(fixture) }}
+        </template>
         <q-icon v-if="flagged" name="warning" color="accent" size="16px" />
       </q-item-label>
       <div class="teams">
@@ -64,6 +67,7 @@ const {
   longDate,
   timeName,
   venueName,
+  gameName,
   scoreOf,
   setsOf,
   noteOf,
