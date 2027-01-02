@@ -14,10 +14,13 @@
       <TeamFilter v-model="team" class="team" />
       <q-space />
       <span class="text-grey-8 numbers">
-        {{ t("matches.progress", { played, total: league.fixtures.length }) }}
+        {{ t("matches.progress", progress) }}
       </span>
     </div>
-    <q-linear-progress :value="played / league.fixtures.length" rounded />
+    <q-linear-progress
+      :value="progress.total && progress.played / progress.total"
+      rounded
+    />
 
     <div v-if="visible.length === 0" class="text-center text-grey-8 q-pa-xl">
       {{
@@ -61,6 +64,7 @@ import LeagueResultDialog from "@/components/league/LeagueResultDialog.vue";
 import NeedsLeaguePlan from "@/components/league/NeedsLeaguePlan.vue";
 import RoundList from "@/components/league/RoundList.vue";
 import TeamFilter from "@/components/league/TeamFilter.vue";
+import { progressOf, statusOf } from "@/domain/league/status";
 import type { Fixture } from "@/domain/league/types";
 import { useLeagueStore } from "@/stores/league";
 
@@ -77,13 +81,18 @@ const team = ref<string | null>(null);
 const selected = ref<Fixture | null>(null);
 const moving = ref<Fixture | null>(null);
 
-const played = computed(() => Object.keys(league.value?.results ?? {}).length);
+const progress = computed(() =>
+  league.value ? progressOf(league.value) : { played: 0, total: 0 }
+);
 const visible = computed(() =>
   (league.value?.fixtures ?? []).filter(f => {
     if (team.value && f.home !== team.value && f.away !== team.value)
       return false;
     if (filter.value === "all") return true;
-    return !!league.value?.results[f.id] === (filter.value === "played");
+    const { kind } = statusOf(league.value!, f);
+    return filter.value === "open"
+      ? kind === "open"
+      : kind === "played" || kind === "forfeit";
   })
 );
 </script>

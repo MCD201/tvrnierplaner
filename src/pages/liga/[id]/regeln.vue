@@ -1,12 +1,12 @@
 <template>
   <div v-if="league" class="stack narrow">
-    <q-banner v-if="store.hasResults" rounded class="bg-blue-1">
+    <q-banner v-if="store.isStarted" rounded class="bg-blue-1">
       {{ t("league.rules.locked") }}
     </q-banner>
     <q-card flat bordered>
       <q-card-section class="stack">
         <h2 class="text-h6 q-my-none">{{ t("league.rules.mode") }}</h2>
-        <div v-if="!store.hasResults">
+        <div v-if="!store.isStarted">
           <SportSelect
             :model-value="league.sport"
             @update:model-value="
@@ -21,7 +21,7 @@
           league
           :sport="league.sport"
           :model-value="league.mode"
-          :disable="store.hasResults"
+          :disable="store.isStarted"
           @update:model-value="
             mode => store.change(draft => applyLeagueMode(draft, mode))
           "

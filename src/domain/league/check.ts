@@ -1,5 +1,6 @@
 import { dayNumber, isBlocked, isoDate, weekdayOf, weekOf } from "./dates";
 import { fitsVenue, forecast } from "./planner";
+import { needsDate, statusOf } from "./status";
 import type { Appointment, Fixture, League, Venue } from "./types";
 
 /** Was fehlt, bevor ein Terminplan erstellt werden kann */
@@ -57,7 +58,7 @@ export const venueOf = (l: League, fixture: Fixture): Venue | undefined => {
 };
 
 /** Prüft einen Termin unabhängig davon, wie er entstanden ist */
-function problemsOf(
+export function problemsOf(
   l: League,
   fixture: Fixture,
   { date, start }: Appointment
@@ -73,7 +74,10 @@ function problemsOf(
   if (isBlocked(date, team(fixture.away).blocked)) problems.push("awayBlocked");
 
   const sameDate = (l.fixtures ?? []).filter(
-    f => f.id !== fixture.id && l.appointments[f.id]?.date === date
+    f =>
+      f.id !== fixture.id &&
+      l.appointments[f.id]?.date === date &&
+      needsDate(l, f)
   );
   const own = [fixture.home, fixture.away];
   if (sameDate.some(f => own.includes(f.home) || own.includes(f.away)))
@@ -87,10 +91,10 @@ function problemsOf(
   return problems;
 }
 
-/** Gespielte Spiele sind erledigt und werden nicht mehr bemängelt */
+/** Erledigte Spiele werden nicht mehr bemängelt */
 export function leagueProblems(l: League): LeagueProblem[] {
   return (l.fixtures ?? []).flatMap(fixture => {
-    if (l.results[fixture.id]) return [];
+    if (statusOf(l, fixture).kind !== "open") return [];
     const appointment = l.appointments[fixture.id];
     const kinds: ProblemKind[] = appointment
       ? problemsOf(l, fixture, appointment)
@@ -98,6 +102,9 @@ export function leagueProblems(l: League): LeagueProblem[] {
     return kinds.map(kind => ({ kind, fixtureId: fixture.id }));
   });
 }
+
+/** Weniger als zwei freie Tage zwischen zwei Spieltagen */
+export const needsRest = (a: number, b: number): boolean => Math.abs(a - b) < 3;
 
 export function isHomeTime(
   l: League,
@@ -150,7 +157,9 @@ export function summarizeSeason(l: League): SeasonSummary | null {
   const games = (l.fixtures ?? [])
     .flatMap(f => {
       const at = l.appointments[f.id];
-      return at ? [{ ...f, ...at, week: weekOf(dayNumber(at.date)) }] : [];
+      return at && needsDate(l, f)
+        ? [{ ...f, ...at, week: weekOf(dayNumber(at.date)) }]
+        : [];
     })
     .toSorted((a, b) => a.date.localeCompare(b.date) || a.start - b.start);
   if (games.length === 0) return null;

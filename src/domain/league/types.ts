@@ -11,7 +11,7 @@ import type {
  * der Terminplan. Tabelle und Hinweise werden immer daraus berechnet.
  */
 
-export const LEAGUE_VERSION = 1;
+export const LEAGUE_VERSION = 2;
 export const MAX_LEAGUE_TEAMS = 24;
 
 /** Erster und letzter Tag, beide eingeschlossen, als JJJJ-MM-TT */
@@ -59,6 +59,20 @@ export interface Appointment {
   start: number;
 }
 
+/** Punktabzug in der Tabelle */
+export interface Penalty {
+  id: string;
+  teamId: string;
+  points: number;
+  reason: string;
+}
+
+/**
+ * Was nach einem Rückzug mit den Spielen des Teams geschieht.
+ * void: keines zählt, lost: gespielte zählen, offene gewinnt der Gegner
+ */
+export type Withdrawal = "void" | "lost";
+
 export interface League {
   schemaVersion: typeof LEAGUE_VERSION;
   id: string;
@@ -80,7 +94,14 @@ export interface League {
   fixtures: Fixture[] | null;
   /** Schlüssel ist die Spiel-ID. Fehlt ein Spiel, hat es noch keinen Termin. */
   appointments: Record<string, Appointment>;
+  /** Ursprüngliche Termine verlegter Spiele */
+  moved: Record<string, Appointment>;
   results: Record<string, MatchResult>;
+  /** Kampflos gewertete Spiele, der Wert ist das Siegerteam */
+  forfeits: Record<string, string>;
+  penalties: Penalty[];
+  /** Schlüssel ist die ID des zurückgezogenen Teams */
+  withdrawals: Record<string, Withdrawal>;
   /** Losentscheide wie im Turnier */
   lots: Record<string, string[]>;
   notice: Notice;

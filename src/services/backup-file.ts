@@ -27,12 +27,12 @@ export function canWriteFiles(): boolean {
   return "showSaveFilePicker" in window;
 }
 
-export function backupFileName(tournamentName: string): string {
-  const safe = tournamentName
-    .replace(/[^\p{L}\p{N}]+/gu, "-")
-    .replace(/^-+|-+$/g, "");
-  return `${safe || "Turnier"}.json`;
+export function safeFileName(name: string, extension: string): string {
+  const safe = name.replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "");
+  return `${safe || "Turnier"}.${extension}`;
 }
+
+export const backupFileName = (name: string) => safeFileName(name, "json");
 
 /** Öffnet den Speichern-Dialog, null bei Abbruch */
 export async function pickBackupFile(
@@ -72,10 +72,12 @@ export async function writeFile(handle: FileSystemFileHandle, text: string) {
   await writable.close();
 }
 
-export function downloadFile(name: string, text: string): void {
-  const url = URL.createObjectURL(
-    new Blob([text], { type: "application/json" })
-  );
+export function downloadFile(
+  name: string,
+  text: string,
+  type = "application/json"
+): void {
+  const url = URL.createObjectURL(new Blob([text], { type }));
   const link = document.createElement("a");
   link.href = url;
   link.download = name;

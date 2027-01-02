@@ -4,6 +4,7 @@ import { computed } from "vue";
 
 import { serializeLeague } from "@/domain/backup";
 import { createLeague } from "@/domain/league/presets";
+import { isRunning } from "@/domain/league/status";
 import { leagueTable } from "@/domain/league/view";
 import type { Sport } from "@/domain/types";
 import { leagueDb } from "@/services/db";
@@ -19,8 +20,8 @@ export const useLeagueStore = defineStore("league", () => {
   const teamNames = computed(
     () => new Map(current.value?.teams.map(team => [team.id, team.name]))
   );
-  const hasResults = computed(
-    () => Object.keys(current.value?.results ?? {}).length > 0
+  const isStarted = computed(
+    () => current.value !== null && isRunning(current.value)
   );
 
   async function create(name: string, sport: Sport): Promise<string> {
@@ -29,7 +30,7 @@ export const useLeagueStore = defineStore("league", () => {
     return id;
   }
 
-  return { ...document, table, teamNames, hasResults, create };
+  return { ...document, table, teamNames, isStarted, create };
 });
 
 if (import.meta.hot) {

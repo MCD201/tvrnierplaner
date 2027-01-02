@@ -31,9 +31,15 @@
             {{ teamName(fixture.home) }} {{ t("match.versus") }}
             {{ teamName(fixture.away) }}
           </template>
+          <div v-if="movedNote(fixture)" class="small">
+            {{ movedNote(fixture) }}
+          </div>
         </td>
         <td v-if="!hideVenue" class="venue">{{ venueName(fixture) }}</td>
-        <td class="score">{{ scoreOf(fixture) }}</td>
+        <td class="score">
+          {{ scoreOf(fixture) }}
+          <div v-if="noteOf(fixture)" class="small">{{ noteOf(fixture) }}</div>
+        </td>
       </tr>
     </tbody>
   </table>
@@ -48,11 +54,23 @@ import type { Fixture } from "@/domain/league/types";
 /** Spielliste für den Druck, mit `teamId` aus Sicht dieses Teams */
 defineProps<{ fixtures: Fixture[]; teamId?: string; hideVenue?: boolean }>();
 const { t } = useI18n();
-const { teamName, longDate, timeName, venueName, scoreOf, appointmentOf } =
-  useLeagueLabels();
+const {
+  teamName,
+  longDate,
+  timeName,
+  venueName,
+  scoreOf,
+  noteOf,
+  movedNote,
+  appointmentOf
+} = useLeagueLabels();
 </script>
 
 <style scoped>
+.small {
+  font-size: 0.85em;
+  font-weight: 400;
+}
 .date {
   width: 8.5em;
   white-space: nowrap;

@@ -16,6 +16,11 @@
             :options="papers"
           />
           <TeamFilter v-if="kind === 'teams'" v-model="teamId" class="filter" />
+          <q-toggle
+            v-if="kind === 'table'"
+            v-model="withSides"
+            :label="t('league.prints.withSides')"
+          />
           <q-space />
           <q-btn
             unelevated
@@ -34,6 +39,8 @@
         </q-banner>
       </q-card-section>
     </q-card>
+
+    <CalendarCard class="print-hide" />
 
     <PrintPaper
       ref="sheets"
@@ -77,6 +84,15 @@
             :group="store.table"
             :title="documentName"
             :qualifiers="0"
+            :note="penaltyNote()"
+          />
+        </div>
+        <div v-for="side in printedSides" :key="side" class="tables block">
+          <GroupTable
+            :group="leagueTable(league, { side })"
+            :title="t(`league.table.title.${side}`)"
+            :qualifiers="0"
+            :note="penaltyNote(true)"
           />
         </div>
         <section v-if="latest.length > 0" class="block">
@@ -97,6 +113,7 @@ import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
 import GroupTable from "@/components/GroupTable.vue";
+import CalendarCard from "@/components/league/CalendarCard.vue";
 import NeedsLeaguePlan from "@/components/league/NeedsLeaguePlan.vue";
 import PrintFixtures from "@/components/league/PrintFixtures.vue";
 import TeamFilter from "@/components/league/TeamFilter.vue";
@@ -104,12 +121,19 @@ import PrintPaper from "@/components/print/PrintPaper.vue";
 import PrintSheet from "@/components/print/PrintSheet.vue";
 import { useLeagueLabels } from "@/composables/useLeagueLabels";
 import { leagueProblems, venueOf } from "@/domain/league/check";
-import { byDate, idleTeams, nextLeagueNotice } from "@/domain/league/view";
+import type { Fixture } from "@/domain/league/types";
+import { statusOf } from "@/domain/league/status";
+import {
+  byDate,
+  idleTeams,
+  leagueTable,
+  nextLeagueNotice
+} from "@/domain/league/view";
 import { useLeagueStore } from "@/stores/league";
 
 const { t, d } = useI18n();
 const store = useLeagueStore();
-const { teamList } = useLeagueLabels();
+const { teamList, penaltyNote } = useLeagueLabels();
 const league = computed(() => store.current);
 
 const KINDS = ["plan", "teams", "venues", "table"] as const;
@@ -122,6 +146,10 @@ const documentName = computed(() => t(`league.prints.${kind.value}`));
 const paper = ref<"A4" | "A3">("A4");
 const papers = (["A4", "A3"] as const).map(value => ({ value, label: value }));
 const teamId = ref<string | null>(null);
+const withSides = ref(false);
+const printedSides = computed(() =>
+  withSides.value ? (["home", "away"] as const) : []
+);
 const sheets = ref<InstanceType<typeof PrintPaper>>();
 const now = ref(new Date().toISOString());
 
@@ -159,14 +187,14 @@ const venues = computed(() =>
 const perRound = computed(() =>
   Math.floor((league.value?.teams.length ?? 0) / 2)
 );
-const isPlayed = (id: string) => !!league.value?.results[id];
+const kindOf = (f: Fixture) => statusOf(league.value!, f).kind;
 const latest = computed(() =>
   perRound.value
-    ? all.value.filter(f => isPlayed(f.id)).slice(-perRound.value)
+    ? all.value.filter(f => kindOf(f) === "played").slice(-perRound.value)
     : []
 );
 const next = computed(() =>
-  all.value.filter(f => !isPlayed(f.id)).slice(0, perRound.value)
+  all.value.filter(f => kindOf(f) === "open").slice(0, perRound.value)
 );
 
 const hasProblems = computed(

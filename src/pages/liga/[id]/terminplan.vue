@@ -78,7 +78,7 @@
               <div class="text-subtitle1">{{ value }}</div>
             </div>
           </div>
-          <template v-if="!store.hasResults">
+          <template v-if="!store.isStarted">
             <q-btn
               flat
               no-caps
@@ -100,7 +100,7 @@
           </template>
         </q-card-section>
         <q-card-section
-          v-if="store.hasResults"
+          v-if="store.isStarted"
           class="q-pt-none text-body2 text-grey-8"
         >
           {{ t("league.schedule.locked") }}

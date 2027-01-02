@@ -167,7 +167,9 @@ export function computeTable(
   /** Ausgefallene Teams stehen immer am Ende */
   out: ReadonlySet<string> = new Set(),
   /** Freilose im Schweizer System, sie zählen wie ein klarer Sieg */
-  byes: ReadonlyMap<string, number> = new Map()
+  byes: ReadonlyMap<string, number> = new Map(),
+  /** Abzüge in Tabellenpunkten */
+  deductions: ReadonlyMap<string, number> = new Map()
 ): GroupTable {
   const stats = collect(teamIds, results, mode, rules);
   for (const [teamId, count] of byes) {
@@ -176,6 +178,10 @@ export function computeTable(
     row.played += count;
     row.wins += count;
     row.points += count * byePoints(mode, rules);
+  }
+  for (const [teamId, points] of deductions) {
+    const row = stats.get(teamId);
+    if (row) row.points -= points;
   }
   for (const { teamIds: pair } of results)
     for (const side of [0, 1] as const) {

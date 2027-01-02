@@ -62,7 +62,7 @@
           <td class="text-left team"
             >{{ teamName(row.teamId) }}
             <span v-if="group.out.has(row.teamId)" class="text-grey-8">
-              ({{ t("withdraw.out") }})
+              ({{ isLeague ? t("league.withdraw.out") : t("withdraw.out") }})
             </span>
           </td>
           <td class="text-right text-weight-bold">{{ n(row.points) }}</td>
@@ -83,7 +83,7 @@
       v-if="qualifiers > 0 || lotted.length > 0 || note"
       class="text-caption text-grey-8"
     >
-      <div v-if="note">{{ note }}</div>
+      <div v-if="note" class="note">{{ note }}</div>
       <div v-if="qualifiers > 0">
         <span class="legend" /> {{ t("tables.qualifies") }}
       </div>
@@ -125,7 +125,7 @@ const {
 }>();
 const emit = defineEmits<{ lot: [teamIds: string[]] }>();
 const { t, n } = useI18n();
-const { teamName } = useCompetition();
+const { teamName, isLeague } = useCompetition();
 const { isGoals, isSwiss, unitName } = useSport();
 
 const names = (teamIds: string[]) => teamIds.map(teamName).join(", ");
@@ -145,6 +145,9 @@ const lotted = computed(() => (group.complete ? group.lotted : []));
   max-width: 220px;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.note {
+  white-space: pre-line;
 }
 .qualified .rank,
 .legend {

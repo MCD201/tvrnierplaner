@@ -1,3 +1,4 @@
+import { upgradeLeague } from "@/domain/league/backup";
 import type { League } from "@/domain/league/types";
 import type { Tournament } from "@/domain/types";
 import { upgradeStored } from "@/domain/upgrade";
@@ -99,4 +100,8 @@ export const tournamentDb = createDb<Tournament>(
   "tournaments",
   upgradeStored
 );
-export const leagueDb = createDb<League>("tvrnierplaner-liga", "leagues");
+export const leagueDb = createDb<League>(
+  "tvrnierplaner-liga",
+  "leagues",
+  upgradeLeague
+);

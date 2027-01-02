@@ -1,4 +1,4 @@
-import { regularSets, winnerSide } from "./result";
+import { winnerSide, walkoverResult } from "./result";
 import { slotKey } from "./slots";
 import { compareAcross, computeTable, type GroupTable } from "./table";
 import type {
@@ -102,21 +102,6 @@ export function matchMode(t: Tournament, match: Match): PlayMode {
 /** Ob dieses Spiel einen Sieger braucht */
 export const mustDecide = (match: Match, mode: PlayMode): boolean =>
   match.phase === "knockout" || !mode.draws;
-
-/** Für die Tabelle: Alle Sätze gehen zu null verloren */
-function walkoverResult(
-  mode: PlayMode,
-  teamIds: [string, string],
-  winner: 0 | 1
-): MatchResult {
-  const set: [number, number] =
-    winner === 0 ? [mode.setTarget, 0] : [0, mode.setTarget];
-  return {
-    sets: Array.from({ length: regularSets(mode) }, () => set),
-    teamIds,
-    enteredAt: null
-  };
-}
 
 /** Berechnet alles, was sich aus Auslosung, Ergebnissen und Ausfällen ergibt */
 export function createView(t: Tournament): TournamentView {

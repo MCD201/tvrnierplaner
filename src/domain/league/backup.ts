@@ -73,11 +73,35 @@ function isLeague(v: Obj): boolean {
   const fixtureIds = ids(fixtures ?? []);
   if (fixtureIds.size !== (fixtures ?? []).length) return false;
 
-  return (
-    isObj(appointments) &&
-    Object.entries(appointments).every(
+  const isAppointments = (x: unknown) =>
+    isObj(x) &&
+    Object.entries(x).every(
       ([id, a]) =>
         fixtureIds.has(id) && isObj(a) && isDate(a.date) && isStart(a.start)
+    );
+  const sides = new Map(
+    (fixtures ?? []).map(f => [f.id as string, [f.home, f.away]])
+  );
+
+  return (
+    isAppointments(appointments) &&
+    isAppointments(v.moved) &&
+    isObj(v.forfeits) &&
+    Object.entries(v.forfeits).every(([id, winner]) =>
+      sides.get(id)?.includes(winner)
+    ) &&
+    isList(
+      v.penalties,
+      p =>
+        isObj(p) &&
+        isStr(p.id) &&
+        isTeamId(p.teamId) &&
+        isCount(p.points, 1) &&
+        isStr(p.reason)
+    ) &&
+    isObj(v.withdrawals) &&
+    Object.entries(v.withdrawals).every(
+      ([id, kind]) => teamIds.has(id) && isOneOf(kind, ["void", "lost"])
     ) &&
     isObj(results) &&
     Object.entries(results).every(
@@ -87,11 +111,25 @@ function isLeague(v: Obj): boolean {
   );
 }
 
+/** Bringt Ligen aus älteren App-Versionen auf den heutigen Stand */
+export function upgradeLeague<T extends object>(stored: T): T {
+  if ((stored as Obj).schemaVersion !== 1) return stored;
+  return {
+    ...stored,
+    schemaVersion: LEAGUE_VERSION,
+    moved: {},
+    forfeits: {},
+    penalties: [],
+    withdrawals: {}
+  };
+}
+
 export function parseLeague(data: Obj): League {
   const { schemaVersion } = data;
   if (isCount(schemaVersion) && schemaVersion > LEAGUE_VERSION)
     throw new BackupError("newerVersion");
-  if (schemaVersion !== LEAGUE_VERSION || !isLeague(data))
+  const league = upgradeLeague(data);
+  if (league.schemaVersion !== LEAGUE_VERSION || !isLeague(league))
     throw new BackupError("damaged");
-  return data as unknown as League;
+  return league as unknown as League;
 }

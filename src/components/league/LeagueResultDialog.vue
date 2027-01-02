@@ -17,15 +17,52 @@
         @save="save"
         @remove="remove"
       />
+      <q-separator />
+      <q-card-section class="row items-center q-gutter-sm">
+        <template v-if="status?.kind === 'forfeit'">
+          <span>
+            {{
+              t("league.forfeit.awarded", {
+                team: teamName(status.winner),
+                score: scoreOf(fixture)
+              })
+            }}
+          </span>
+          <q-btn
+            v-if="!status.byWithdrawal"
+            flat
+            no-caps
+            color="negative"
+            :label="t('league.forfeit.undo')"
+            @click="award(null)"
+          />
+        </template>
+        <template v-else>
+          <span class="text-grey-8">{{ t("league.forfeit.heading") }}</span>
+          <q-btn
+            v-for="[absent, winner] in sides"
+            :key="absent"
+            outline
+            no-caps
+            dense
+            padding="4px 12px"
+            color="primary"
+            :label="teamName(absent)"
+            @click="award(winner)"
+          />
+        </template>
+      </q-card-section>
     </q-card>
   </q-dialog>
 </template>
 
 <script setup lang="ts">
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import ScoreForm from "@/components/ScoreForm.vue";
 import { useLeagueLabels } from "@/composables/useLeagueLabels";
+import { statusOf } from "@/domain/league/status";
 import type { Fixture } from "@/domain/league/types";
 import { needsDecider } from "@/domain/league/view";
 import type { SetScore } from "@/domain/types";
@@ -35,11 +72,36 @@ const { fixture } = defineProps<{ fixture: Fixture | null }>();
 const emit = defineEmits<{ close: [] }>();
 const { t } = useI18n();
 const store = useLeagueStore();
-const { teamName } = useLeagueLabels();
+const { teamName, scoreOf } = useLeagueLabels();
+
+const status = computed(
+  () => store.current && fixture && statusOf(store.current, fixture)
+);
+/** Wer nicht antritt, und wer dadurch gewinnt */
+const sides = computed(() =>
+  fixture
+    ? [
+        [fixture.home, fixture.away] as const,
+        [fixture.away, fixture.home] as const
+      ]
+    : []
+);
+
+/** Wertet das Spiel kampflos oder hebt die Wertung wieder auf */
+function award(winner: string | null) {
+  const { id } = fixture!;
+  store.change(league => {
+    delete league.results[id];
+    delete league.forfeits[id];
+    if (winner) league.forfeits[id] = winner;
+  });
+  emit("close");
+}
 
 function save(sets: SetScore[]) {
   const { id, home, away } = fixture!;
   store.change(league => {
+    delete league.forfeits[id];
     league.results[id] = {
       sets: sets.map(([a, b]) => [a, b]),
       teamIds: [home, away],

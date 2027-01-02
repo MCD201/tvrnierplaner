@@ -51,8 +51,7 @@ export default {
   teams: {
     hint: "Jedes Team braucht eine Halle und mindestens eine Heimzeit.",
     locked:
-      "Der Terminplan steht. Teams kannst du erst nach dem Verwerfen des Plans ergänzen oder entfernen, alles andere weiter ändern.",
-    empty: "Noch kein Team angelegt.",
+      "Der Terminplan steht. Teams kannst du erst nach dem Verwerfen des Plans ergänzen oder entfernen, alles andere weiter ändern. Ein Rückzug ist jederzeit möglich.",
     edit: "Team bearbeiten",
     name: "Name des Teams",
     venue: "Halle",
@@ -114,7 +113,7 @@ export default {
     discardText:
       "Alle Spiele und Termine werden entfernt. Mit „Rückgängig“ kommen sie zurück.",
     locked:
-      "Es gibt schon Ergebnisse, deshalb lässt sich der Plan nicht mehr neu erstellen. Einzelne Termine kannst du weiter ändern.",
+      "Die Saison läuft, deshalb lässt sich der Plan nicht mehr neu erstellen. Einzelne Termine kannst du weiter ändern.",
     first: "Erstes Spiel",
     last: "Letztes Spiel",
     freeWeeks: "Wochen ohne Spiel",
@@ -127,7 +126,6 @@ export default {
     round: "Spieltag {n}",
     idle: "Spielfrei: {teams}",
     noDate: "ohne Termin",
-    allTeams: "Alle Teams",
     team: "Team"
   },
   problem: {
@@ -149,17 +147,82 @@ export default {
     offHome: "Das ist keine eingetragene Heimzeit von {team}.",
     fits: "Der Termin passt.",
     none: "Ohne Datum hat das Spiel keinen Termin.",
+    asMove: "Als Verlegung kennzeichnen",
+    asMoveHint:
+      "Der ursprüngliche Termin {date} bleibt dann in Spielplan und Druck sichtbar.",
+    suggestions: "Freie Termine",
+    noSuggestions:
+      "Bis zum Saisonende ist keine Heimzeit für beide Teams und die Halle frei. Ein Termin außerhalb der Heimzeiten lässt sich oben eintragen.",
+    sameWeek: "zweites Spiel in der Woche: {teams}",
+    shortRest: "weniger als zwei freie Tage: {teams}",
     remove: "Termin entfernen",
     save: "Übernehmen",
     change: "Termin ändern, Spiel {n}"
   },
+  status: {
+    forfeit: "kampflos",
+    void: "entfällt",
+    moved: "verlegt, vorher {date}"
+  },
+  forfeit: {
+    heading: "Nicht angetreten:",
+    awarded: "Kampflos für {team} gewertet ({score}).",
+    undo: "Wertung aufheben"
+  },
+  penalty: {
+    heading: "Punktabzug",
+    points: "Punkte",
+    count: "1 Punkt | {n} Punkte",
+    reason: "Begründung",
+    reasonHint: "Steht unter der Tabelle",
+    save: "Punkte abziehen",
+    remove: "Punktabzug für {team} löschen",
+    note: "Punktabzug {team}: {points}, {reason}",
+    ignored: "Punktabzüge zählen nur in der Gesamttabelle."
+  },
+  withdraw: {
+    action: "Team zurückziehen",
+    title: "{team} zieht sich zurück",
+    beforeStart:
+      "Es ist noch nichts gespielt. Soll der Terminplan ohne das Team neu entstehen, verwirf ihn und entferne das Team. Hier bleiben alle anderen Termine unverändert.",
+    played: "Das Team hat {played} von {total} Spielen bestritten.",
+    kinds: {
+      void: "Kein Spiel des Teams zählt, auch die gespielten nicht.",
+      lost: "Gespielte Spiele zählen weiter, offene gewinnt der Gegner kampflos."
+    },
+    suggested: "(Vorschlag)",
+    effect:
+      "Das Team steht danach am Ende der Tabelle. Seine offenen Termine werden frei.",
+    confirm: "Rückzug eintragen",
+    reinstate: "Rückzug aufheben",
+    out: "zurückgezogen"
+  },
+  table: {
+    side: "Ausschnitt der Tabelle",
+    all: "Gesamt",
+    home: "Heim",
+    away: "Auswärts",
+    title: {
+      all: "Tabelle",
+      home: "Heimtabelle",
+      away: "Auswärtstabelle"
+    },
+    until: "Stand",
+    now: "Aktuell"
+  },
+  calendar: {
+    heading: "Kalenderdatei",
+    hint: "Die Spiele zum Einlesen in den Kalender auf Handy oder Computer. Nach einer Verlegung eine neue Datei weitergeben. Spiele ohne Termin fehlen darin.",
+    for: "Spiele von",
+    all: "Ganze Liga",
+    save: "Kalenderdatei speichern"
+  },
   prints: {
+    withSides: "Mit Heim- und Auswärtstabelle",
     plan: "Spielplan",
     teams: "Plan pro Team",
     venues: "Plan pro Halle",
     table: "Tabelle",
-    allVenues: "Alle Hallen",
-    venue: "Halle",
     home: "heim",
     away: "auswärts",
     latest: "Letzte Ergebnisse",

@@ -4,7 +4,7 @@
     @update:model-value="emit('close')"
     @before-show="reset"
   >
-    <q-card v-if="fixture" style="width: 460px">
+    <q-card v-if="fixture" style="width: 520px">
       <q-form @submit="save">
         <q-card-section>
           <div class="text-caption text-grey-8">
@@ -59,6 +59,43 @@
               </div>
             </template>
           </div>
+          <q-toggle
+            v-if="original"
+            v-model="isMove"
+            :label="t('league.appointment.asMove')"
+          />
+          <div v-if="original" class="text-caption text-grey-8">
+            {{
+              t("league.appointment.asMoveHint", { date: momentName(original) })
+            }}
+          </div>
+        </q-card-section>
+        <q-card-section class="q-pt-none">
+          <div class="text-subtitle2">
+            {{ t("league.appointment.suggestions") }}
+          </div>
+          <div v-if="suggestions.length === 0" class="text-body2 text-grey-8">
+            {{ t("league.appointment.noSuggestions") }}
+          </div>
+          <q-list v-else dense class="suggestions">
+            <q-item
+              v-for="item in suggestions"
+              :key="`${item.date} ${item.start}`"
+              clickable
+              :active="item.date === date && item.start === start"
+              active-class="bg-blue-1 text-black"
+              @click="pick(item)"
+            >
+              <q-item-section>
+                <q-item-label class="numbers">
+                  {{ momentName(item) }}
+                </q-item-label>
+                <q-item-label v-if="drawbacks(item)" caption>
+                  {{ drawbacks(item) }}
+                </q-item-label>
+              </q-item-section>
+            </q-item>
+          </q-list>
         </q-card-section>
         <q-card-actions>
           <q-btn
@@ -93,17 +130,34 @@ import DateInput from "@/components/DateInput.vue";
 import TimeInput from "@/components/TimeInput.vue";
 import { useLeagueLabels } from "@/composables/useLeagueLabels";
 import { isHomeTime, leagueProblems } from "@/domain/league/check";
-import type { Fixture, League } from "@/domain/league/types";
+import { isRunning } from "@/domain/league/status";
+import { suggestDates, type DateSuggestion } from "@/domain/league/suggest";
+import type { Appointment, Fixture, League } from "@/domain/league/types";
 import { useLeagueStore } from "@/stores/league";
 
 const { fixture } = defineProps<{ fixture: Fixture | null }>();
 const emit = defineEmits<{ close: [] }>();
 const { t } = useI18n();
 const store = useLeagueStore();
-const { teamName, venueName, appointmentOf, problemText } = useLeagueLabels();
+const {
+  teamName,
+  teamList,
+  venueName,
+  appointmentOf,
+  momentName,
+  problemText
+} = useLeagueLabels();
 
 const date = ref<string | null>(null);
 const start = ref(0);
+/** Der alte Termin bleibt sichtbar */
+const isMove = ref(false);
+const original = computed(
+  () =>
+    (fixture && store.current?.moved[fixture.id]) ??
+    (fixture && appointmentOf(fixture)) ??
+    null
+);
 
 function reset() {
   if (!fixture) return;
@@ -111,11 +165,53 @@ function reset() {
   const home = store.current?.teams.find(team => team.id === fixture.home);
   date.value = at?.date ?? null;
   start.value = at?.start ?? home?.homeTimes[0]?.start ?? 18 * 60;
+  const league = store.current;
+  // Vor dem ersten Aushang ist eine Änderung noch keine Verlegung
+  isMove.value =
+    !!league &&
+    (!!league.moved[fixture.id] ||
+      league.notice.revision > 0 ||
+      isRunning(league));
+}
+
+const isSame = (a: Appointment, b: Appointment) =>
+  a.date === b.date && a.start === b.start;
+
+function setAppointment(league: League, next: Appointment | null) {
+  const { id } = fixture!;
+  const old = league.moved[id] ?? league.appointments[id];
+  if (next) league.appointments[id] = next;
+  else delete league.appointments[id];
+  if (isMove.value && old && !(next && isSame(old, next)))
+    league.moved[id] = { ...old };
+  else delete league.moved[id];
 }
 
 function apply(league: League) {
   if (fixture && date.value)
-    league.appointments[fixture.id] = { date: date.value, start: start.value };
+    setAppointment(league, { date: date.value, start: start.value });
+}
+
+const suggestions = computed(() => {
+  const now = new Date();
+  const today = new Date(now.getTime() - now.getTimezoneOffset() * 60_000);
+  return fixture && store.current
+    ? suggestDates(store.current, fixture, today.toISOString().slice(0, 10))
+    : [];
+});
+const drawbacks = ({ sameWeek, shortRest }: DateSuggestion) =>
+  [
+    ...(sameWeek.length > 0
+      ? [t("league.appointment.sameWeek", { teams: teamList(sameWeek) })]
+      : []),
+    ...(shortRest.length > 0
+      ? [t("league.appointment.shortRest", { teams: teamList(shortRest) })]
+      : [])
+  ].join(" · ");
+
+function pick(item: Appointment) {
+  date.value = item.date;
+  start.value = item.start;
 }
 
 const problems = computed(() =>
@@ -143,10 +239,13 @@ function save() {
 }
 
 function remove() {
-  const id = fixture!.id;
-  store.change(league => {
-    delete league.appointments[id];
-  });
+  store.change(league => setAppointment(league, null));
   emit("close");
 }
 </script>
+
+<style scoped>
+.suggestions {
+  margin: 4px -16px 0;
+}
+</style>

@@ -130,6 +130,7 @@ import { useRouter } from "vue-router";
 import SportSelect from "@/components/SportSelect.vue";
 import { useConfirm } from "@/composables/useConfirm";
 import { BackupError, parseAnyBackup, type Backup } from "@/domain/backup";
+import { progressOf } from "@/domain/league/status";
 import type { League } from "@/domain/league/types";
 import type { Sport, Tournament } from "@/domain/types";
 import { leagueDb, tournamentDb } from "@/services/db";
@@ -196,7 +197,7 @@ const items = computed(() =>
         "league",
         item,
         item.fixtures
-          ? progress(Object.keys(item.results).length, item.fixtures.length)
+          ? progress(progressOf(item).played, progressOf(item).total)
           : t("league.list.notPlanned")
       )
     )

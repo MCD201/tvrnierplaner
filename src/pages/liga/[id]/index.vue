@@ -111,7 +111,12 @@
             @click="editTeam(item)"
           >
             <q-item-section>
-              <q-item-label>{{ item.name }}</q-item-label>
+              <q-item-label>
+                {{ item.name }}
+                <span v-if="league.withdrawals[item.id]" class="text-grey-8">
+                  ({{ t("league.withdraw.out") }})
+                </span>
+              </q-item-label>
               <q-item-label caption>
                 <span :class="{ 'text-negative': !venueName(item) }">
                   {{ venueName(item) || t("league.teams.noVenue") }}
@@ -160,7 +165,12 @@
     </div>
 
     <VenueDialog v-model="venueOpen" :venue="venue" />
-    <TeamDialog v-model="teamOpen" :team="team" />
+    <TeamDialog
+      v-model="teamOpen"
+      :team="team"
+      @withdraw="item => (leaving = item)"
+    />
+    <LeagueWithdrawDialog :team="leaving" @close="leaving = null" />
     <PasteNamesDialog
       v-model="pasting"
       :known="league.teams.map(item => item.name)"
@@ -177,6 +187,7 @@ import { useI18n } from "vue-i18n";
 
 import DateInput from "@/components/DateInput.vue";
 import BlockedDates from "@/components/league/BlockedDates.vue";
+import LeagueWithdrawDialog from "@/components/league/LeagueWithdrawDialog.vue";
 import TeamDialog from "@/components/league/TeamDialog.vue";
 import VenueDialog from "@/components/league/VenueDialog.vue";
 import PasteNamesDialog from "@/components/PasteNamesDialog.vue";
@@ -204,6 +215,7 @@ const venueOpen = ref(false);
 const venue = ref<Venue | null>(null);
 const teamOpen = ref(false);
 const team = ref<LeagueTeam | null>(null);
+const leaving = ref<LeagueTeam | null>(null);
 const pasting = ref(false);
 const addInput = ref<QInput>();
 const newName = ref("");

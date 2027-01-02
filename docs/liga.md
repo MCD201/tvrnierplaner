@@ -1,6 +1,6 @@
 # Konzept Ligabetrieb
 
-Stand: Entwurf 2, Etappe 1 ist umgesetzt. Ergänzt das [Konzept für Turniere](konzept.md).
+Stand: Entwurf 3, Etappen 1 und 2 sind umgesetzt. Ergänzt das [Konzept für Turniere](konzept.md).
 
 - **Entschieden** heißt: so abgesprochen.
 - **Vorschlag** heißt: noch nicht abgesprochen, kann sich ändern.
@@ -80,13 +80,11 @@ Beim Mannschaftskampf trägt man nur das Gesamtergebnis ein, zum Beispiel 9:5.
 
 ## 4. Während der Saison
 
-**Vorschlag**
-
-- **Verlegen:** Die App schlägt freie Termine vor, die für beide Teams und die Halle passen. Das alte Datum bleibt sichtbar. Alle anderen Spiele behalten ihren Termin.
-- **Nicht angetreten:** Das Spiel wird kampflos gewertet, mit dem Ergebnis aus der Vorlage der Sportart.
+- **Verlegen:** Die App schlägt bis zu sechs freie Heimzeiten vor, an denen beide Teams und die Halle können, möglichst nah am bisherigen Termin. Nachteile wie ein zweites Spiel in der Woche stehen dabei. Jeder andere Termin lässt sich von Hand eintragen. Das alte Datum bleibt in Plan und Druck sichtbar. Vor dem ersten Aushang und dem ersten Ergebnis gilt eine Änderung noch nicht als Verlegung, das ist umschaltbar. Alle anderen Spiele behalten ihren Termin.
+- **Nicht angetreten:** Das Spiel wird kampflos gewertet, mit dem Ergebnis aus der Vorlage der Sportart. Ein schon eingetragenes Ergebnis wird dabei ersetzt.
 - **Punktabzug:** je Team möglich, mit Begründung unter der Tabelle.
-- **Rückzug eines Teams:** Hat das Team weniger als die Hälfte seiner Spiele bestritten, zählen alle nicht. Sonst bleiben die gespielten, und die offenen werden kampflos gewertet. Die App schlägt das vor, die Leitung entscheidet.
-- **Tabelle:** wie im Turnier nach den Regeln der Sportart, zusätzlich Heim- und Auswärtstabelle und der Stand nach jedem Spieltag.
+- **Rückzug eines Teams:** Hat das Team weniger als die Hälfte seiner Spiele bestritten, zählen alle nicht. Sonst bleiben die gespielten, und die offenen werden kampflos gewertet. Die App schlägt das vor, die Leitung entscheidet. Das Team steht danach am Tabellenende.
+- **Tabelle:** wie im Turnier nach den Regeln der Sportart, zusätzlich Heim- und Auswärtstabelle und der Stand nach jedem Spieltag. Diese Ausschnitte sind nur zur Ansicht: Heim- und Auswärtstabelle rechnen ohne Punktabzüge, und gelost wird nur in der Gesamttabelle.
 
 ## 5. Play-offs
 
@@ -105,7 +103,7 @@ Für die Play-offs hält die App am Saisonende Wochen frei. Die genauen Termine 
 
 ## 6. Weitergeben
 
-**Vorschlag:** Gesamtspielplan, Plan pro Team, Plan pro Halle, Tabelle mit den letzten Ergebnissen, jeweils als Druck oder PDF. Dazu eine Kalenderdatei pro Team, die sich in die üblichen Kalender auf Handy und Computer einlesen lässt.
+**Vorschlag:** Gesamtspielplan, Plan pro Team, Plan pro Halle, Tabelle mit den letzten Ergebnissen, jeweils als Druck oder PDF. Dazu eine Kalenderdatei pro Team, die sich in die üblichen Kalender auf Handy und Computer einlesen lässt. Sie ist ein fester Stand: Nach einer Verlegung braucht es eine neue Datei.
 
 ## 7. Technik
 
@@ -122,7 +120,7 @@ Weil eine Saison Monate dauert, wird die Sicherungsdatei wichtiger als beim Turn
 Jede ist für sich benutzbar.
 
 1. **Liga planen und führen (umgesetzt):** Anlegen, Hallen, Teams, Heimzeiten, Sperrtermine, Terminplan, Ergebnisse, Tabelle, Druck. _Ab hier für eine Saison brauchbar._
-2. **Saisonbetrieb:** Verlegen mit Terminvorschlägen, kampflose Wertung, Punktabzug, Rückzug, Heim- und Auswärtstabelle, Kalenderdatei.
+2. **Saisonbetrieb (umgesetzt):** Verlegen mit Terminvorschlägen, kampflose Wertung, Punktabzug, Rückzug, Heim- und Auswärtstabelle, Kalenderdatei.
 3. **Play-offs:** Ein Spiel, Hin- und Rückspiel, Serie.
 
 ## 9. Offene Fragen

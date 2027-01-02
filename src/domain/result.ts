@@ -1,4 +1,4 @@
-import type { PlayMode, SetScore } from "./types";
+import type { MatchResult, PlayMode, SetScore } from "./types";
 
 /** Fehler verhindern das Speichern, Hinweise nicht. */
 export type ResultError =
@@ -133,4 +133,19 @@ export function checkResult(
     }
   }
   return { errors: [...errors], hints: [...hints] };
+}
+
+/** Für die Tabelle: Alle Sätze gehen zu null verloren */
+export function walkoverResult(
+  mode: PlayMode,
+  teamIds: [string, string],
+  winner: 0 | 1
+): MatchResult {
+  const set: [number, number] =
+    winner === 0 ? [mode.setTarget, 0] : [0, mode.setTarget];
+  return {
+    sets: Array.from({ length: regularSets(mode) }, () => set),
+    teamIds,
+    enteredAt: null
+  };
 }

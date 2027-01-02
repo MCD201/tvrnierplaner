@@ -465,6 +465,7 @@ export function planSeason(
   rng: Rng,
   { starts = 30, steps = 150_000 }: PlanOptions = {}
 ): void {
+  l.moved = {};
   const slots = homeSlots(l);
   const weeks = usableWeeks(slots);
   const order = l.teams.map((_, i) => i);

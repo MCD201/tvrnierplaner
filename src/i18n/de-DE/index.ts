@@ -7,6 +7,7 @@ export default {
     back: "Zur Übersicht",
     undo: "Rückgängig",
     cancel: "Abbrechen",
+    close: "Schließen",
     delete: "Löschen",
     notFound: "Diese Seite gibt es nicht.",
     offlineReady:

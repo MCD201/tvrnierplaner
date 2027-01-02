@@ -94,6 +94,18 @@
             :label="t('league.teams.remove')"
             @click="remove"
           />
+          <q-btn
+            v-else
+            flat
+            no-caps
+            color="negative"
+            :label="
+              isOut
+                ? t('league.withdraw.reinstate')
+                : t('league.withdraw.action')
+            "
+            @click="withdraw"
+          />
           <q-space />
           <q-btn v-close-popup flat no-caps :label="t('app.cancel')" />
           <q-btn
@@ -128,6 +140,7 @@ const NEW = "new";
 
 const open = defineModel<boolean>({ required: true });
 const { team } = defineProps<{ team: LeagueTeam | null }>();
+const emit = defineEmits<{ withdraw: [team: LeagueTeam] }>();
 const { t } = useI18n();
 const store = useLeagueStore();
 const { weekdayName } = useLeagueLabels();
@@ -183,10 +196,23 @@ async function save() {
   open.value = false;
 }
 
+const isOut = computed(() => !!team && !!store.current?.withdrawals[team.id]);
+
+function withdraw() {
+  const { id } = team!;
+  if (isOut.value)
+    store.change(league => {
+      delete league.withdrawals[id];
+    });
+  else emit("withdraw", team!);
+  open.value = false;
+}
+
 function remove() {
   const id = team?.id;
   store.change(league => {
     league.teams = league.teams.filter(other => other.id !== id);
+    league.penalties = league.penalties.filter(p => p.teamId !== id);
   });
   open.value = false;
 }
