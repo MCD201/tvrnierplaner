@@ -21,12 +21,18 @@
             v-model="withSides"
             :label="t('league.prints.withSides')"
           />
+          <q-toggle
+            v-if="kind === 'table' && league && hasChances(league)"
+            v-model="withChances"
+            :label="t('league.prints.withChances')"
+          />
           <q-space />
           <q-btn
             unelevated
             no-caps
             color="primary"
             icon="print"
+            :loading="isComputing"
             :label="t('prints.print')"
             @click="sheets?.print()"
           />
@@ -124,6 +130,7 @@
             :title="documentName"
             :qualifiers="0"
             :note="penaltyNote()"
+            :chance-text="chances ? chanceText : undefined"
           />
         </div>
         <div v-for="side in printedSides" :key="side" class="tables block">
@@ -158,7 +165,9 @@ import PrintFixtures from "@/components/league/PrintFixtures.vue";
 import TeamFilter from "@/components/league/TeamFilter.vue";
 import PrintPaper from "@/components/print/PrintPaper.vue";
 import PrintSheet from "@/components/print/PrintSheet.vue";
+import { useChances } from "@/composables/useChances";
 import { useLeagueLabels } from "@/composables/useLeagueLabels";
+import { hasChances } from "@/domain/league/chances";
 import { leagueProblems, venueOf } from "@/domain/league/check";
 import type { Fixture } from "@/domain/league/types";
 import { allFixtures, playoffRounds } from "@/domain/league/playoffs";
@@ -200,6 +209,10 @@ const paper = ref<"A4" | "A3">("A4");
 const papers = (["A4", "A3"] as const).map(value => ({ value, label: value }));
 const teamId = ref<string | null>(null);
 const withSides = ref(false);
+const withChances = ref(false);
+const { chances, isComputing, chanceText } = useChances(
+  computed(() => kind.value === "table" && withChances.value)
+);
 const printedSides = computed(() =>
   withSides.value ? (["home", "away"] as const) : []
 );

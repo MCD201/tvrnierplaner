@@ -39,6 +39,7 @@
       :title="t(`league.table.title.${side}`)"
       :qualifiers="0"
       :note="penaltyNote(side !== 'all')"
+      :chance-text="chances ? chanceText : undefined"
       @lot="teamIds => (tie = teamIds)"
     />
     <LotDialog :team-ids="tie" @close="tie = null" @save="saveLot" />
@@ -54,6 +55,7 @@ import GroupTable from "@/components/GroupTable.vue";
 import NeedsLeaguePlan from "@/components/league/NeedsLeaguePlan.vue";
 import PenaltyDialog from "@/components/league/PenaltyDialog.vue";
 import LotDialog from "@/components/LotDialog.vue";
+import { useChances } from "@/composables/useChances";
 import { useLeagueLabels } from "@/composables/useLeagueLabels";
 import { statusOf } from "@/domain/league/status";
 import { leagueTable } from "@/domain/league/view";
@@ -96,6 +98,11 @@ const table = computed(
       side: side.value === "all" ? null : side.value,
       until: until.value
     })
+);
+
+// Ausschnitte zeigen vergangene Stände oder nur einen Teil der Spiele
+const { chances, chanceText } = useChances(
+  computed(() => side.value === "all" && until.value === null)
 );
 
 function saveLot(lot: string[]) {

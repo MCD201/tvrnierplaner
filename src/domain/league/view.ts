@@ -19,6 +19,14 @@ export interface TableScope {
   until?: number | null;
 }
 
+/** Summe der Punktabzüge je Team */
+export function deductionsOf(l: League): Map<string, number> {
+  const deductions = new Map<string, number>();
+  for (const { teamId, points } of l.penalties)
+    deductions.set(teamId, (deductions.get(teamId) ?? 0) + points);
+  return deductions;
+}
+
 /**
  * Tabelle der Liga. Ausschnitte sind nur zur Ansicht: Dort bleiben gleich
  * gute Teams auf demselben Platz, und gelost wird nicht.
@@ -37,10 +45,6 @@ export function leagueTable(
     teamIds: (side === "home" ? [home, ""] : ["", away]) as [string, string]
   });
   const out = new Set(Object.keys(l.withdrawals));
-  const deductions = new Map<string, number>();
-  if (!side)
-    for (const { teamId, points } of l.penalties)
-      deductions.set(teamId, (deductions.get(teamId) ?? 0) + points);
   const isWhole = !side && until === null;
   const table = computeTable(
     l.teams.map(team => team.id),
@@ -50,7 +54,7 @@ export function leagueTable(
     isWhole ? l.lots : {},
     out,
     new Map(),
-    deductions
+    side ? new Map() : deductionsOf(l)
   );
   const { played, total } = progressOf({ ...l, fixtures });
   return {

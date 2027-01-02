@@ -50,6 +50,11 @@
           </th>
           <th v-if="!isGoals" class="text-right">{{ t("tables.sets") }}</th>
           <th class="text-right">{{ unitName }}</th>
+          <th v-if="chanceText" class="text-right">
+            <abbr :title="t('league.chances.title')">
+              {{ t("league.chances.column") }}
+            </abbr>
+          </th>
         </tr>
       </thead>
       <tbody>
@@ -75,15 +80,19 @@
             >{{ row.setsWon }}:{{ row.setsLost }}</td
           >
           <td class="text-right">{{ row.ballsWon }}:{{ row.ballsLost }}</td>
+          <td v-if="chanceText" class="text-right text-weight-medium">
+            {{ chanceText(row.teamId) }}
+          </td>
         </tr>
       </tbody>
     </q-markup-table>
 
     <q-card-section
-      v-if="qualifiers > 0 || lotted.length > 0 || note"
+      v-if="qualifiers > 0 || lotted.length > 0 || note || chanceText"
       class="text-caption text-grey-8"
     >
       <div v-if="note" class="note">{{ note }}</div>
+      <div v-if="chanceText">{{ t("league.chances.note") }}</div>
       <div v-if="qualifiers > 0">
         <span class="legend" /> {{ t("tables.qualifies") }}
       </div>
@@ -122,6 +131,8 @@ const {
   /** So viele Plätze führen in die Hauptrunde, 0 ohne K.-o.-Runde */
   qualifiers: number;
   note?: string;
+  /** Wahrscheinlichkeit für die Play-offs, ohne Angabe fehlt die Spalte */
+  chanceText?: ((teamId: string) => string) | undefined;
 }>();
 const emit = defineEmits<{ lot: [teamIds: string[]] }>();
 const { t, n } = useI18n();

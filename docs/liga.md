@@ -103,6 +103,16 @@ Wer vor dem Terminplan Play-offs einschaltet, bekommt dafür am Saisonende Woche
 - **Korrekturen:** Ein Ergebnis lässt sich ändern, solange dadurch keine gespielte nächste Runde ungültig wird.
 - **Rückzug:** Der Gegner kommt weiter, schon entschiedene Duelle bleiben.
 
+### Wahrscheinlichkeit in der Tabelle
+
+Sind Play-offs eingeschaltet, zeigt die Tabelle ab dem ersten Ergebnis, wie wahrscheinlich jedes Team sie erreicht. Im Druck ist das wählbar. Mit dem Beginn der Play-offs verschwindet die Spalte.
+
+- **Stärke der Teams:** Die App schätzt sie aus der Höhe der Ergebnisse, also aus Toren oder Sätzen, und berücksichtigt dabei die Gegner. Den Heimvorteil schätzt sie aus allen Spielen der Liga. Kampflose Spiele zählen nur für die Tabelle, nicht für die Stärke.
+- **Vorsicht am Anfang:** Ohne Ergebnisse gelten alle Teams als gleich stark. Wie unsicher die Schätzung noch ist, geht in die Rechnung ein.
+- **Rechnung:** Die App würfelt alle offenen Spiele 4000-mal aus und stellt jedes Mal die Tabelle nach den Regeln der Liga auf. Zufällige Abweichung: etwa ein Prozentpunkt. Gleiche Ergebnisse geben immer gleiche Werte.
+- **0 % und 100 %** stehen nur da, wenn es nach Punkten feststeht. Die Prüfung ist vorsichtig und erkennt manche Entscheidung erst etwas später.
+- **Grenzen:** Ausfälle, Formschwankungen oder neue Spieler kennt die App nicht.
+
 ## 6. Weitergeben
 
 **Vorschlag:** Gesamtspielplan, Plan pro Team, Plan pro Halle, Tabelle mit den letzten Ergebnissen, jeweils als Druck oder PDF. Dazu eine Kalenderdatei pro Team, die sich in die üblichen Kalender auf Handy und Computer einlesen lässt. Sie ist ein fester Stand: Nach einer Verlegung braucht es eine neue Datei.

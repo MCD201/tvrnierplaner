@@ -217,6 +217,14 @@ export default {
     until: "Stand",
     now: "Aktuell"
   },
+  chances: {
+    column: "Play-offs",
+    title: "Wahrscheinlichkeit, in die Play-offs zu kommen",
+    percent: "{value} %",
+    low: "< 1 %",
+    high: "> 99 %",
+    note: "Play-offs: geschätzte Wahrscheinlichkeit aus Tabelle, Restprogramm, Höhe der bisherigen Ergebnisse und Heimvorteil. Mit 0 % oder 100 % steht es rechnerisch fest."
+  },
   playoffs: {
     enable: "Nach der Hauptrunde Play-offs spielen",
     size: "Teilnehmer",
@@ -281,6 +289,7 @@ export default {
     save: "Kalenderdatei speichern"
   },
   prints: {
+    withChances: "Mit Wahrscheinlichkeit für die Play-offs",
     withSides: "Mit Heim- und Auswärtstabelle",
     plan: "Spielplan",
     playoffs: "Play-offs",
